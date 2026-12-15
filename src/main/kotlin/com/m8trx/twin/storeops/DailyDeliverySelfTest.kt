@@ -270,6 +270,18 @@ private fun backlog() {
     ) { "rack BR-05" }
     check(items.all { it.payload.path("to_fixture_code").let { n -> n.isMissingNode || n.isNull } }) { "no move by to_fixture_code" }
     check(PutAwayBacklog.items(DENVER, DATE, f.units).map { it.extId } == items.map { it.extId }) { "deterministic ids" }
+    // two EANs on one rack share a batch: the move pool counts batches, so a rack's mixed stock goes 25 at a time, not one EAN at a time
+    val ean2 = "3608419297652"
+    val mixed = (0 until 10).flatMap { n ->
+        listOf(
+            PutAwayBacklog.Unplaced(e(100 + n), ean, "BR-03", d),
+            PutAwayBacklog.Unplaced(Sgtin96.encode(ean2, 9_100_000L + n), ean2, "BR-03", d),
+        )
+    }
+    val mixedItems = PutAwayBacklog.items(DENVER, DATE, mixed)
+    check(mixedItems.size == 1 && mixedItems.single().epcs.size == 20) {
+        "20 units of 2 EANs on one rack: 1 batch (${mixedItems.map { it.epcs.size }})"
+    }
     // the platform read drops what is not in_stock with an item id; a failed read stops
     val (keep, dropped) = PutAwayBacklog.inStockOnPlatform(f.units) { chunk ->
         chunk.map {

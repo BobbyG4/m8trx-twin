@@ -70,8 +70,9 @@ object PutAwayBacklog {
     }
 
     /**
-     * One move per batch of at most [chunk] units of one EAN to one rack, by `to_zone_id` (the rack placeholder, resolved at run time), one
-     * batch every [spacingMs]. The id `bkl-<slug>-<date>-p-<hash>` counts as a put-away ([DailyDelivery.isPutAway]): an unconfirmed one halts.
+     * One move per batch of at most [chunk] units to one rack, any EANs mixed, by `to_zone_id` (the rack placeholder, resolved at run time), one
+     * batch every [spacingMs]. Per rack, not per (rack, EAN): the server's move pool takes 8 batches a minute, and backlog stock is 1-2 units of
+     * an EAN per rack, so per-EAN batches would run ~5x longer (12-16 dry run: Denver 2,247 batches vs ~490). The recon sends the same shape. The id `bkl-<slug>-<date>-p-<hash>` counts as a put-away ([DailyDelivery.isPutAway]): an unconfirmed one halts.
      */
     fun items(
         slug: String,
@@ -82,13 +83,13 @@ object PutAwayBacklog {
     ): List<SendItem> {
         val day = DailyDelivery.ymd(date)
         var seq = 0
-        return units.groupBy { it.rack to it.ean }.toSortedMap(compareBy({ it.first }, { it.second })).flatMap { (k, us) ->
-            us.map { it.epc }.chunked(chunk).map { epcs ->
-                val id = "bkl-$slug-$day-p-${SendItem.hash(k.first, k.second, epcs.joinToString(","))}"
+        return units.groupBy { it.rack }.toSortedMap().flatMap { (rack, us) ->
+            us.sortedWith(compareBy({ it.ean }, { it.epc })).map { it.epc }.chunked(chunk).map { epcs ->
+                val id = "bkl-$slug-$day-p-${SendItem.hash(rack, epcs.joinToString(","))}"
                 val mv = InventoryMovement(
                     externalMovementId = id,
                     toFixtureCode = null,
-                    toZoneId = "${Placeholders.ZONE_PREFIX}${k.first}",
+                    toZoneId = "${Placeholders.ZONE_PREFIX}$rack",
                     items = epcs.map { MovementItem(epc = it) },
                 )
                 val s = seq++
