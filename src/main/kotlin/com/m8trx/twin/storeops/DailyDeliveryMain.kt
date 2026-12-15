@@ -30,9 +30,16 @@ private val log = LoggerFactory.getLogger("com.m8trx.twin.storeops.DailyDelivery
  * (true: a live run may start after the store's opening) - `M8TRX_DELIVERY_HOLD_FILE` (`$M8TRX_OPS_DIR/delivery-HOLD`) - `M8TRX_STORE_OPS_OWNER_FILE` -
  * `M8TRX_RESET_BACKROOM_COVER_DAYS` (7) and `M8TRX_RESET_BACKROOM_CASE_PACK` (1), as the reset reads them - credentials from the environment only.
  *
- * Live sequence per store, one store at a time (so 200 items a minute is the TOTAL): receive lane and put-away lane side by side (a put-away waits for the
- * receive answer that counted its tags), then every put-away is verified through the results route, then the top-up moves, then verified. Exit: 0 done,
- * 1 halted (a refused unit, a warning or failed outcome, a send answered after 10 s, a receive refusal), 3 refused, 6 HOLD.
+ * `M8TRX_DELIVERY_PHASE` picks the run ([DeliveryPhase]):
+ *  - `morning` (default), before opening: the receive lane and the top-up side by side (a top-up of a received unit waits for the receive
+ *    answer that counted its tag), every move verified through the results route. The put-away is NOT sent: its due times, spread over the
+ *    store's quiet hours ([QuietHours]), are written to `putaway-due.tsv`. On a closed day (no quiet hours) the put-away follows at once.
+ *  - `putaway`, every hour through the day: sends the frozen morning plan's put-away batches that are due by now and not yet sent, verified.
+ *    Sends nothing (exit 0) while there is no morning run or its receives are not all accepted. The last one writes `delivery-complete.json`.
+ *  - `backlog`, once, by hand: puts away the received stock that was never put away ([PutAwayBacklog], CORE-REQ-010), to the rack the
+ *    ledger books it on, after an items/details read drops what the platform does not hold in_stock. Out dir `<out>/<slug>/putaway-backlog/`.
+ * One store at a time (so 200 items a minute is the TOTAL). Exit: 0 done (or nothing due), 1 halted (a refused unit, a warning or failed
+ * outcome, a send answered after 10 s, a receive refusal), 3 refused, 6 HOLD. A halted or HOLD run resumes where it stopped when run again.
  * Run it under the shared lock: `flock /opt/m8trx/twin-ops/lock ./gradlew dailyDelivery` (the hourly pass skips while it holds the lock).
  */
 object DailyDeliveryMain {
@@ -56,7 +63,11 @@ object DailyDeliveryMain {
         val keys = ChainKeys.load(chainDir.resolve(ChainKeys.DEFAULT_PATH.fileName)).store(slug)
         val zoneIds = keys.zones.associate { it.code to it.zoneId }
         val rackDefault = model.stockPlan.filter { it.kind == "backroom" }.minOfOrNull { it.zone } ?: "BR-01"
-        val plan = DailyDelivery.plan(slug, date, model, period.required, inputs.ledger.byFixture, inputs.reserved, zoneIds, rackDefault)
+        val shape = sim.overlay.plan(date).shape
+        val quiet = if (shape == null) emptyList() else QuietHours.pick(shape.curve, shape.open, date, keys.zone)
+        val plan = DailyDelivery.plan(
+            slug, date, model, period.required, inputs.ledger.byFixture, inputs.reserved, zoneIds, rackDefault, quietHours = quiet,
+        )
         val steady = SteadyState.simulate(model, period.required, date)
         val minutes = plan.estimateMinutes(lanes)
         val open = model.hoursOn(date.dayOfWeek)?.first
@@ -94,7 +105,19 @@ object DailyDeliveryMain {
             "ean,target,on_hand,gap,order_qty\n" + r.plan.order.joinToString("") { "${it.ean},${it.target},${it.onHand},${it.gap},${it.qty}\n" },
         )
         Files.writeString(out.resolve("report.md"), report(r, cover))
+        Files.writeString(dueFile(out), r.plan.putAwayDueMs.entries.joinToString("") { "${it.key}\t${it.value}\n" })
     }
+
+    /** The put-away's due times: `extId<TAB>epoch ms` (0 = right after the morning run). A frozen plan without it (before 2026-12-15) is all due. */
+    fun dueFile(out: Path): Path = out.resolve("putaway-due.tsv")
+
+    fun readDue(out: Path): Map<String, Long> = if (!Files.exists(dueFile(out))) {
+        emptyMap()
+    } else {
+        Files.readAllLines(dueFile(out)).filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t').trim().toLong() }
+    }
+
+    private fun keysZone(slug: String): ZoneId = ChainKeys.load().store(slug).zone
 
     fun report(r: StoreRun, cover: String): String {
         val p = r.plan
@@ -106,11 +129,22 @@ object DailyDeliveryMain {
         sb.appendLine(
             "- order: ${p.order.size} lines, ${p.orderUnits} units to receive in ${p.receiveRequests} request(s) of at most ${DailyDelivery.RECEIVE_CHUNK}",
         )
-        sb.appendLine("- put-away: ${p.putAway.size} rack batch(es); top-up: ${p.topUp.size} batch(es), ${p.topUpUnits} units to the floor")
+        sb.appendLine(
+            "- top-up before opening: ${p.topUp.size} batch(es), ${p.topUpUnits} units to the floor (${p.receivedToFloor} of them straight from the delivery)",
+        )
+        val z = keysZone(r.slug)
+        val hours = if (p.putAwayHours.isEmpty()) {
+            "right after the morning run (no quiet hours: closed day)"
+        } else {
+            "spread over ${p.putAwayHours.size} quiet hour(s) " + p.putAwayHours.joinToString(", ") {
+                Instant.ofEpochMilli(it).atZone(z).toLocalTime().toString()
+            } + " (${z.id})"
+        }
+        sb.appendLine("- put-away to the racks: ${p.putAway.size} batch(es), ${p.putAway.sumOf { it.epcs.size }} units, $hours")
         sb.appendLine(
             "- estimated ${fmt(
                 r.minutes,
-            )} min (receive lane and put-away side by side, then top-up, 7.5 s a batch of at most 25 = 200 items a minute)",
+            )} min before opening (receive lane and top-up side by side, a batch of at most 25 every 10 s while receives run)",
         )
         sb.appendLine("- window: ${r.window}")
         val s = r.steady
@@ -142,6 +176,11 @@ object DailyDeliveryMain {
         val moveSpacingMs = ((env("M8TRX_DELIVERY_MOVE_EVERY_S")?.toDouble() ?: (DailyDelivery.MOVE_SPACING_MS / 1000.0)) * 1000).toLong()
         val ops = env("M8TRX_OPS_DIR") ?: "/opt/m8trx/twin-ops"
         val ownerFile = Path.of(env("M8TRX_STORE_OPS_OWNER_FILE") ?: "$ops/store-ops-owner.csv")
+        val phase = DeliveryPhase.parse(env("M8TRX_DELIVERY_PHASE"))
+        if (phase == null) {
+            log.error("REFUSING: M8TRX_DELIVERY_PHASE must be morning, putaway or backlog, got '{}'", env("M8TRX_DELIVERY_PHASE"))
+            return 3
+        }
         if (lanes !in 1..MAX_RECEIVE_LANES) {
             log.error("REFUSING: M8TRX_DELIVERY_RECEIVE_LANES must be 1..{}, got {}", MAX_RECEIVE_LANES, lanes)
             return 3
@@ -167,7 +206,7 @@ object DailyDeliveryMain {
         val cover = env("M8TRX_RESET_BACKROOM_COVER_DAYS")?.let {
             "$it days, case pack ${env("M8TRX_RESET_BACKROOM_CASE_PACK") ?: "model (6)"}"
         } ?: "NOT SET (M8TRX_RESET_BACKROOM_COVER_DAYS): the stock plan's own back-room rows"
-        log.info("dailyDelivery {} {} sites, state={}, back-room cover: {}", if (live) "LIVE" else "DRY RUN", sites.size, stateDir, cover)
+        log.info("dailyDelivery {} {} {} sites, state={}, back-room cover: {}", phase, if (live) "LIVE" else "DRY RUN", sites.size, stateDir, cover)
 
         val rows = ArrayList<StoreRun>()
         for (slug in sites) {
@@ -175,8 +214,38 @@ object DailyDeliveryMain {
             val date = env("M8TRX_DELIVERY_DATE")?.let(LocalDate::parse) ?: LocalDate.now(zone)
             val out = outDir(outRoot, slug, date)
             if (live) {
-                val code = DeliveryLiveRun(slug, date, chainDir, stateDir, out, lanes, moveSpacingMs, ops).run()
+                val code = DeliveryLiveRun(slug, date, chainDir, stateDir, out, lanes, moveSpacingMs, ops, phase).run()
                 if (code != 0) return code
+                continue
+            }
+            if (phase == DeliveryPhase.BACKLOG) {
+                val found = PutAwayBacklog.load(stateDir, slug)
+                val read = env("M8TRX_BACKLOG_READ")?.toBoolean() == true
+                val (keep, dropped) = if (read) {
+                    PutAwayBacklog.inStockOnPlatform(found.units, ExistenceCheck.liveDetails())
+                } else {
+                    found.units to
+                        emptyList()
+                }
+                val bItems = PutAwayBacklog.items(slug, date, keep)
+                val bOut = DeliveryLiveRun.backlogDir(out)
+                Files.createDirectories(bOut)
+                Files.writeString(bOut.resolve("report.md"), PutAwayBacklog.report(slug, date, found, keep, dropped, bItems))
+                log.info(
+                    "{} backlog: {} unit(s) received, in stock, on a rack, never moved; {} to put away in {} batch(es){}; report {}",
+                    slug,
+                    found.units.size,
+                    keep.size,
+                    bItems.size,
+                    if (read) " (platform read: ${dropped.size} not in_stock)" else " (no platform read)",
+                    bOut.resolve("report.md"),
+                )
+                continue
+            }
+            if (phase == DeliveryPhase.PUTAWAY) {
+                val due = readDue(out)
+                val now = System.currentTimeMillis()
+                log.info("{} {} putaway (dry): {} batch(es) in the plan, {} due by now", slug, date, due.size, due.values.count { it <= now })
                 continue
             }
             val r = build(slug, date, chainDir, stateDir, lanes)
@@ -190,7 +259,7 @@ object DailyDeliveryMain {
             )
             p.items.take(3).forEach { log.info("  body {} {}: {}", it.kind, it.extId, it.payload.toString().take(300)) }
         }
-        if (!live) {
+        if (!live && phase == DeliveryPhase.MORNING) {
             val summary =
                 StringBuilder(
                     "slug\tdate\ton_hand\ttarget\torder_lines\tunits\treceive_requests\tputaway_batches\ttopup_batches\tminutes\tsteady_units\tsteady_lines\tsteady_minutes\n",
@@ -213,18 +282,44 @@ object DailyDeliveryMain {
     }
 }
 
-/** One store's live delivery. */
+/** Which part of the day's delivery a run does (`M8TRX_DELIVERY_PHASE`); see [DailyDeliveryMain]. */
+enum class DeliveryPhase {
+    MORNING,
+    PUTAWAY,
+    BACKLOG,
+    ;
+
+    companion object {
+        fun parse(v: String?): DeliveryPhase? =
+            if (v.isNullOrBlank()) MORNING else entries.firstOrNull { it.name.equals(v.trim(), ignoreCase = true) }
+    }
+}
+
+/** One store's live delivery: the [phase] of it. */
 class DeliveryLiveRun(
     private val slug: String,
     private val date: LocalDate,
     private val chainDir: Path,
     private val stateDir: Path,
-    private val out: Path,
+    /** The day's delivery folder (`<out>/<slug>/delivery-<date>/`); the backlog runs in [backlogDir] beside it. */
+    private val dayOut: Path,
     private val lanes: Int,
     private val moveSpacingMs: Long,
     private val ops: String,
+    private val phase: DeliveryPhase = DeliveryPhase.MORNING,
+    private val nowMs: () -> Long = System::currentTimeMillis,
 ) {
     private fun env(k: String) = System.getenv(k)?.takeIf { it.isNotBlank() }
+
+    private val out: Path = if (phase == DeliveryPhase.BACKLOG) backlogDir(dayOut) else dayOut
+
+    companion object {
+        /** The backlog's own folder, per store: `<out>/<slug>/putaway-backlog/` (one backlog, whatever the date it is started). */
+        fun backlogDir(dayOut: Path): Path = dayOut.resolveSibling("putaway-backlog")
+
+        /** The put-away batches a `putaway` run sends now: due by [now] (0 = at once), in plan order. */
+        fun dueNow(putAways: List<SendItem>, due: Map<String, Long>, now: Long): List<SendItem> = putAways.filter { (due[it.extId] ?: 0L) <= now }
+    }
 
     fun run(): Int {
         val holdFile = DeliveryGate.holdFile(::env)
@@ -234,23 +329,61 @@ class DeliveryLiveRun(
         }
         val keys = ChainKeys.load(chainDir.resolve(ChainKeys.DEFAULT_PATH.fileName)).store(slug)
         val model = buildSim(slug).model
-        DeliveryGate.openRefusal(
-            slug,
-            date,
-            model.hoursOn(date.dayOfWeek)?.first,
-            keys.zone,
-            System.currentTimeMillis(),
-            env("M8TRX_DELIVERY_ALLOW_OPEN")?.toBoolean() == true,
-        )?.let {
-            log.error("REFUSING: {}", it)
-            return 3
+        if (phase == DeliveryPhase.MORNING) {
+            DeliveryGate.openRefusal(
+                slug,
+                date,
+                model.hoursOn(date.dayOfWeek)?.first,
+                keys.zone,
+                nowMs(),
+                env("M8TRX_DELIVERY_ALLOW_OPEN")?.toBoolean() == true,
+            )?.let {
+                log.error("REFUSING: {}", it)
+                return 3
+            }
         }
         val marker = ResetLivePlan.markerFile(out)
         val frozen = Files.exists(marker)
+        if (phase == DeliveryPhase.PUTAWAY && !frozen) {
+            // exit 0, not 3: the hourly timer must not raise an alarm every hour for a morning that did not run (the morning's own run does)
+            log.warn("put-away {} {}: no morning run in {} (no {}); nothing to put away", slug, date, out, marker.fileName)
+            return 0
+        }
         val cover = env("M8TRX_RESET_BACKROOM_COVER_DAYS") ?: "plan rows"
-        val built = if (frozen) null else DailyDeliveryMain.build(slug, date, chainDir, stateDir, lanes)
-        val items = built?.plan?.items ?: ResetLivePlan.load(out)
-        log.info("dailyDelivery LIVE {} {}: {} plan ({} items), out={}", slug, date, if (frozen) "FROZEN (resuming)" else "fresh", items.size, out)
+        val built = if (frozen || phase != DeliveryPhase.MORNING) null else DailyDeliveryMain.build(slug, date, chainDir, stateDir, lanes)
+        var backlogReport: String? = null
+        val items = when {
+            frozen -> ResetLivePlan.load(out)
+
+            built != null -> built.plan.items
+
+            else -> {
+                // the backlog: the ledger's never-moved rack units, less what the platform does not hold in_stock (the read refuses on failure)
+                val found = PutAwayBacklog.load(stateDir, slug)
+                val (keep, dropped) = try {
+                    val read = ExistenceCheck.liveDetails()
+                    // one read of 200 EPCs every half second: a Denver backlog is about 60 reads
+                    PutAwayBacklog.inStockOnPlatform(found.units) { chunk -> read(chunk).also { Thread.sleep(500) } }
+                } catch (e: IllegalStateException) {
+                    log.error("REFUSING: {}", e.message)
+                    return 3
+                }
+                PutAwayBacklog.items(slug, date, keep).also { backlogReport = PutAwayBacklog.report(slug, date, found, keep, dropped, it) }
+            }
+        }
+        log.info(
+            "dailyDelivery LIVE {} {} {}: {} plan ({} items), out={}",
+            phase,
+            slug,
+            date,
+            if (frozen) "FROZEN (resuming)" else "fresh",
+            items.size,
+            out,
+        )
+        if (items.isEmpty()) {
+            log.info("{} {}: nothing to send", phase, slug)
+            return 0
+        }
         val oversize = ResetGate.oversizeReceives(items)
         if (oversize.isNotEmpty()) {
             log.error("REFUSING: receive requests carry at most {} tags; over the limit: {}", ResetGate.MAX_RECEIVE_TAGS, oversize.take(5))
@@ -281,6 +414,11 @@ class DeliveryLiveRun(
         if (built != null) {
             DailyDeliveryMain.writePlan(out, built, "$cover days")
             ResetLivePlan.writeAtomic(marker, "{\"slug\":\"$slug\",\"date\":\"$date\",\"started\":\"${Instant.now()}\",\"items\":${items.size}}\n")
+        } else if (!frozen) {
+            // the backlog's plan is frozen the same way: a resume sends exactly the batches this run planned
+            writeSchedule(out, items)
+            Files.writeString(out.resolve("report.md"), backlogReport.orEmpty())
+            ResetLivePlan.writeAtomic(marker, "{\"slug\":\"$slug\",\"backlog\":true,\"started\":\"${Instant.now()}\",\"items\":${items.size}}\n")
         }
         val runLog = out.resolve("live-run.log")
 
@@ -288,7 +426,7 @@ class DeliveryLiveRun(
             log.info("{}", s)
             synchronized(runLog) { Files.writeString(runLog, "${Instant.now()} $s\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND) }
         }
-        event("LIVE RUN start $slug $date frozen=$frozen items=${items.size}")
+        event("LIVE RUN $phase start $slug $date frozen=$frozen items=${items.size}")
 
         val zoneCode = keys.zones.associate { it.zoneId to it.code }
         val placements = stateDir.resolve("moves/placements.csv")
@@ -296,13 +434,26 @@ class DeliveryLiveRun(
         val verifiedFile = out.resolve("verified.tsv")
         val rackDefault = model.stockPlan.filter { it.kind == "backroom" }.minOfOrNull { it.zone } ?: "BR-01"
         val ledger = SentLedger(ResetLivePlan.sentLedgerFile(out))
+        val due = DailyDeliveryMain.readDue(out)
+        val receives = items.filter { it.kind == "receive" }
+        val topUps = items.filter(DailyDelivery::isTopUp)
+        val putAways = items.filter(DailyDelivery::isPutAway)
+        if (phase == DeliveryPhase.PUTAWAY && receives.any { !ledger.isSent(it.extId) }) {
+            // the morning stopped before its receives were through (it raised its own alarm); a put-away now would move units not yet received
+            event(
+                "put-away waits: ${receives.count {
+                    !ledger.isSent(it.extId)
+                }} receive request(s) of the morning are not accepted; re-run the morning first",
+            )
+            return 0
+        }
         val live = LiveSender.create(true, slug, chainDir, stateDir, zones)
         val sender = DeliverySender(
             live,
             slug,
             answers,
             limiter = RollingItemLimiter(),
-            receivesRunning = { items.any { it.kind == "receive" && !ledger.isSent(it.extId) } },
+            receivesRunning = { receives.any { !ledger.isSent(it.extId) } },
         )
         val verifier = MoveVerifier(
             LiveResults.reader(ConnectConfig.fromEnv()),
@@ -325,13 +476,13 @@ class DeliveryLiveRun(
         }
         // moves accepted by an earlier run but not yet verified there: read them again from their stored keys
         // only a batch the platform CONFIRMED is settled; one listed unconfirmed is read again
-        val settled = if (Files.exists(verifiedFile)) {
+        val settledBefore = if (Files.exists(verifiedFile)) {
             Files.readAllLines(verifiedFile).filter { it.substringAfter('\t', "") == "booked" }.map { it.substringBefore('\t') }.toSet()
         } else {
             emptySet()
         }
         val keysByMove = DeliverySender.readKeys(answers)
-        items.filter { it.kind == "move" && ledger.isSent(it.extId) && it.extId !in settled }.forEach { m ->
+        items.filter { it.kind == "move" && ledger.isSent(it.extId) && it.extId !in settledBefore }.forEach { m ->
             keysByMove[m.extId]?.takeIf { it.isNotBlank() }?.let { verifier.track(m, it) }
                 ?: verifier.fail("${m.extId} was accepted by an earlier run but has no event key in $answers")
         }
@@ -360,7 +511,7 @@ class DeliveryLiveRun(
             midnightMs = 0,
         )
 
-        fun phase(name: String, list: List<SendItem>): ResetLiveRunner.Result {
+        fun send(name: String, list: List<SendItem>): ResetLiveRunner.Result {
             event("PHASE $name: ${list.count { !ledger.isSent(it.extId) }} of ${list.size} item(s) to send")
             return ResetLiveRunner(
                 list, sender, RetryPolicy(), ledger, books, params,
@@ -384,47 +535,98 @@ class DeliveryLiveRun(
             if (r != null && r.end == ResetLiveRunner.End.HOLD) return 6
             return null
         }
-        try {
-            val r1 = phase("1 receive + put-away", items.filter { it.kind == "receive" || DailyDelivery.isPutAway(it) })
-            halted(r1)?.let { return it }
+
+        /** Sends [list] and waits until the results route settles it; null when it all went through, else the exit code. */
+        fun sendVerified(name: String, list: List<SendItem>): Int? {
+            val r = send(name, list)
+            halted(r)?.let { return it }
             if (!verifier.drain(600_000)) {
                 halted(null)?.let { return it }
-                event("HALT: ${verifier.pendingCount} put-away batch(es) are not settled on the results route after 10 min; re-run resumes")
+                event("HALT: ${verifier.pendingCount} batch(es) of $name are not settled on the results route after 10 min; re-run resumes")
                 return 1
             }
-            halted(null)?.let { return it }
-            val (topUps, left) = DailyDelivery.dropUnconfirmed(
-                items.filter(DailyDelivery::isTopUp),
-                items.filter(DailyDelivery::isPutAway),
-                settled + verifier.booked(),
+            return halted(null)
+        }
+        fun complete(): Int {
+            val done = ConnectMappers.snake.createObjectNode()
+            done.put("slug", slug)
+            done.put("phase", phase.name.lowercase())
+            done.put("date", date.toString())
+            done.put("finished", Instant.now().toString())
+            done.put("move_batches_booked", verifier.confirmedBatches)
+            done.put("units_booked", verifier.confirmedUnits)
+            done.putArray("unconfirmed").also { a -> verifier.unconfirmed.forEach { a.add(it) } }
+            ResetLivePlan.writeAtomic(
+                out.resolve(if (phase == DeliveryPhase.BACKLOG) "backlog-complete.json" else "delivery-complete.json"),
+                ConnectMappers.snake.writerWithDefaultPrettyPrinter().writeValueAsString(done) + "\n",
             )
-            if (left.isNotEmpty()) event("${left.size} unit(s) left in the stockroom, put-away not confirmed: ${left.take(10)}")
-            val r2 = phase("2 top-up", topUps)
-            halted(r2)?.let { return it }
-            if (!verifier.drain(600_000)) {
-                halted(null)?.let { return it }
-                event("HALT: ${verifier.pendingCount} top-up batch(es) are not settled on the results route after 10 min; re-run resumes")
-                return 1
+            event(
+                "DONE $phase $slug $date: ${verifier.confirmedBatches} move batch(es) / ${verifier.confirmedUnits} unit(s) booked this run, " +
+                    "${verifier.unconfirmed.size} unconfirmed",
+            )
+            return 0
+        }
+        try {
+            when (phase) {
+                DeliveryPhase.MORNING -> {
+                    if (frozen && !Files.exists(DailyDeliveryMain.dueFile(out))) {
+                        // a frozen plan from before 2026-12-15 (no due file) put every received unit on a rack and then topped up from the
+                        // racks: run it in ITS order, or a put-away sent after the top-up would take a unit back off the floor
+                        sendVerified("1 receive + put-away (older plan)", receives + putAways)?.let { return it }
+                        sendVerified("2 top-up (older plan)", topUps)?.let { return it }
+                        return complete()
+                    }
+                    sendVerified("1 receive + top-up", receives + topUps)?.let { return it }
+                    val now = dueNow(putAways, due, nowMs())
+                    if (now.size < putAways.size) {
+                        event("put-away: ${putAways.size - now.size} batch(es) wait for the quiet hours (putaway-due.tsv); ${now.size} go now")
+                    }
+                    if (now.isNotEmpty()) sendVerified("2 put-away", now)?.let { return it }
+                    if (now.size < putAways.size) return 0
+                }
+
+                DeliveryPhase.PUTAWAY -> {
+                    if (Files.exists(out.resolve("delivery-complete.json")) && putAways.all { ledger.isSent(it.extId) } &&
+                        verifier.pendingCount == 0
+                    ) {
+                        log.info("put-away {} {}: the day's delivery is complete", slug, date)
+                        return 0
+                    }
+                    val now = dueNow(putAways, due, nowMs())
+                    sendVerified("put-away (due by now)", now)?.let { return it }
+                    val left = putAways.count { !ledger.isSent(it.extId) }
+                    if (left > 0) {
+                        event("put-away: $left batch(es) not yet due")
+                        return 0
+                    }
+                }
+
+                DeliveryPhase.BACKLOG -> sendVerified("backlog put-away", items)?.let { return it }
             }
-            halted(null)?.let { return it }
         } finally {
             poller.interrupt()
         }
-        val done = ConnectMappers.snake.createObjectNode()
-        done.put("slug", slug)
-        done.put("date", date.toString())
-        done.put("finished", Instant.now().toString())
-        done.put("move_batches_booked", verifier.confirmedBatches)
-        done.put("units_booked", verifier.confirmedUnits)
-        done.putArray("unconfirmed").also { a -> verifier.unconfirmed.forEach { a.add(it) } }
-        ResetLivePlan.writeAtomic(
-            out.resolve("delivery-complete.json"),
-            ConnectMappers.snake.writerWithDefaultPrettyPrinter().writeValueAsString(done) + "\n",
-        )
-        event(
-            "DONE $slug $date: ${verifier.confirmedBatches} move batch(es) / ${verifier.confirmedUnits} unit(s) booked, ${verifier.unconfirmed.size} unconfirmed",
-        )
-        return 0
+        return complete()
+    }
+
+    /** The schedule file a frozen plan is loaded from ([ResetLivePlan.load]), for a plan that is not a delivery's (the backlog). */
+    private fun writeSchedule(out: Path, items: List<SendItem>) {
+        Files.createDirectories(out)
+        Files.newBufferedWriter(out.resolve("schedule.jsonl")).use { w ->
+            items.forEach { i ->
+                val n = ConnectMappers.snake.createObjectNode()
+                n.put("seq", i.seq)
+                n.put("due_offset_ms", i.dueMs)
+                n.put("kind", i.kind)
+                n.put("route", i.route.label)
+                n.put("ext_id", i.extId)
+                n.put("units", i.epcs.size)
+                n.put("after_local_midnight", false)
+                n.set<JsonNode>("payload", i.payload)
+                w.write(ConnectMappers.snake.writeValueAsString(n))
+                w.write("\n")
+            }
+        }
     }
 }
 

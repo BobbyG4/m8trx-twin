@@ -15,8 +15,9 @@ import com.m8trx.twin.storeday.UnitState
  *  2. a cell still short takes units from the rest of the ledger, off-plan or surplus floor units first, then back-room units
  *     (a move to the cell);
  *  3. whatever is left goes to the back room (a move when it stood on the floor, none when it was already there);
- *  4. what the plan still lacks is **received** as new EPCs from the store's delivery serial block into the stockroom, and the
- *     part that fills cells is then moved there: received = (F + B) - min(L, F + B).
+ *  4. what the plan still lacks is **received** as new EPCs from the store's delivery serial block into the stockroom; the part
+ *     that fills cells is then moved there and the rest is moved to the EAN's home rack: received = (F + B) - min(L, F + B).
+ *     Every received unit gets a move: a receive alone leaves a unit at the stockroom SPACE with no fixture.
  * A unit whose EAN is not in the store's catalog (or whose EPC does not decode) is left alone and listed as unplaceable.
  *
  * Conservation, asserted by the self-test: L = placed on the floor + to the back room + unplaceable.
@@ -155,6 +156,9 @@ object ResetPlanner {
                     cellMoves.getOrPut(slot.fixture to ean) { ArrayList() } += epc
                     finals += Final(epc, ean, UnitState.ON_FLOOR, slot.fixture, homeLevel[slot] ?: 1)
                 } else {
+                    // the rest is put away on the EAN's home rack: a move, as staff SCAN it onto the rack. Without it the unit stayed at the
+                    // stockroom space with no fixture on the platform while the ledger booked it on the rack (CORE-REQ-010: 36,677 units, 11-19 to 11-23)
+                    backMoves.getOrPut(rack to ean) { ArrayList() } += epc
                     finals += Final(epc, ean, UnitState.BACKROOM, rack, 0)
                 }
             }

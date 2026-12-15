@@ -720,7 +720,7 @@ tasks.named("offlineSelfTest") { dependsOn("reconcileSelfTest") }
 storeOpsTask(
     "dailyDelivery",
     "com.m8trx.twin.storeops.DailyDeliveryMainKt",
-    "Daily delivery (replaces what each store sold, then put-away and top-up). DRY by default (order, units, requests, put-away and top-up batches, minutes, first bodies, steady-state size; sends nothing). LIVE only with M8TRX_DELIVERY_LIVE=true AND M8TRX_DELIVERY_CONFIRM=<sites csv>; refuses after the store's opening unless M8TRX_DELIVERY_ALLOW_OPEN=true. Moves verified through the results route. Env: M8TRX_DELIVERY_SITES, _DATE, _OUT, M8TRX_STREAM_SOLD_LOG. Run under the shared lock. Run-card: ops/INSTALL.md.",
+    "Daily delivery (replaces what each store sold: receive + top-up before opening, put-away to the racks in the quiet hours; M8TRX_DELIVERY_PHASE=morning|putaway|backlog, backlog = the one-off put-away of received stock never put away). DRY by default (order, units, requests, top-up and put-away batches, quiet hours, minutes, first bodies, steady-state size; sends nothing). LIVE only with M8TRX_DELIVERY_LIVE=true AND M8TRX_DELIVERY_CONFIRM=<sites csv>; refuses after the store's opening unless M8TRX_DELIVERY_ALLOW_OPEN=true. Moves verified through the results route. Env: M8TRX_DELIVERY_SITES, _DATE, _OUT, M8TRX_STREAM_SOLD_LOG. Run under the shared lock. Run-card: ops/INSTALL.md.",
 ).configure {
     // the back room holds 7 days of cover in single units (the reset's setting) unless the caller says otherwise
     environment("M8TRX_RESET_BACKROOM_COVER_DAYS", System.getenv("M8TRX_RESET_BACKROOM_COVER_DAYS") ?: "7")

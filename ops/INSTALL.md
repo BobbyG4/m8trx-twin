@@ -297,7 +297,9 @@ The caps add up to the key's twin cap of 300 a minute. Stores open 10:00 to 21:0
 
 ## Daily delivery (`./gradlew dailyDelivery`, drafted 2026-11-21; units drafted in `ops/`, installed only by an admin)
 
-Every store-local morning before opening: order = (period plan floor + 7-day back-room cover) minus what the ledger holds, rounded to the nearest case of 6 (shortfall 1-2 orders nothing, 3-8 one case; bikes singles); receive into the stockroom (50 tags a request); put each received unit on its EAN's back-room rack by `inventory_movement` (`to_zone_id`); then top up the floor cells below plan from the back room, most short first. The gradle task defaults `M8TRX_RESET_BACKROOM_COVER_DAYS=7` and `M8TRX_RESET_BACKROOM_CASE_PACK=1`.
+Every store-local morning before opening: order = (period plan floor + 7-day back-room cover) minus what the ledger holds, rounded to the nearest case of 6 (shortfall 1-2 orders nothing, 3-8 one case; bikes singles); receive into the stockroom (50 tags a request); top up the floor cells below plan from the back room (rack units first, oldest first, then the delivery's own units straight from the stockroom), most short first. The rest of the delivery is put on its EAN's back-room rack by `inventory_movement` (`to_zone_id`) LATER THE SAME DAY, spread over the store's 4 to 8 quietest open hours (never the last hour), by the hourly put-away timer below (Bob's ruling 2026-12-15, CORE-REQ-010: every received unit gets a move; up to one day's delivery is "arrived, not yet placed", back to about zero by closing). The gradle task defaults `M8TRX_RESET_BACKROOM_COVER_DAYS=7` and `M8TRX_RESET_BACKROOM_CASE_PACK=1`.
+
+- **Phases (`PHASE=` for the script, `M8TRX_DELIVERY_PHASE` for the task):** `morning` (default) receive + top-up, writes the put-away's due times to `putaway-due.tsv`; `putaway` sends the batches due by now (sends nothing, exit 0, while the morning has not run or its receives are not through); `backlog` is the one-off below. A frozen plan from before 2026-12-15 has no due file: it runs in its own order (receive + put-away, then top-up), so no put-away takes a unit back off the floor.
 
 - **Dry (default):** `M8TRX_DELIVERY_SITES=<csv> M8TRX_DELIVERY_DATE=<yyyy-mm-dd> ./gradlew dailyDelivery` prints per store the order, units, requests, put-away and top-up batches, minutes, the window to start in and the first bodies; writes `out/delivery/<slug>/delivery-<date>/` and `out/delivery/summary.tsv`. The ledger comes from the folder of `M8TRX_STREAM_SOLD_LOG` (`sold-epcs.txt`, `receive/received-stock.csv`, `moves/placements.csv`, `stock/missing-epcs.txt`).
 - **Live:** `M8TRX_DELIVERY_LIVE=true M8TRX_DELIVERY_CONFIRM=<the same sites csv>`. Refuses (exit 3) without the keys, for a store the owner file does not list `storeday`, after the store's opening on that date (`M8TRX_DELIVERY_ALLOW_OPEN=true` overrides), over 25 units a batch, or faster than one batch every 7.5 s. Stop file `$M8TRX_OPS_DIR/delivery-HOLD` (exit 6). The plan freezes on the first live send (`live-started.json`); a re-run resumes it.
@@ -323,3 +325,32 @@ systemctl list-timers 'm8trx-twin-delivery-*'
 - **France, Monday to Saturday:** the French timers carry `Mon..Sat` (stores closed on Sunday, Bob 2026-11-22); Monday's order covers the weekend.
 - **Stop file:** `touch $M8TRX_OPS_DIR/delivery-HOLD` makes the next run refuse (exit 6); remove it to resume. A run already sending is not interrupted.
 - **Disable:** one store `sudo systemctl disable --now m8trx-twin-delivery-<slug>.timer`; all `sudo systemctl disable --now 'm8trx-twin-delivery-*.timer'`. Stop a running delivery with `sudo systemctl stop m8trx-twin-delivery@<slug>.service` (the owner line is flipped back by the trap).
+
+### Install the put-away timers (admin, sudo; drafted 2026-12-15)
+
+Units: `ops/m8trx-twin-putaway@.service` (runs `LIVE=1 OWN=1 PHASE=putaway ops/daily-delivery.sh %i`, `TimeoutStartSec=50min`) and one `ops/m8trx-twin-putaway-<slug>.timer` per store, the same eight as the delivery: hourly at `:30:30` local, 09:30 to 21:30 (France `Mon..Sat`). `:30` keeps clear of the hourly pass (it starts on the hour and runs 9-20 min); the blocking `flock` waits if it is still running. A run sends only what is due, usually 1-3 batches; outside the quiet hours it sends nothing. Log: `log/daily-putaway-<slug>.log`. Same `OWN=1` flip, same stop file.
+
+```
+cd /opt/m8trx/twin/ops
+sudo cp m8trx-twin-putaway@.service m8trx-twin-putaway-*.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+for s in dec-kr-busan dec-kr-seoul dec-fr-bordeaux dec-fr-lille dec-fr-lyon dec-fr-marseille dec-us-denver dec-us-sf; do
+  sudo systemctl enable --now m8trx-twin-putaway-$s.timer
+done
+systemctl list-timers 'm8trx-twin-putaway-*'
+```
+
+Install them in the same step as the code that writes `putaway-due.tsv`: without the timers, a morning run of the new code leaves its put-away unsent (the next morning's top-up takes some of those units to the floor; the backlog run finds the rest).
+
+### One-off: put away received stock never put away (CORE-REQ-010; by hand, on Bob's word)
+
+The rebuilds of 11-19 to 11-23 received each store's back-room cover and sent no move, so ~37,000 units sit at the stockroom SPACE with no fixture on the platform while the ledger books them on a rack; the deliveries stopped on 12-10 / 12-11 left a few more. `PHASE=backlog` finds them in the ledger (received, in stock, booked on `BR-nn`, no row in `placements.csv`), reads `items/details` for them (one read of 200 every 0.5 s; what is not `in_stock` is left alone and listed) and moves each to the rack the ledger books, 25 a batch, 200 items a minute, every batch verified on the results route. Out: `out/delivery/<slug>/putaway-backlog/` (report.md, schedule.jsonl, live-run.log, backlog-complete.json); the plan freezes on the first live send and a re-run resumes it.
+
+```
+# dry, ledger only (add M8TRX_BACKLOG_READ=true to include the platform read)
+PHASE=backlog ops/daily-delivery.sh dec-us-denver ; cat out/delivery/dec-us-denver/putaway-backlog/report.md
+# live, one store at a time, outside the store's morning delivery; Denver about 61 min, all ten about 3 h
+LIVE=1 OWN=1 PHASE=backlog ops/daily-delivery.sh dec-us-denver
+```
+
+The backlog trusts `placements.csv`: run it only when no morning delivery of the store is halted with moves accepted but not yet verified (its `verified.tsv` short of its sent-ledger), or a unit topped up to the floor could be moved back to a rack. Its folder freezes on the first live send; a later second backlog needs the old folder moved aside. Before a live backlog: no count open at the office, tell the Backend/Web lane (a burst of movement events), and keep clear of a services deploy (the train restarts both servers; the run backs off on 5xx and halts on a slow answer, and a re-run resumes).

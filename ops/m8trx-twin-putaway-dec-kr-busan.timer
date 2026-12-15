@@ -1,0 +1,10 @@
+[Unit]
+Description=m8trx-twin put-away timer for dec-kr-busan (hourly at :30:30 Asia/Seoul, 09:30 to 21:30: sends the put-away batches due by then)
+
+[Timer]
+OnCalendar=*-*-* 09..21:30:30 Asia/Seoul
+Unit=m8trx-twin-putaway@dec-kr-busan.service
+Persistent=false
+
+[Install]
+WantedBy=timers.target

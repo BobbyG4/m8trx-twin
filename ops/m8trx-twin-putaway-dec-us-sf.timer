@@ -1,0 +1,10 @@
+[Unit]
+Description=m8trx-twin put-away timer for dec-us-sf (hourly at :30:30 America/Los_Angeles, 09:30 to 21:30: sends the put-away batches due by then)
+
+[Timer]
+OnCalendar=*-*-* 09..21:30:30 America/Los_Angeles
+Unit=m8trx-twin-putaway@dec-us-sf.service
+Persistent=false
+
+[Install]
+WantedBy=timers.target

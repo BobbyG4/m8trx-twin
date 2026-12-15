@@ -7,6 +7,9 @@
 #   LIVE=1 daily-delivery.sh <slug>     LIVE (needs the owner file to list <slug> as storeday, and the keys in the environment)
 #   LIVE=1 OWN=1 daily-delivery.sh <slug>  LIVE, and the script itself flips <slug> hourly -> storeday inside the lock and ALWAYS back to
 #                                       hourly afterwards. Refuses (exit 3) unless the owner file lists <slug>,hourly at start.
+#   PHASE=morning|putaway|backlog       which part (M8TRX_DELIVERY_PHASE; default morning): morning = receive + top-up before opening;
+#                                       putaway = the morning's put-away batches due by now (hourly timer, quiet hours); backlog = the
+#                                       one-off put-away of received stock never put away (CORE-REQ-010), by hand only.
 #
 # The store-local date is taken in the store's own zone. Start it by the pre-open time of the store:
 #   Korea   (dec-kr-seoul, dec-kr-busan)                      08:00 KST
@@ -31,6 +34,9 @@ DATE="$(TZ=$TZ_STORE date +%F)"
 
 export M8TRX_DELIVERY_SITES="$SLUG"
 export M8TRX_DELIVERY_DATE="$DATE"
+PHASE="${PHASE:-morning}"
+case "$PHASE" in morning|putaway|backlog) ;; *) echo "PHASE must be morning, putaway or backlog, got $PHASE" >&2; exit 3 ;; esac
+export M8TRX_DELIVERY_PHASE="$PHASE"
 export M8TRX_RESET_BACKROOM_COVER_DAYS="${M8TRX_RESET_BACKROOM_COVER_DAYS:-7}"
 export M8TRX_RESET_BACKROOM_CASE_PACK="${M8TRX_RESET_BACKROOM_CASE_PACK:-1}"
 # The rack lookup (/spatial/identity) reads with M8TRX_TWIN_BEARER, and that key is not scoped to every store (Busan answered 403
@@ -47,13 +53,14 @@ cd "$TWIN" || exit 3
 mkdir -p "$OPS/log"
 # the same lock as the reset and the hourly pass: the hourly pass skips while this holds it
 LOG="$OPS/log/daily-delivery-$SLUG.log"
+[[ "$PHASE" != "morning" ]] && LOG="$OPS/log/daily-$PHASE-$SLUG.log"
 if [[ "${OWN:-0}" != "1" || "${LIVE:-0}" != "1" ]]; then
   exec flock "$OPS/lock" ./gradlew dailyDelivery -q >>"$LOG" 2>&1
 fi
 
 # OWN=1 (LIVE only): take the owner flip inside the same lock. Never takes a store from a reset (storeday at start -> refuse).
 OWNER="$OPS/store-ops-owner.csv"
-log() { echo "[$(date -u +%FT%TZ)] daily-delivery OWN $SLUG: $*" >>"$LOG"; }
+log() { echo "[$(date -u +%FT%TZ)] daily-delivery $PHASE OWN $SLUG: $*" >>"$LOG"; }
 set_owner() { # <from> <to>: rewrite only this slug's line, via temp file + mv
   sed "s/^$SLUG,$1\$/$SLUG,$2/" "$OWNER" >"$OWNER.tmp.$$" && cat "$OWNER.tmp.$$" >"$OWNER"; local r=$?
   rm -f "$OWNER.tmp.$$"; return $r

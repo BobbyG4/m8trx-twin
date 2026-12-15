@@ -20,9 +20,14 @@ import java.time.LocalDate
  *     target = the period plan's floor quantity + the back-room cover (`StoreDayModel.backroomTarget`); on hand = every unit the ledger
  *     holds (floor, back room, anywhere). It replaces what sold and heals any drift.
  *  2. **Receive** the order into the stockroom as new EPCs minted from the store's delivery serial block (never one the ledger has used).
- *  3. **Put-away**: every received unit goes by `inventory_movement` (`to_zone_id` only) to its EAN's back-room RACK.
- *  4. **Top-up**: from the back room (units already there, oldest first, then the received) to the floor cells below their plan quantity,
- *     most-short first, until the floor reaches plan or the back room runs out of that EAN. Never past plan, never more than the back room holds.
+ *  3. **Top-up**, before opening: from the back room (units already on its racks, oldest first, then the received units straight from the
+ *     delivery) to the floor cells below their plan quantity, most-short first, until the floor reaches plan or the back room runs out of
+ *     that EAN. Never past plan, never more than the back room holds. A received unit that goes to the floor is moved there once, from the
+ *     stockroom, with no stop on a rack.
+ *  4. **Put-away**, later the same day: every received unit the top-up did not take goes by `inventory_movement` (`to_zone_id` only) to
+ *     its EAN's back-room RACK, spread over the store's quiet hours ([QuietHours]; Bob's ruling 2026-12-15, "delivery to fixture B": same
+ *     day over 4 to 8 quiet hours, so up to one day's delivery is "arrived, not yet placed" and it is back to about zero by closing).
+ *     Every received unit gets a move: a receive alone leaves the unit at the stockroom SPACE with no fixture (CORE-REQ-010).
  */
 object DailyDelivery {
     /** A live receive request carries at most 50 tags (a 200-tag request got a 504). */
@@ -67,18 +72,24 @@ object DailyDelivery {
         val targetUnits: Int,
         val floorShort: Int,
         val topUpUnits: Int,
+        /** Received units the top-up takes straight to the floor (no rack); the rest of [received] is put away. */
+        val receivedToFloor: Int = 0,
+        /** Put-away item extId to the wall-clock time (epoch ms) it is due; 0 = right after the morning run (a closed day, or no window). */
+        val putAwayDueMs: Map<String, Long> = emptyMap(),
+        /** The quiet hours the put-away is spread over (start of each hour, epoch ms, chronological); empty = right after the morning. */
+        val putAwayHours: List<Long> = emptyList(),
     ) {
         val receiveRequests: Int get() = items.count { it.kind == "receive" }
         val orderUnits: Int get() = order.sumOf { it.qty }
 
         /**
-         * Minutes: phase 1 runs the receive lane and the put-away lane side by side (the longer one), phase 2 the top-up, plus about a minute
-         * for the results route to confirm the last batches.
+         * Minutes of the MORNING run (before opening): the receive lane and the top-up side by side (a top-up of received units waits for
+         * their receive answer; the longer of the two), plus about a minute for the results route to confirm the last batches. The put-away
+         * is not in it: it runs later, in the quiet hours.
          */
         fun estimateMinutes(receiveLanes: Int = 1): Double {
             val receive = receiveRequests * RECEIVE_EST_MS / maxOf(1, receiveLanes)
-            val phase1 = maxOf(receive, putAway.size * MOVE_SPACING_WITH_RECEIVES_MS)
-            return (phase1 + topUp.size * MOVE_SPACING_MS + 60_000) / 60_000.0
+            return (maxOf(receive, topUp.size * MOVE_SPACING_WITH_RECEIVES_MS) + 60_000) / 60_000.0
         }
     }
 
@@ -90,29 +101,6 @@ object DailyDelivery {
     }
 
     fun ymd(date: LocalDate): String = date.toString().replace("-", "")
-
-    /**
-     * Phase 2's top-up batches without any unit whose put-away is not confirmed: a unit received in THIS plan (it is in a put-away batch) whose
-     * batch's extId is not in [confirmedPutAways] is dropped (it stays in the stockroom). Returns the kept items and the dropped EPCs.
-     */
-    fun dropUnconfirmed(topUps: List<SendItem>, putAways: List<SendItem>, confirmedPutAways: Set<String>): Pair<List<SendItem>, List<String>> {
-        val unconfirmed = putAways.filter { it.extId !in confirmedPutAways }.flatMap { it.epcs }.toSet()
-        val dropped = ArrayList<String>()
-        val kept = topUps.mapNotNull { m ->
-            val bad = m.epcs.filter { it in unconfirmed }
-            if (bad.isEmpty()) return@mapNotNull m
-            dropped += bad
-            val good = m.epcs.filter { it !in unconfirmed }
-            if (good.isEmpty()) return@mapNotNull null
-            val payload = m.payload.deepCopy<com.fasterxml.jackson.databind.node.ObjectNode>()
-            val arr = payload.putArray("items")
-            good.forEach { arr.addObject().put("epc", it).put("quantity", 1) }
-            val id = "${m.extId}f${SendItem.hash(good.joinToString(","))}"
-            payload.put("external_movement_id", id)
-            SendItem(m.seq, m.dueMs, m.rank, m.kind, id, payload, good)
-        }
-        return kept to dropped
-    }
 
     fun isTopUp(item: SendItem): Boolean = item.kind == "move" && "-t-" in item.extId
 
@@ -142,6 +130,8 @@ object DailyDelivery {
         rackDefault: String = "BR-01",
         receiveChunk: Int = RECEIVE_CHUNK,
         moveChunk: Int = MOVE_CHUNK,
+        /** The quiet hours to spread the put-away over ([QuietHours.pick]): each hour's start, epoch ms. Empty = due right after the morning. */
+        quietHours: List<Long> = emptyList(),
     ): Plan {
         val known = model.demand.keys + required.keys.map { it.ean } + model.backroomTarget.keys
         val floorTarget = required.entries.filter { it.value > 0 }.groupBy({ it.key.ean }, { it.value }).mapValues { (_, v) -> v.sum() }
@@ -164,9 +154,6 @@ object DailyDelivery {
             }
         }
         check(serial <= StoreState.deliveryEnd(slug)) { "$slug: the delivery overran its serial block" }
-
-        // ── put-away: every received unit to its EAN's rack ──
-        val putAway = receivedByEan.flatMap { (ean, epcs) -> epcs.chunked(moveChunk).map { ResetPlanner.Move(rackOf(ean), ean, it) } }
 
         // ── top-up: back room to the cells below plan, most short first ──
         val floorHave = HashMap<Slot, Int>()
@@ -201,6 +188,12 @@ object DailyDelivery {
         }
         val topUp = topMoves.flatMap { (k, epcs) -> epcs.chunked(moveChunk).map { ResetPlanner.Move(k.first, k.second, it) } }
 
+        // ── put-away: every received unit the top-up did not take, to its EAN's rack ──
+        val toFloor = topUp.flatMapTo(HashSet()) { it.epcs }.let { t -> received.filterTo(HashSet()) { it in t } }
+        val putAway = receivedByEan.flatMap { (ean, epcs) ->
+            epcs.filter { it !in toFloor }.chunked(moveChunk).map { ResetPlanner.Move(rackOf(ean), ean, it) }
+        }
+
         // ── items ──
         val day = ymd(date)
         val items = ArrayList<SendItem>()
@@ -226,13 +219,53 @@ object DailyDelivery {
             )
             return SendItem(seq++, t, 1, "move", id, ConnectMappers.snake.valueToTree(mv), m.epcs).also { t += MOVE_SPACING_MS }
         }
-        putAway.forEach { items += moveItem(it, "p") }
         topUp.forEach { items += moveItem(it, "t") }
+        val putAwayItems = putAway.map { moveItem(it, "p") }
+        items += putAwayItems
+        val due = QuietHours.spread(quietHours, putAwayItems.size)
+        val putAwayDue = putAwayItems.mapIndexed { i, it -> it.extId to due[i] }.toMap()
 
         return Plan(
             slug, date, order, received, putAway, topUp, items, serial, have.values.sum(),
             (floorTarget.values.sum() + model.backroomTarget.filterKeys { it in known }.values.sum()), floorShort, topUpUnits,
+            receivedToFloor = toFloor.size, putAwayDueMs = putAwayDue, putAwayHours = quietHours,
         )
+    }
+}
+
+/**
+ * When the day's put-away runs (Bob's ruling 2026-12-15, "delivery to fixture B": the same day, over 4 to 8 quiet hours). PURE.
+ *
+ * The quiet hours of a store-day are its open hours with the least traffic on the store's own hourly curve (the people generator's
+ * curve, stretched onto the store's opening hours: `DayOverlay`): every open hour except the last one before closing is a candidate; the
+ * hours at or below the day's median share are taken, at least [MIN_HOURS] and at most [MAX_HOURS], the quietest first (ties: the earlier
+ * hour), then put back in time order. The last open hour is never used, so the put-away is done before closing.
+ */
+object QuietHours {
+    const val MIN_HOURS = 4
+    const val MAX_HOURS = 8
+
+    /** The start of each chosen hour (epoch ms, chronological). [curve] has one share per started open hour; empty on a closed day. */
+    fun pick(curve: List<Double>, open: java.time.LocalTime, date: LocalDate, zone: java.time.ZoneId): List<Long> {
+        if (curve.size < 2) return emptyList()
+        val candidates = curve.indices.toList().dropLast(1)
+        val median = curve.sorted().let { if (it.size % 2 == 1) it[it.size / 2] else (it[it.size / 2 - 1] + it[it.size / 2]) / 2 }
+        val k = candidates.count { curve[it] <= median }.coerceIn(MIN_HOURS, MAX_HOURS).coerceAtMost(candidates.size)
+        val start = date.atTime(open).atZone(zone).toInstant().toEpochMilli()
+        return candidates.sortedWith(compareBy({ curve[it] }, { it })).take(k).sorted().map { start + it * 3_600_000L }
+    }
+
+    /**
+     * Due times for [n] batches spread evenly over [hours] (each an hour long): batch i is due at minute i x (60 x hours) / n of the joined
+     * quiet time, mapped back onto its hour. No hours: every batch is due at 0 (right after the morning run).
+     */
+    fun spread(hours: List<Long>, n: Int): List<Long> {
+        if (hours.isEmpty() || n == 0) return List(n) { 0L }
+        val total = hours.size * 3_600_000L
+        return (0 until n).map { i ->
+            val at = i * total / n
+            hours[(at / 3_600_000L).toInt()] + at % 3_600_000L
+        }
     }
 }
 
@@ -245,11 +278,13 @@ object SteadyState {
     class Day(val units: Int, val lines: Int, val batches: Int)
 
     class Result(val meanUnits: Double, val meanLines: Double, val meanBatches: Double, val expectedSoldPerDay: Double, val days: Int) {
-        /** One day's run: receive lane and put-away side by side (about 1 s a tag), then the top-up (as many batches again), plus a minute to verify. */
+        /**
+         * One day's MORNING run: the receive lane (about 1 s a tag) and the top-up (about as many batches as the order has) side by side,
+         * plus a minute to verify. The put-away runs later, in the quiet hours.
+         */
         fun minutes(): Double {
-            val moves = meanBatches * DailyDelivery.MOVE_SPACING_MS
             val withReceives = meanBatches * DailyDelivery.MOVE_SPACING_WITH_RECEIVES_MS
-            return (maxOf(meanUnits * 1_000, withReceives) + moves + 60_000) / 60_000.0
+            return (maxOf(meanUnits * 1_000, withReceives) + 60_000) / 60_000.0
         }
     }
 

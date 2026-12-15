@@ -42,6 +42,9 @@ fun main() {
     val clientsBefore = LiveClients.constructed
     orderRounding()
     planOnDenver()
+    quietHours()
+    backlog()
+    phases()
     verifier()
     reviewRules()
     senderAndBooks()
@@ -91,7 +94,10 @@ private fun planOnDenver() {
     val ledger = HashMap<String, List<String>>()
     seed.byFixture.forEach { (loc, epcs) -> ledger[loc] = if (loc.startsWith("BR-")) epcs else epcs.filterIndexed { i, _ -> i % 5 >= 2 } }
     val reserved = (seed.byFixture.values.flatten() + seed.byFixture.values.flatten()).toSet()
-    val plan = DailyDelivery.plan(DENVER, DATE, model, period.required, ledger, reserved, zoneIds)
+    val shape = buildSim(DENVER).overlay.plan(DATE).shape!!
+    val zone = com.m8trx.twin.history.ChainKeys.load().store(DENVER).zone
+    val quiet = QuietHours.pick(shape.curve, shape.open, DATE, zone)
+    val plan = DailyDelivery.plan(DENVER, DATE, model, period.required, ledger, reserved, zoneIds, quietHours = quiet)
     check(plan.order.isNotEmpty() && plan.received.isNotEmpty()) { "a sold-down store has an order" }
     check(plan.received.size == plan.order.sumOf { it.qty }) { "units received = the order's units" }
     check(plan.received.toSet().size == plan.received.size) { "minted EPCs are distinct" }
@@ -122,11 +128,28 @@ private fun planOnDenver() {
             it.payload.path("to_zone_id").asText().startsWith(Placeholders.ZONE_PREFIX)
         },
     ) { "put-away goes to a back-room rack zone" }
-    check(pa.flatMap { it.epcs }.toSet() == plan.received.toSet()) { "every received unit, and only those, is put away" }
+    val topEpcs = plan.topUp.flatMap { it.epcs }.toSet()
+    val paEpcs = pa.flatMap { it.epcs }.toSet()
+    check(paEpcs + plan.received.filter { it in topEpcs } == plan.received.toSet()) {
+        "every received unit gets a move: to the floor in the top-up, or to its rack in the put-away (CORE-REQ-010)"
+    }
+    check(paEpcs.none { it in topEpcs }) { "a received unit the top-up takes to the floor is not also put away on a rack" }
+    check(plan.receivedToFloor == plan.received.count { it in topEpcs } && plan.receivedToFloor > 0) {
+        "received units go straight to the floor where the floor is short (${plan.receivedToFloor})"
+    }
+    check(pa.all { (plan.putAwayDueMs[it.extId] ?: -1L) > 0L }) { "every put-away has a due time in the quiet hours" }
+    val close = DATE.atTime(buildSim(DENVER).model.hoursOn(DATE.dayOfWeek)!!.second).atZone(zone).toInstant().toEpochMilli()
+    val open = DATE.atTime(shape.open).atZone(zone).toInstant().toEpochMilli()
+    check(
+        plan.putAwayDueMs.values.all {
+            it >= open && it < close - 3_600_000L
+        },
+    ) { "the put-away is due after opening and done an hour before closing" }
+    check(plan.putAwayDueMs.values.zipWithNext().all { (a, b) -> a <= b }) { "due times follow the plan order" }
     check(moves.all { it.epcs.size <= DailyDelivery.MOVE_CHUNK }) { "move batches carry at most 25 units" }
     check(plan.items.filter { it.kind == "receive" }.all { it.epcs.size <= DailyDelivery.RECEIVE_CHUNK }) { "receive requests carry at most 50 tags" }
-    val firstTop = plan.items.indexOfFirst(DailyDelivery::isTopUp)
-    check(firstTop < 0 || plan.items.drop(firstTop).none(DailyDelivery::isPutAway)) { "every put-away precedes every top-up" }
+    val firstPa = plan.items.indexOfFirst(DailyDelivery::isPutAway)
+    check(firstPa < 0 || plan.items.drop(firstPa).none(DailyDelivery::isTopUp)) { "every top-up precedes every put-away" }
 
     // top-up: never past plan, never more than the back room holds of the EAN
     val fixtureOfZone = zoneIds.entries.associate { it.value to it.key }
@@ -174,6 +197,7 @@ private fun planOnDenver() {
     val before = LiveClients.constructed
     val steady = SteadyState.simulate(model, period.required, DATE)
     check(steady.meanUnits > 0 && steady.meanLines > 0) { "the steady-state simulation orders something" }
+    check(steady.minutes() < 60.0) { "a steady day's morning run (receive + top-up) fits in the hour before opening: ${steady.minutes()} min" }
     check(steady.meanUnits == SteadyState.simulate(model, period.required, DATE).meanUnits) { "the steady-state simulation is deterministic" }
     check(LiveClients.constructed == before) { "planning built a live client" }
     println(
@@ -181,6 +205,109 @@ private fun planOnDenver() {
             "${plan.putAway.size} put-away + " +
             "${plan.topUp.size} top-up batches, ${"%.1f".format(plan.estimateMinutes())} min; steady ${"%.0f".format(steady.meanUnits)} units a day",
     )
+}
+
+private fun quietHours() {
+    println("[quiet] put-away hours: 4 to 8 of the quietest open hours, never the last, in time order; due times spread evenly")
+    val z = java.time.ZoneId.of("America/Denver")
+    val open = java.time.LocalTime.of(10, 0)
+    val start = DATE.atTime(open).atZone(z).toInstant().toEpochMilli()
+    val h = 3_600_000L
+    // an 11-hour day: quiet morning, busy midday, quiet evening tail
+    val curve = listOf(0.03, 0.05, 0.10, 0.13, 0.12, 0.11, 0.12, 0.13, 0.09, 0.07, 0.05)
+    val q = QuietHours.pick(curve, open, DATE, z)
+    check(q.size in QuietHours.MIN_HOURS..QuietHours.MAX_HOURS) { "${q.size} hours" }
+    check(q == q.sorted()) { "chronological" }
+    check(start + 10 * h !in q) { "the last open hour is never used" }
+    check(start in q && start + h in q) { "the quietest hours are taken: $q" }
+    check(start + 3 * h !in q && start + 7 * h !in q) { "the busiest hours are not" }
+    check(QuietHours.pick(listOf(1.0), open, DATE, z).isEmpty()) { "a one-hour day has no quiet hours" }
+    check(QuietHours.pick(List(6) { 1.0 / 6 }, open, DATE, z).size == 5) { "a flat 6-hour day: 5 candidates, all at the median" }
+    check(QuietHours.pick(List(14) { 1.0 / 14 }, open, DATE, z).size == QuietHours.MAX_HOURS) { "never more than 8 hours" }
+    val sp = QuietHours.spread(listOf(start, start + 5 * h), 4)
+    check(sp == listOf(start, start + h / 2, start + 5 * h, start + 5 * h + h / 2)) { "two hours, four batches: $sp" }
+    check(QuietHours.spread(emptyList(), 3) == listOf(0L, 0L, 0L)) { "no hours: all due at once" }
+    check(QuietHours.spread(listOf(start), 0).isEmpty()) { "no batches" }
+    // a closed day (no shape) plans the put-away at once
+    val chain = Path.of("reference/data/chain")
+    val model = StoreDayModel(DENVER, chain, 7)
+    val period = buildSim(DENVER).periods.forDate(DATE)
+    val seed = StoreStock.load(chain, OUT.resolve("empty-state"), DENVER)
+    val zoneIds = com.m8trx.twin.history.ChainKeys.load().store(DENVER).zones.associate { it.code to it.zoneId }
+    val ledger = seed.byFixture.mapValues { (loc, epcs) -> if (loc.startsWith("BR-")) epcs else epcs.filterIndexed { i, _ -> i % 5 >= 2 } }
+    val p = DailyDelivery.plan(DENVER, DATE, model, period.required, ledger, seed.byFixture.values.flatten().toSet(), zoneIds)
+    check(p.putAwayHours.isEmpty() && p.putAwayDueMs.values.all { it == 0L }) { "no quiet hours: every put-away is due right after the morning" }
+}
+
+private fun backlog() {
+    println("[backlog] received, in stock, on a rack, never moved: put away to the rack the ledger books, by to_zone_id, 25 a batch")
+    val ean = "3608419297645"
+    val e = { n: Int -> Sgtin96.encode(ean, 9_000_000L + n) }
+    val d = LocalDate.parse("2026-11-21")
+    val rows = listOf(
+        com.m8trx.twin.connect.ReceiveStock.ReceivedRow(e(1), ean, DENVER, "BR-02", d), // never moved: put away
+        com.m8trx.twin.connect.ReceiveStock.ReceivedRow(e(2), ean, DENVER, "BR-02", d), // moved to the floor: placed
+        com.m8trx.twin.connect.ReceiveStock.ReceivedRow(e(3), ean, DENVER, "BR-02", d), // sold
+        com.m8trx.twin.connect.ReceiveStock.ReceivedRow(e(4), ean, DENVER, "Z-01", d), // never moved, not on a rack: left alone
+        com.m8trx.twin.connect.ReceiveStock.ReceivedRow(e(5), ean, "dec-kr-busan", "BR-01", d), // another store
+    ) + (10 until 40).map { com.m8trx.twin.connect.ReceiveStock.ReceivedRow(e(it), ean, DENVER, "BR-05", d) }
+    val f = PutAwayBacklog.find(DENVER, rows, setOf(e(2)), setOf(e(3).uppercase()))
+    check(f.units.map { it.epc }.toSet() == (setOf(e(1)) + (10 until 40).map(e))) { "found ${f.units.size}" }
+    check(f.notOnRack == listOf(e(4))) { "a never-moved unit off the racks is listed, not moved" }
+    val items = PutAwayBacklog.items(DENVER, DATE, f.units)
+    check(
+        items.size == 3 && items.all {
+            it.epcs.size <= DailyDelivery.MOVE_CHUNK
+        },
+    ) { "1 + 30 units: 3 batches of at most 25 (${items.map { it.epcs.size }})" }
+    check(items.all(DailyDelivery::isPutAway)) { "a backlog batch counts as a put-away (an unconfirmed one halts)" }
+    check(items.all { it.extId.startsWith("bkl-$DENVER-") }) { "backlog ids" }
+    check(items.first { e(1) in it.epcs }.payload.path("to_zone_id").asText() == "${Placeholders.ZONE_PREFIX}BR-02") { "each unit to its own rack" }
+    check(
+        items.filter {
+            it.epcs.any { x -> x == e(10) }
+        }.single().payload.path("to_zone_id").asText() == "${Placeholders.ZONE_PREFIX}BR-05",
+    ) { "rack BR-05" }
+    check(items.all { it.payload.path("to_fixture_code").let { n -> n.isMissingNode || n.isNull } }) { "no move by to_fixture_code" }
+    check(PutAwayBacklog.items(DENVER, DATE, f.units).map { it.extId } == items.map { it.extId }) { "deterministic ids" }
+    // the platform read drops what is not in_stock with an item id; a failed read stops
+    val (keep, dropped) = PutAwayBacklog.inStockOnPlatform(f.units) { chunk ->
+        chunk.map {
+            com.m8trx.twin.connect.model.bearer.ItemDetail(
+                it,
+                if (it ==
+                    e(11)
+                ) {
+                    null
+                } else {
+                    "id-$it"
+                },
+                state = if (it == e(12)) "sold" else "in_stock",
+            )
+        }
+    }
+    check(keep.size == f.units.size - 2 && dropped.size == 2) { "kept ${keep.size}, dropped $dropped" }
+    val failed = runCatching { PutAwayBacklog.inStockOnPlatform(f.units) { null } }
+    check(failed.isFailure) { "a failed platform read stops the plan" }
+    check(PutAwayBacklog.report(DENVER, DATE, f, keep, dropped, items).contains("never moved")) { "report" }
+}
+
+private fun phases() {
+    println("[phases] morning / putaway / backlog; the put-away sends what is due by now")
+    check(DeliveryPhase.parse(null) == DeliveryPhase.MORNING && DeliveryPhase.parse("") == DeliveryPhase.MORNING) { "default morning" }
+    check(DeliveryPhase.parse("PutAway") == DeliveryPhase.PUTAWAY && DeliveryPhase.parse("backlog") == DeliveryPhase.BACKLOG) { "parse" }
+    check(DeliveryPhase.parse("rack") == null) { "unknown phase refused" }
+    val a = item("move", "dly-x-20261122-p-a", "E1")
+    val b = item("move", "dly-x-20261122-p-b", "E2")
+    val c = item("move", "dly-x-20261122-p-c", "E3")
+    val due = mapOf(a.extId to 0L, b.extId to 1_000L, c.extId to 5_000L)
+    check(DeliveryLiveRun.dueNow(listOf(a, b, c), due, 1_000L) == listOf(a, b)) { "due by now, in order" }
+    check(DeliveryLiveRun.dueNow(listOf(a, b, c), emptyMap(), 0L).size == 3) { "no due file (an older plan): all due" }
+    val dir = OUT.resolve("phases/dec-us-denver/delivery-2026-11-22")
+    check(DeliveryLiveRun.backlogDir(dir) == OUT.resolve("phases/dec-us-denver/putaway-backlog")) { "backlog folder beside the day's" }
+    Files.createDirectories(dir)
+    Files.writeString(DailyDeliveryMain.dueFile(dir), "${a.extId}\t0\n${b.extId}\t1000\n")
+    check(DailyDeliveryMain.readDue(dir) == mapOf(a.extId to 0L, b.extId to 1000L)) { "due file round trip" }
 }
 
 private fun verifier() {
@@ -367,7 +494,7 @@ private fun parsing() {
 }
 
 private fun reviewRules() {
-    println("[review] unconfirmed put-away halts and is dropped from the top-up; items-a-minute cap; no results read under the track lock")
+    println("[review] unconfirmed put-away halts; items-a-minute cap; no results read under the track lock")
     // 1. an unconfirmed put-away halts the site, books nothing, and stays pending (not settled)
     val booked = ArrayList<String>()
     val settled = ArrayList<String>()
@@ -383,20 +510,6 @@ private fun reviewRules() {
     check(v.bad != null && "put-away not confirmed" in v.bad.orEmpty()) { "an unconfirmed put-away halts the site, entry printed: ${v.bad}" }
     check(booked.isEmpty() && settled.isEmpty() && v.pendingCount == 1) { "nothing booked, not settled (a resume reads it again)" }
 
-    // the top-up drops units whose put-away is not confirmed
-    val pa1 = item("move", "dly-x-20261122-p-1", "E1", "E2")
-    val pa2 = item("move", "dly-x-20261122-p-2", "E3")
-    val t1 = item("move", "dly-x-20261122-t-1", "E1", "E3", "E9", dest = "Z-9")
-    val t2 = item("move", "dly-x-20261122-t-2", "E2", dest = "Z-9")
-    val (kept, dropped) = DailyDelivery.dropUnconfirmed(listOf(t1, t2), listOf(pa1, pa2), setOf(pa2.extId))
-    check(dropped.toSet() == setOf("E1", "E2")) { "dropped $dropped" }
-    check(kept.size == 1 && kept[0].epcs == listOf("E3", "E9")) { "the batch keeps its other units, a batch left empty goes" }
-    check(kept[0].payload.path("items").map { it.path("epc").asText() } == listOf("E3", "E9") && kept[0].extId != t1.extId) {
-        "the body and the id follow the kept units"
-    }
-    check(DailyDelivery.dropUnconfirmed(listOf(t1), listOf(pa1, pa2), setOf(pa1.extId, pa2.extId)).first == listOf(t1)) {
-        "all confirmed keeps everything"
-    }
     check(DailyDeliveryMain.MAX_RECEIVE_LANES == 3) { "the delivery caps receive lanes at 3" }
 
     // 2. rolling items a minute: 150 with a receive lane, 200 alone, shared across batches

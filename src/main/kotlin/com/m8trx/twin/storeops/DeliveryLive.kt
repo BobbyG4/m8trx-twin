@@ -139,7 +139,7 @@ class MoveVerifier(
             confirmedUnits += n
             onSettled(tr.item.extId, "booked")
         } else if (DailyDelivery.isPutAway(tr.item)) {
-            // an unconfirmed put-away halts the site: its units may not be where the plan says, and nothing may be topped up from it
+            // an unconfirmed put-away halts the site: its units may not be on the rack the ledger books, and the next put-away would build on that
             fail(
                 "${tr.item.extId}: put-away not confirmed (moved ${e.moved} skipped ${e.skipped} superseded ${e.superseded} of $n): ${e.raw.take(
                     600,

@@ -260,6 +260,18 @@ private fun resetSynthetic() {
     val recE0 = r.received.filter { Sgtin96.decodeEan(it) == e0 }
     check(recE0.size == plan - minOf(3, plan)) { "received ${recE0.size} = plan $plan - reusable ${minOf(3, plan)}" }
     check(r.received.none { it in reserved } && r.received.toSet().size == r.received.size) { "no collision" }
+    val movedEpcs = r.moves.flatMap { it.epcs }.toSet()
+    check(r.received.all { it in movedEpcs }) { "every received unit gets a move (to a cell or its home rack), none is left at the stockroom space" }
+    check(
+        r.finals.filter { it.epc in r.received && it.state == UnitState.BACKROOM }.all { f ->
+            r.moves.any {
+                f.epc in it.epcs &&
+                    it.dest == f.location
+            }
+        },
+    ) {
+        "a received back-room unit moves to the rack the ledger books it on"
+    }
     check(r.received.all { Sgtin96.serial(it) in StoreState.deliveryBase(DENVER) until StoreState.deliveryEnd(DENVER) }) { "delivery block" }
     // the unit already on its own fixture did not move
     // (with move-all, the default, it still gets an explicit move to its own cell; without it, none)
