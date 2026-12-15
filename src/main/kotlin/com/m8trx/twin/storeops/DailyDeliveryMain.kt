@@ -222,7 +222,8 @@ object DailyDeliveryMain {
                 val found = PutAwayBacklog.load(stateDir, slug)
                 val read = env("M8TRX_BACKLOG_READ")?.toBoolean() == true
                 val (keep, dropped) = if (read) {
-                    PutAwayBacklog.inStockOnPlatform(found.units, ExistenceCheck.liveDetails())
+                    val details = ExistenceCheck.liveDetails() // paced as the live path: 1 read / 0.5 s
+                    PutAwayBacklog.inStockOnPlatform(found.units) { chunk -> details(chunk).also { Thread.sleep(500) } }
                 } else {
                     found.units to
                         emptyList()
