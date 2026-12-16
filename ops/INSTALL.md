@@ -314,7 +314,7 @@ Units: `ops/m8trx-twin-delivery@.service` (template, `%i` = store slug; runs `LI
 cd /opt/m8trx/twin/ops
 sudo cp m8trx-twin-delivery@.service m8trx-twin-delivery-*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-for s in dec-kr-busan dec-kr-seoul dec-fr-bordeaux dec-fr-lille dec-fr-lyon dec-fr-marseille dec-us-denver dec-us-sf; do
+for s in dec-kr-busan dec-kr-seoul dec-fr-paris dec-fr-bordeaux dec-fr-lille dec-fr-lyon dec-fr-marseille dec-us-nyc dec-us-denver dec-us-sf; do
   sudo systemctl enable --now m8trx-twin-delivery-$s.timer
 done
 systemctl list-timers 'm8trx-twin-delivery-*'
@@ -328,13 +328,13 @@ systemctl list-timers 'm8trx-twin-delivery-*'
 
 ### Install the put-away timers (admin, sudo; drafted 2026-12-15)
 
-Units: `ops/m8trx-twin-putaway@.service` (runs `LIVE=1 OWN=1 PHASE=putaway ops/daily-delivery.sh %i`, `TimeoutStartSec=50min`) and one `ops/m8trx-twin-putaway-<slug>.timer` per store, the same eight as the delivery: hourly at `:30:30` local, 09:30 to 21:30 (France `Mon..Sat`). `:30` keeps clear of the hourly pass (it starts on the hour and runs 9-20 min); the blocking `flock` waits if it is still running. A run sends only what is due, usually 1-3 batches; outside the quiet hours it sends nothing. Log: `log/daily-putaway-<slug>.log`. Same `OWN=1` flip, same stop file.
+Units: `ops/m8trx-twin-putaway@.service` (runs `LIVE=1 OWN=1 PHASE=putaway ops/daily-delivery.sh %i`, `TimeoutStartSec=50min`) and one `ops/m8trx-twin-putaway-<slug>.timer` per store, the same ten as the delivery timers on the box (Paris and NYC were installed there by hand; their delivery timers are not in this folder): hourly at `:30:30` local, 09:30 to 21:30 (France and NYC `Mon..Sat`, as their deliveries). `:30` keeps clear of the hourly pass (it starts on the hour and runs 9-20 min); the blocking `flock` waits if it is still running. A run sends only what is due, usually 1-3 batches; outside the quiet hours it sends nothing. Log: `log/daily-putaway-<slug>.log`. Same `OWN=1` flip, same stop file.
 
 ```
 cd /opt/m8trx/twin/ops
 sudo cp m8trx-twin-putaway@.service m8trx-twin-putaway-*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-for s in dec-kr-busan dec-kr-seoul dec-fr-bordeaux dec-fr-lille dec-fr-lyon dec-fr-marseille dec-us-denver dec-us-sf; do
+for s in dec-kr-busan dec-kr-seoul dec-fr-paris dec-fr-bordeaux dec-fr-lille dec-fr-lyon dec-fr-marseille dec-us-nyc dec-us-denver dec-us-sf; do
   sudo systemctl enable --now m8trx-twin-putaway-$s.timer
 done
 systemctl list-timers 'm8trx-twin-putaway-*'
