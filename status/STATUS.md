@@ -1,6 +1,6 @@
 # Project Status — M8TRX Twin
 
-**Last Updated:** 2026-11-22 10:30 KST — Session 20 closed on the Mac; the lane continues on the GPU box (`twin-box`).
+**Last Updated:** 2026-12-16 16:00 KST — Session 22 (iMac, gmail seat): CORE-REQ-010 closed twin-side — the received-stock backlog put away on all ten sites, put-away timers live.
 
 ---
 
@@ -10,6 +10,18 @@
 1. NYC rebuild (from 11-22 11:05 KST) → verify → plan swap → timer. 2. Paris the same in the Paris night. 3. NYC + SF people history; rollups via the Platform lead with Bob's login. 4. Rack pass + a full comparison the twin runs itself. 5. Failure alert, nightly drift check, scheduled stolen counts, plan renewal. 6. Hands-off Thu–Fri; Friday sign-off.
 **Blocked on core (not filed yet):** a per-site read of every unit's state and fixture for the drift check — file a TWIN-REQ if fixture paging does not cover it. **Rulings 2026-11-27 (plan § 12.18):** shortened-PE plan targets wait for the Mon 11-30 weekly plan; Denver's 11-23 to 11-26 people gap and Busan's live-floor gap stay unfilled. **Platform findings passed on:** people batches slow with history; plan end leaves restock tasks open; late rollups need a login.
 The older `NEXT SESSION PRIORITIES` (2026-08-05) below is historical.
+
+## ▶ CORE-REQ-010 — received stock put away (Session 22, 2026-12-15→16) — ✅ DONE twin-side
+
+Brief: `m8trx-shared/twin/requirements/CORE-REQ-010-received-stock-is-never-put-away.md` (filed by Backend/Web 12-15: 36,677 units in stock at a site and on no fixture). Its closing header is the core lane's to write; twin's result is below.
+- **Cause:** a receive puts a unit at the stockroom space with no fixture; only an `inventory_movement` to `@backroom_zone:BR-nn` places it. The daily delivery sent moves for top-ups only, and the 11-19/11-21 rebuilds left their surplus unmoved.
+- **Fix (main `50eb449`, `188f22e`, `7b9494d`, `959c55d`):** every received unit gets a move; the morning sends receives, top-ups and only the put-aways already due; the rest go in the quiet hours from a new hourly put-away timer (`m8trx-twin-putaway@.service` + ten `m8trx-twin-putaway-<slug>.timer`, installed on the box 12-16 ~03:23 UTC with Bob's word). One-off backlog put-away: one batch of ≤25 units per back-room fixture, in-stock read on the platform first (units no longer in stock are skipped).
+- **Backlog run 12-16 00:09–06:46 UTC, one site at a time with Bob's go before each:** 1,502 batches, **36,557 moved, 296 already there, 0 refused, 0 superseded, 0 unconfirmed** — every outcome read back on the results route. Denver 12,163 · NYC 4,636 · Paris 4,049 · SF 3,347 · Seoul 3,318 · Lyon 2,206 · Lille 2,083 · Marseille 1,637 · Busan 1,561 · Bordeaux 1,557.
+- **Stopped 12-10/12-11 deliveries** (the `internal_error` stop): every unchecked batch was looked up on the results route and the ledger before its site ran; none was re-sent blind. Lyon's 1 and Marseille's 11 came back "already there" as predicted.
+- **Busan's +279 ledger surplus** is very likely the 279 Busan units the platform already had on their back-room fixtures (not verified: probably placed by the 11-21 recon without `placements.csv` rows).
+- **Denver 8,851 over target** (40,722 on hand vs 31,871): Bob agreed 12-16 to let it sell down, since each day's order skips products over target. **Re-check against target on 2026-12-23.**
+- **Not checked by twin:** per-unit location (the platform read gives state, not fixture). Backend/Web can confirm "in stock on no fixture" is now ≈ 0 per site.
+- **Watch:** the first quiet-hour put-away sends (Paris from 08:30 UTC 12-16; its morning left 54 batches). A future backlog run must go before a site's morning, or it re-sends that morning's put-aways (harmless "already there"). The Paris and NYC **delivery** timers are still hand-installed on the box and not in the repo. `storeOpsSelfTest`'s LiveDrive golden hash fails on main (pre-existing, not from this work).
 
 ## ▶ PROGRESS on PLAN-STORE-REALISM (2026-11-17, Session 20)
 
@@ -393,6 +405,7 @@ infra/core — the twin does not touch `.29`).
 | Brief | Status | Blocks |
 |---|---|---|
 | **TWIN-REQ-007 — shopper behavior simulation for draft scoring** — **inverse, core→twin** (`m8trx-shared/twin/requirements/TWIN-REQ-007-behavior-simulation-for-draft-scoring.md`, filed 2026-11-03) | **FILED, AWAITING ABSORPTION** → picked up 2026-11-04 on `claude/behavior-simulation-req-007-837f10`, DRAFT PR [#21](https://github.com/BobbyG4/m8trx-twin/pull/21); round 1 results `status/RESULTS-TWIN-REQ-007-ROUND-1-2026-11-04.md` (built + self-tested 35/0; one live hour on the twin edge; backfill waits on Bob's go and the past-timestamp re-measure). Inventory (step 0, the gap list of record): `status/INVENTORY-TWIN-REQ-007-2026-11-04.md` — 1 of 10 met, 4 partly, 5 absent on `main`. | Core's planogram round 6 (draft scoring) |
+| **CORE-REQ-010 — received stock is never put away** — **inverse, core→twin** (`m8trx-shared/twin/requirements/CORE-REQ-010-received-stock-is-never-put-away.md`, filed 2026-12-15) | ✅ **DONE twin-side 2026-12-16** — backlog put away on all ten sites (36,557 moved, 296 already there, 1,502/1,502 batches confirmed); put-away timers live; main `959c55d`. DB confirmation ≈ 0 on no fixture is Backend/Web's | — |
 | TWIN-REQ-001 `fitting_room` → `try_on_zone` | ABSORBED 2026-05-09 | — |
 | TWIN-REQ-002 `commerce_projection` writer | **FILED, AWAITING ABSORPTION** (2026-06-11) | Scripts 1, 3, 5 |
 | **TWIN-REQ-006 — Connect spatial provisioning** | 📨 **FILED 2026-08-05** (`m8trx-shared/twin/requirements/TWIN-REQ-006-connect-spatial-provisioning.md`). Connect's spatial surface is **read-only** — an integrator can reference a `spaceId` but cannot bring one into existence; **no grant closes it** (endpoint annotation, not capability). Twin partially blocked: it can *generate* spatial data and did (14 spaces), but cannot make it *exist*. Third parties blocked absolutely — they have no equivalent of "ask Bob". | Any twin deliverable whose output is a space/zone/fixture; **all** third-party site onboarding |

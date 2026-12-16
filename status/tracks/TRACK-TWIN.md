@@ -1,6 +1,8 @@
 # Track: Twin
 
-**Last session:** Session 20 (2026-11-17→22) · ✅ **CLOSED on the Mac; the lane continues as the box session `twin-box`** (tmux `twin` on 192.168.55.31, from 2026-11-22 10:17 KST). Store realism: ledger = platform, 7 of 9 rebuilds, people history for 7 stores, Busan live floor, daily delivery timers ×8. **Read first:** `status/active/twin/HANDOVER-BOX-2026-11-22.md`. **Session notes:** [→](../session-notes/2026-11-22-session-20-store-realism-restocks-delivery-box-handover.md)
+**Last session:** Session 22 (2026-12-15→16, iMac, gmail seat) · ✅ **CORE-REQ-010 DONE twin-side.** Every received unit now gets a move (morning: receives, top-ups, due put-aways; quiet hours: hourly put-away timers ×10 on the box). One-off backlog put-away 12-16 00:09–06:46 UTC, site by site on Bob's go: **1,502 batches, 36,557 moved, 296 already there, 0 refused/unconfirmed**, all read back. Stopped 12-10/12-11 batches settled first, none re-sent blind. Denver 8,851 over target left to sell down (re-check 2026-12-23). Detail: STATUS § CORE-REQ-010. **Session notes:** [→](../session-notes/2026-12-16-session-22-core-req-010-put-away.md)
+
+**Prev session:** Session 20 (2026-11-17→22) · ✅ **CLOSED on the Mac; the lane continues as the box session `twin-box`** (tmux `twin` on 192.168.55.31, from 2026-11-22 10:17 KST). Store realism: ledger = platform, 7 of 9 rebuilds, people history for 7 stores, Busan live floor, daily delivery timers ×8. **Read first:** `status/active/twin/HANDOVER-BOX-2026-11-22.md`. **Session notes:** [→](../session-notes/2026-11-22-session-20-store-realism-restocks-delivery-box-handover.md)
 
 **Prev session:** Session 19 (2026-08-05) · ✅ **CLOSED.** **★ The solver test-space matrix is DELIVERED AS A FILE — and the spatial write path is proven absent.** `reference/data/solver/solver-matrix.json`: **14 spaces · 49 zones · 374 fixtures · 7 doorways · 7,577 m²** in SRF metres (grocery ×2 · factory ×2 · showroom ×2 · plaza ×2 · multi-room ×2 · 4 pathologies incl. a non-convex **L**); a full ingest would create **1 site + 14 spaces + 423 zones**. ⛔ **ZERO rows written, edited or deleted on mother.** The brief's §1.5 assumed twin has a spatial write path; **it does not** — `/spatial/identity` **200**, every spatial create **403 `CONNECT_NOT_EXPOSED`**, and this is **not a scope gap** (endpoint-level annotation — a fully-scoped key hits the same wall), so Bob's mid-session temp-key offer was **declined**. ⚠ **Caveat that must travel with that result: an invented path (`/spatial/site`) returns the identical 403**, so the gate fires *pre-routing* and it proves **unreachability, not absence** — never quote it as an endpoint inventory. Bob ruled *no DB writes at all* → **twin emits, core ingests**. Filed **TWIN-REQ-006** after first deciding to only flag it. **PR [#16](https://github.com/BobbyG4/m8trx-twin/pull/16) OPEN.** **Session notes:** [→](../session-notes/2026-08-05-session-19-solver-matrix-and-the-spatial-write-wall.md)
 
@@ -99,7 +101,9 @@ export M8TRX_DAY_LIVE=true                                # omit for dry-run
 
 ## Current State
 
-**S20 (2026-11-22) — current:** `main` = the S20 session-end commit; the box clone `/opt/m8trx/twin` tracks `main`. Deployed on the box: live plane (`$OPS/live-dist`, restarted 2026-11-22 08:58 KST with #59: Denver generator + Busan floor), hourly pass, people ×4, daily delivery ×8 (#61/#62). Lane owner: box session `twin-box`. Source of truth for running state: the box handover § 4–6 and the plan's § 12.17.
+**S22 (2026-12-16) — current:** `main` = `959c55d` (+ this docs branch); the box clone pulled to `959c55d`. New on the box: `m8trx-twin-putaway@.service` + ten `m8trx-twin-putaway-<slug>.timer` (Mon..Sat for France and NYC, 09..21:30:30 site-local), enabled 12-16 ~03:23 UTC.
+
+**S20 (2026-11-22) — historical:** `main` = the S20 session-end commit; the box clone `/opt/m8trx/twin` tracks `main`. Deployed on the box: live plane (`$OPS/live-dist`, restarted 2026-11-22 08:58 KST with #59: Denver generator + Busan floor), hourly pass, people ×4, daily delivery ×8 (#61/#62). Lane owner: box session `twin-box`. Source of truth for running state: the box handover § 4–6 and the plan's § 12.17.
 
 **S19 (2026-08-05) — current:** `main` **`07f41e2`**, clean, matches origin. **PR [#16](https://github.com/BobbyG4/m8trx-twin/pull/16) OPEN** — `feat/solver-test-space-matrix`, 1 commit `0fe2667`: `scripts/build_solver_matrix.py` (generator, deterministic off `sha256(space name)`), `scripts/verify_solver_matrix.py` (independent verifier + SVG renderer), `reference/data/solver/{solver-matrix.json,README.md,svg/×14}`. ⚠ *(Note the S18 block below claims `main` = `496e78d`; it was `f6df80d` at S18's own close and is `07f41e2` now — the SHA in that block was stale when written.)*
 **★ The write-path finding, and it outlives the deliverable.** Twin can *read* the spatial tree (`/spatial/identity` 200) and *reference* a `spaceId` in a receive, but **cannot create the thing being referenced** — measured 2026-08-05: `POST /sites` · `/spatial/sites` · `/spaces` · `/spatial/spaces` · `/zones` · `/spatial/zones` · `/compliance/fixture-codes` **all 403 `CONNECT_NOT_EXPOSED`**. **Not a scope gap** — the endpoint-level annotation, not the capability check, so no grant closes it (same door as TWIN-REQ-005, different lock from `alert:read`). ⚠ **`/spatial/site` — an invented path — returns the identical 403, so the gate fires ahead of routing: this proves UNREACHABILITY, NOT ABSENCE.** Twin is not claiming to know which of those endpoints exist. The 30 spaces / 929 zones on mother got there by **core running direct `psql`** (`DEPLOY-HANDOFF.md:21`), which is Off-Limits here and unavailable to any third party. **Third instance of one pattern** — TWIN-REQ-004 (identifier unreadable) → TWIN-REQ-005 (capability unobtainable) → **TWIN-REQ-006 (subject unprovisionable)**.
@@ -139,6 +143,14 @@ export M8TRX_DAY_LIVE=true                                # omit for dry-run
 - **`reference/data/chain/EXPANSION-PLAN.md`** — Wave 2 (10 international stores, varied layouts) — folds in the onboarding-baseline thread (`status/active/ONBOARDING-BASELINE-HANDOFF-2026-06-03.md`).
 - **`reference/data/chain/ACTIVITY-PLAN.md`** — Phase-2 dynamic layer + Connect simulator + reset-to-opening-state.
 - **`reference/data/chain/SEED-PLAYBOOK.md`** — reusable recipe + the 5 backend corrections (read before re-seeding).
+
+## Open Work — from S22 (2026-12-16)
+
+1. Watch the first quiet-hour put-away sends (Paris from 08:30 UTC 12-16, 54 batches waiting); then each site's first full day on the new code.
+2. Re-check Denver against target on **2026-12-23** (8,851 over on 12-16; left to sell down by Bob's ruling).
+3. Put the Paris and NYC **delivery** timers (hand-installed on the box) into `ops/`.
+4. Fix `storeOpsSelfTest`'s LiveDrive golden hash (fails on main, pre-existing).
+5. Any future backlog put-away runs before the site's morning, never after it.
 
 ## Open Work — top of queue (S21, the box session) — supersedes the S20 list below
 
@@ -241,6 +253,7 @@ export M8TRX_DAY_LIVE=true                                # omit for dry-run
 | Brief | Status | Blocks |
 |-------|--------|--------|
 | TWIN-REQ-001 `fitting_room` → `try_on_zone` | ✅ ABSORBED (mig 127) | — |
+| CORE-REQ-010 received stock never put away (**inverse, core→twin**) | ✅ DONE twin-side 2026-12-16 — 36,557 moved + 296 already there on all ten sites; put-away timers live; main `959c55d` | — |
 | TWIN-REQ-002 `commerce_projection` writer | 📨 FILED, AWAITING ABSORPTION (2026-06-11) | Scripts 1, 3, 5 |
 | CORE-REQ-001 catalog attribute enrichment (**inverse, core→twin**) | ✅ ABSORBED 2026-06-21 (core merged-commit `eb39526`; mother loaded + verified) | — |
 | CORE-REQ-002 `site_category` functional role (**inverse, core→twin**) | ✅ LIVE on mother (RE-RESEED v2, 2026-06-26; core mig 146) | — |
