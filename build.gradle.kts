@@ -763,3 +763,13 @@ storeOpsTask(
     environment("M8TRX_RESET_BACKROOM_COVER_DAYS", System.getenv("M8TRX_RESET_BACKROOM_COVER_DAYS") ?: "7")
     environment("M8TRX_RESET_BACKROOM_CASE_PACK", System.getenv("M8TRX_RESET_BACKROOM_CASE_PACK") ?: "1")
 }
+storeOpsTask(
+    "substituteSalesList",
+    "com.m8trx.twin.connect.SubstituteSalesListKt",
+    "Offline, read only: every substituted unit the dated stream sold at the six general-goods sites, rebuilt from a COPY of the box ledger (M8TRX_SUBLIST_STATE): receipt, item tag, price sent, price wanted, date; per-site CSV + summary under out/substitute-sales/. Sends nothing.",
+)
+storeOpsTask(
+    "streamDayReport",
+    "com.m8trx.twin.connect.StreamDayReportKt",
+    "Offline, read only: one date's real stream sales vs plan per site (six general-goods sites + Paris) from a COPY of the box ledger (M8TRX_DAYREPORT_STATE, M8TRX_DAYREPORT_DATE): sold vs planned, substitutes, out-of-band, lost, \$2,000+ units. TSV under out/stream-day-report/. Sends nothing.",
+)
