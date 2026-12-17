@@ -67,6 +67,9 @@ import kotlin.random.Random
 object DatedStream {
     private val log = LoggerFactory.getLogger("com.m8trx.twin.connect.DatedStream")
 
+    /** Widest price ratio a substitute may sit from the line it replaces (see [allocate]); env `M8TRX_STREAM_SUB_MAX_RATIO`. */
+    const val SUB_MAX_RATIO_DEFAULT = 2.0
+
     data class EpcRow(val epc: String, val ean: String, val fixture: String, val itemCd: String = "") {
         val backOfHouse: Boolean get() = fixture.startsWith("BR-")
     }
@@ -86,8 +89,34 @@ object DatedStream {
         val revenueUsd: Double,
         val open: Instant?,
         val close: Instant?,
+        /** Lines dropped because the department had stock but no substitute within the price band (also counted in [droppedLines]). */
+        val droppedOutOfBand: Int = 0,
+        /** Per department: what the shoppers wanted and what became of it (the dry-run and lost-sales report). */
+        val byDepartment: Map<String, DeptStats> = emptyMap(),
     ) {
+        val lostLines: Int get() = byDepartment.values.sumOf { it.lostLines }
+        val lostUsd: Double get() = byDepartment.values.sumOf { it.lostUsd }
+        val wantedUsd: Double get() = byDepartment.values.sumOf { it.wantedUsd }
         val runwayDays: Double get() = if (units == 0) Double.POSITIVE_INFINITY else unitsLeft.toDouble() / units
+    }
+
+    /**
+     * One department's lines in one store-day (one line = one unit). Values are the assortment's `price_usd`: [wantedUsd] the
+     * wanted line prices, [asWantedUsd] those sold as wanted, [subWantedUsd] / [subSoldUsd] what the substituted lines wanted and
+     * what their substitutes cost, [lostUsd] what the dropped lines wanted (out of band or department out).
+     */
+    data class DeptStats(
+        var wantedLines: Int = 0,
+        var wantedUsd: Double = 0.0,
+        var asWantedLines: Int = 0,
+        var asWantedUsd: Double = 0.0,
+        var subLines: Int = 0,
+        var subWantedUsd: Double = 0.0,
+        var subSoldUsd: Double = 0.0,
+        var lostLines: Int = 0,
+        var lostUsd: Double = 0.0,
+    ) {
+        val soldUsd: Double get() = asWantedUsd + subSoldUsd
     }
 
     /** `epcs.csv` (epc,ean,item_cd,category,fixture,store_id) → rows, header dropped, blanks skipped. */
@@ -187,6 +216,14 @@ object DatedStream {
      * line whose own EAN is out therefore takes the nearest-priced EAN **of the same department** that still
      * has a unit (a shopper buying the next tent over), keeping units per transaction and the department mix
      * intact; it is dropped only if the department is out. Substitutions are counted.
+     *
+     * **Price band (2026-12 finding).** A substitute must price within [maxRatio] of the wanted line:
+     * `max(p, want) / min(p, want) <= maxRatio`; the nearest-priced in-band EAN wins, and a line with none in band is
+     * dropped and counted in `droppedOutOfBand`. Six stores (Lille, Bordeaux, Lyon, Marseille, Seoul, Busan) keep road bikes
+     * ($2,000–7,000) in the shared `general` department with cheap goods and hold no cheap `general` units on the floor, so an
+     * unbounded nearest-price search turned a ~$30 line into a $7,000 bike (Lille 2026-12-15: ~$11.7K planned, $266K allocated).
+     * A shopper who cannot find a cheap item does not buy a bike instead; it is a lost sale. A wanted price <= 0 has no
+     * meaningful ratio, so it keeps the old unbounded nearest-price behaviour.
      */
     fun allocate(
         day: RecentDay.Day,
@@ -194,6 +231,7 @@ object DatedStream {
         exclude: Set<String>,
         runId: String,
         catalog: Map<String, Pair<String, Double>> = emptyMap(),
+        maxRatio: Double = SUB_MAX_RATIO_DEFAULT,
     ): StorePlan {
         val queues = rows.asSequence().filter { it.epc !in exclude }.distinctBy { it.epc }
             .filter { !it.backOfHouse }
@@ -212,19 +250,42 @@ object DatedStream {
         }
         var dropped = 0
         var substituted = 0
+        var outOfBand = 0
         var units = 0
+        val dept = java.util.TreeMap<String, DeptStats>()
         val sales = ArrayList<PlannedSale>(day.txns.size)
         day.txns.forEachIndexed { i, t ->
             val epcs = t.lines.mapNotNull { line ->
+                val ds = dept.getOrPut(line.department) { DeptStats() }
+                ds.wantedLines++
+                ds.wantedUsd += line.priceUsd
                 var r = take(line.ean)
-                if (r == null) {
-                    val sub = pool[line.department]?.minByOrNull { (p, _) -> kotlin.math.abs(p - line.priceUsd) }
+                if (r != null) {
+                    ds.asWantedLines++
+                    ds.asWantedUsd += line.priceUsd
+                } else {
+                    val want = line.priceUsd
+                    val candidates = pool[line.department]
+                    // the pool is price-sorted (ties by EAN), minByOrNull keeps the first minimum: deterministic
+                    val sub = candidates?.filter { (p, _) -> want <= 0.0 || (maxOf(p, want) / minOf(p, want) <= maxRatio) }
+                        ?.minByOrNull { (p, _) -> kotlin.math.abs(p - want) }
                     if (sub != null) {
                         r = take(sub.second)
-                        if (r != null) substituted++
+                        if (r != null) {
+                            substituted++
+                            ds.subLines++
+                            ds.subWantedUsd += want
+                            ds.subSoldUsd += sub.first
+                        }
+                    } else if (!candidates.isNullOrEmpty()) {
+                        outOfBand++
                     }
                 }
-                if (r == null) dropped++
+                if (r == null) {
+                    dropped++
+                    ds.lostLines++
+                    ds.lostUsd += line.priceUsd
+                }
                 r?.epc
             }
             if (epcs.isNotEmpty()) {
@@ -245,6 +306,8 @@ object DatedStream {
             revenueUsd = day.cents / 100.0,
             open = day.open,
             close = day.close,
+            droppedOutOfBand = outOfBand,
+            byDepartment = dept,
         )
     }
 
@@ -450,6 +513,16 @@ object DatedStream {
         val reusePlanDry = System.getenv("M8TRX_STREAM_REUSE_PLAN")?.toBooleanStrictOrNull() ?: false
         val reused = (live || reusePlanDry) && Files.exists(planFile)
         val swapsFile = stateDir.resolve("$runId.swaps.csv")
+        val maxRatio = System.getenv("M8TRX_STREAM_SUB_MAX_RATIO")?.trim()?.toDoubleOrNull()?.takeIf { it > 1.0 } ?: SUB_MAX_RATIO_DEFAULT
+        // staged roll-out: the band applies to the listed sites only (blank or `all` = every site); the rest keep the old search
+        val bandSites = System.getenv("M8TRX_STREAM_SUB_BAND_SITES")?.trim()?.takeIf { it.isNotEmpty() && it != "all" }
+            ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+        log.info(
+            "substitute price band: max ratio {} (M8TRX_STREAM_SUB_MAX_RATIO) at {} (M8TRX_STREAM_SUB_BAND_SITES)",
+            maxRatio,
+            bandSites ?: "all sites",
+        )
+        val deptLog = System.getenv("M8TRX_STREAM_DEPT_LOG")?.toBooleanStrictOrNull() ?: false
         val plans: List<StorePlan> = stores.map { slug ->
             val day = recent.run(slug, date)
             if (day == null) {
@@ -461,6 +534,7 @@ object DatedStream {
                     priorSold + reservedElsewhere + missing,
                     runId,
                     loadCatalog(chainDir.resolve("stores/$slug/assortment.csv")),
+                    if (bandSites == null || slug in bandSites) maxRatio else Double.POSITIVE_INFINITY,
                 )
             }
         }
@@ -522,12 +596,13 @@ object DatedStream {
                 log.info("  {} CLOSED on {} (story holiday) — nothing to stream", p.store, p.date)
             } else {
                 log.info(
-                    "  {} txn={} units={} (floor only) substituted={} dropped={} visits={} revenue≈\${} hours {}..{} · units left {} → runway {} days",
+                    "  {} txn={} units={} (floor only) substituted={} dropped={} out_of_band={} visits={} revenue≈\${} hours {}..{} · units left {} → runway {} days",
                     p.store,
                     p.sales.size,
                     p.units,
                     p.substitutedLines,
                     p.droppedLines,
+                    p.droppedOutOfBand,
                     p.visits,
                     "%.0f".format(p.revenueUsd),
                     p.open,
@@ -535,6 +610,32 @@ object DatedStream {
                     p.unitsLeft,
                     "%.1f".format(p.runwayDays),
                 )
+                log.info(
+                    "  {} lost sales: {} line(s), \${} of \${} wanted ({}%)",
+                    p.store,
+                    p.lostLines,
+                    "%.0f".format(p.lostUsd),
+                    "%.0f".format(p.wantedUsd),
+                    "%.1f".format(if (p.wantedUsd > 0) 100 * p.lostUsd / p.wantedUsd else 0.0),
+                )
+                if (deptLog) {
+                    p.byDepartment.forEach { (d, x) ->
+                        log.info(
+                            "  DEPT {} {} wanted={} \${} as_wanted={} \${} substituted={} wanted \${} sold \${} lost={} \${}",
+                            p.store,
+                            d,
+                            x.wantedLines,
+                            "%.0f".format(x.wantedUsd),
+                            x.asWantedLines,
+                            "%.0f".format(x.asWantedUsd),
+                            x.subLines,
+                            "%.0f".format(x.subWantedUsd),
+                            "%.0f".format(x.subSoldUsd),
+                            x.lostLines,
+                            "%.0f".format(x.lostUsd),
+                        )
+                    }
+                }
             }
         }
         val lowRunway = plans.filter { !it.closed && it.runwayDays < 12.0 }

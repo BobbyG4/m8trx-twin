@@ -716,7 +716,10 @@ private fun datedSaleOccurredAt() {
     check(local.map { it.hour }.toSet().size >= 10) { "sales spread across the operating hours, not a burst: hours ${local.map { it.hour }.toSet()}" }
     val epcs = plan.sales.flatMap { it.epcs }
     check(epcs.toSet().size == epcs.size) { "each EPC sells once" }
-    check(plan.droppedLines == 0) { "no basket line dropped on a stocked store: ${plan.droppedLines}" }
+    // since the substitute price band (2026-12) a line may be dropped as out of band; a department running OUT is still not expected
+    check(plan.droppedLines == plan.droppedOutOfBand && plan.droppedOutOfBand <= 5) {
+        "only a few out-of-band drops on a stocked store: ${plan.droppedLines} dropped, ${plan.droppedOutOfBand} out of band"
+    }
     val brEpcs = DatedStream.loadEpcRows(CHAIN.resolve("stores/dec-us-denver/epcs.csv")).filter { it.backOfHouse }.map { it.epc }.toSet()
     check(brEpcs.isNotEmpty() && epcs.none { it in brEpcs }) { "a sale never takes a back-room unit" }
     check(plan.sales.map { it.saleId }.toSet().size == plan.sales.size) { "external_sale_id unique per sale" }
@@ -1039,6 +1042,7 @@ private fun datedStreamSellsOnHand() {
         check(plan.units > moved.size) { "BOH follows the current fixture: once moved to the floor the received units sell" }
         check(floorOnly.units <= moved.size) { "received units in BR-09 are back-of-house; only the ${moved.size} moved ones are floor" }
         floorGuardSwap()
+        substitutePriceBand()
 
         // a unit counted missing after the plan froze never goes on the wire: unsoldParts(priorSold + missing)
         val frozen = plan.sales.map { DatedStream.PricedPart(it, it.saleId, it.epcs, null, null, null) }
@@ -1064,6 +1068,57 @@ private fun datedStreamSellsOnHand() {
         dir.toFile().deleteRecursively()
     }
     log.info("[recent] dated stream sells on-hand: seed ∪ received, current fixtures, sold-log/missing excluded, plan frozen ✓")
+}
+
+/** A substitute must price within the band of the line it replaces: a $30 line never becomes a $5,000 bike (2026-12 finding). */
+private fun substitutePriceBand() {
+    fun line(ean: String, price: Double) = com.m8trx.twin.domain.SaleLine("I$ean", ean, price, "general", "F-01")
+
+    fun dayOf(vararg wants: com.m8trx.twin.domain.SaleLine): RecentDay.Day {
+        val t0 = java.time.Instant.parse("2026-12-15T10:00:00Z")
+        val txns = wants.mapIndexed { i, l -> com.m8trx.twin.history.HistoryDayRunner.Txn(t0.plusSeconds(60L * i), "C$i", listOf(l)) }
+        return RecentDay.Day(
+            "s1",
+            java.time.LocalDate.of(2026, 12, 15),
+            t0,
+            t0.plusSeconds(36_000),
+            txns,
+            emptyList(),
+            wants.size,
+            wants.size,
+            0L,
+        )
+    }
+
+    val cheap = "CHEAP"
+    val bike = "BIKE"
+    val mid = "MID"
+    val cat = mapOf(cheap to ("general" to 30.0), bike to ("general" to 5000.0), mid to ("general" to 50.0))
+    val rows = listOf(DatedStream.EpcRow("C1", cheap, "F-01")) + (1..4).map { n -> DatedStream.EpcRow("B$n", bike, "F-01") }
+    val out = DatedStream.allocate(dayOf(line(cheap, 30.0), line(cheap, 30.0), line(cheap, 30.0)), rows, emptySet(), "band", cat)
+    val outEpcs = out.sales.flatMap { it.epcs }
+    check(outEpcs == listOf("C1")) { "only the cheap unit sells; the bike is never a substitute: $outEpcs" }
+    check(out.droppedLines == 2 && out.droppedOutOfBand == 2 && out.substitutedLines == 0) {
+        "two lines dropped out of band, none substituted: dropped=${out.droppedLines} oob=${out.droppedOutOfBand} sub=${out.substitutedLines}"
+    }
+    val g = out.byDepartment.getValue("general")
+    check(g.wantedLines == 3 && g.asWantedLines == 1 && g.subLines == 0 && g.lostLines == 2 && g.lostUsd == 60.0 && out.lostUsd == 60.0) {
+        "department report: $g"
+    }
+    // in band (50 vs 30 = ratio 1.67) IS taken, in preference to the out-of-band bike
+    val rows2 = rows + DatedStream.EpcRow("M1", mid, "F-01")
+    val ok = DatedStream.allocate(dayOf(line(cheap, 30.0), line(cheap, 30.0)), rows2, emptySet(), "band", cat)
+    val okEpcs = ok.sales.flatMap { it.epcs }
+    check(okEpcs == listOf("C1", "M1") && ok.substitutedLines == 1 && ok.droppedOutOfBand == 0) {
+        "a ratio-1.67 substitute is taken: $okEpcs sub=${ok.substitutedLines} oob=${ok.droppedOutOfBand}"
+    }
+    val g2 = ok.byDepartment.getValue("general")
+    check(g2.subLines == 1 && g2.subWantedUsd == 30.0 && g2.subSoldUsd == 50.0 && g2.soldUsd == 80.0 && g2.lostLines == 0) {
+        "department report: $g2"
+    }
+    // a wider band admits the bike only when asked to
+    val wide = DatedStream.allocate(dayOf(line(cheap, 30.0), line(cheap, 30.0)), rows, emptySet(), "band", cat, maxRatio = 1000.0)
+    check(wide.droppedOutOfBand == 0 && wide.substitutedLines == 1) { "maxRatio is honoured: oob=${wide.droppedOutOfBand}" }
 }
 
 /** The send-time floor guard on a frozen plan: BR unit -> floor unit of the same EAN, DROPPED when none, idempotent, no reuse. */
