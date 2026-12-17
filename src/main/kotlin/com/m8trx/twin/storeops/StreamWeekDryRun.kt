@@ -68,8 +68,7 @@ object StreamWeekDryRun {
     }
 
     /**
-     * The ONE place the day's allocation is called, so the premium cap is wired once.
-     * premium cap: pass the rolling allowance here once allocate takes it.
+     * The ONE place the day's allocation is called, with the store's rolling premium allowance (as `DatedStream.run` passes it).
      */
     private fun allocateDay(
         day: RecentDay.Day,
@@ -78,7 +77,8 @@ object StreamWeekDryRun {
         runId: String,
         catalog: Map<String, Pair<String, Double>>,
         maxRatio: Double,
-    ): DatedStream.StorePlan = DatedStream.allocate(day, rows, exclude, runId, catalog, maxRatio)
+        premiumAllowance: Int,
+    ): DatedStream.StorePlan = DatedStream.allocate(day, rows, exclude, runId, catalog, maxRatio, premiumAllowance, PREMIUM_USD)
 
     private fun copyDir(from: Path, to: Path) {
         Files.walk(from).use { s ->
@@ -101,6 +101,9 @@ object StreamWeekDryRun {
         catalog: Map<String, Pair<String, Double>>,
         zoneCode: Map<String, String>,
         model: com.m8trx.twin.storeday.StoreDayModel,
+        seed: Long,
+        /** Premium units this tool already sold for the store in the 6 days before [date] (its own simulated days). */
+        priorPremium: Int,
     ): DayRow {
         val day = recent.run(slug, date)
             ?: return DayRow(slug, date, true, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0.0, 0.0, 0, 0, 0, emptyMap())
@@ -115,7 +118,19 @@ object StreamWeekDryRun {
         val reserved = reservedByPlans(state.resolve("stream"))
         val received = ReceiveStock.readStock(ReceiveStock.stockFile(state.resolve("receive"))).filter { it.slug == slug }
         val rows = DatedStream.onHand(chainDir, slug, received, RestockMoves.readPlacements(state.resolve("moves/placements.csv")))
-        val plan = allocateDay(day, rows, sold + missing + reserved, runId, catalog, maxRatio)
+        // the live allowance: the real plan files of the 6 prior dates (present in the copy for days before the window) + this tool's days
+        val fromPlans = DatedStream.premiumAllowanceFromPlans(
+            state.resolve("stream"),
+            date,
+            seed,
+            slug,
+            rows.associate { it.epc to it.ean },
+            catalog.mapValues { it.value.second },
+            PREMIUM_USD,
+            DatedStream.PREMIUM_PER_WEEK_DEFAULT,
+        )
+        val allowance = maxOf(0, fromPlans - priorPremium)
+        val plan = allocateDay(day, rows, sold + missing + reserved, runId, catalog, maxRatio, allowance)
         // 3. apply: the next morning's ledger sees these units gone
         val epcs = plan.sales.flatMap { it.epcs }
         StoreStock.appendLines(state.resolve("sold-epcs.txt"), epcs)
@@ -176,7 +191,9 @@ object StreamWeekDryRun {
             for (slug in stores) {
                 val (model, zoneCode, pc) = ctx.getValue(slug)
                 val runId = "week-dry-${date.toString().replace("-", "")}-$seed"
-                perStore.getValue(slug) += dayOf(slug, date, recent, chainDir, state, runId, maxRatio, pc.first, pc.second, zoneCode, model)
+                val prior = perStore.getValue(slug).filter { !it.date.isBefore(date.minusDays(6)) }.sumOf { it.premium }
+                perStore.getValue(slug) +=
+                    dayOf(slug, date, recent, chainDir, state, runId, maxRatio, pc.first, pc.second, zoneCode, model, seed, prior)
             }
         }
 
