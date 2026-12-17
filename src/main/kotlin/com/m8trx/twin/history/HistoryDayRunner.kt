@@ -58,6 +58,12 @@ class HistoryDayRunner(
     chainDir: Path,
     /** the seasonal department factors on a date (the story's), so the ATV can be held level through the year */
     private val seasonalWeights: (LocalDate) -> Map<String, Double> = { emptyMap() },
+    /**
+     * When set, only these departments are ever sampled (weight and share 0 for the rest) — the live sales stream's
+     * "demand from what the floor carries". The line price target is still solved to the same ATV. Null (the default,
+     * and every history/self-test caller) is the original behaviour, byte for byte.
+     */
+    private val demandDepartments: Set<String>? = null,
 ) {
     private val log = LoggerFactory.getLogger(HistoryDayRunner::class.java)
     private val layout = chainDir.resolve("stores/${store.slug}/layout.json")
@@ -103,7 +109,13 @@ class HistoryDayRunner(
      */
     private val calibration: Pair<Double, Map<String, Double>> = run {
         val want = baseModel.basket.atvUsd.value / baseModel.basket.unitsPerTxn.value
-        val shareTargets = StoryCalendar.departmentSalesTargets(catalog.all.groupingBy { it.department }.eachCount())
+        val skuCounts = catalog.all.groupingBy { it.department }.eachCount()
+        val shareTargets = if (demandDepartments == null) {
+            StoryCalendar.departmentSalesTargets(skuCounts)
+        } else {
+            val carried = skuCounts.filterKeys { it in demandDepartments }.ifEmpty { skuCounts }
+            StoryCalendar.departmentSalesTargets(carried) + skuCounts.keys.filter { it !in carried }.associateWith { 0.0 }
+        }
         var target = baseModel.basket.avgLinePriceUsd.value
         var weights: Map<String, Double> = emptyMap()
         repeat(CALIBRATION_ROUNDS) {
@@ -160,6 +172,17 @@ class HistoryDayRunner(
             }
         }
         return value / units
+    }
+
+    /**
+     * [baskets] baskets from the calibrated base sampler (season-neutral weights, the base line price target), as lines.
+     * Self-test hook: what the sampler draws and what its mean line price is, without running a whole day.
+     */
+    internal fun sampleLines(baskets: Int, seed: Long): List<SaleLine> {
+        val m = samplerModel(calibration.first)
+        val rng = kotlin.random.Random(seed)
+        val weighted = catalog.withDepartmentWeights(calibration.second)
+        return (1..baskets).flatMap { weighted.sampleBasket(rng, m) }
     }
 
     /** Region codes that hold at least one fixture — the regions department traffic can be measured in. */

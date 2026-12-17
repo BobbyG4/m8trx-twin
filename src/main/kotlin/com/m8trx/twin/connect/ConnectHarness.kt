@@ -1043,6 +1043,8 @@ private fun datedStreamSellsOnHand() {
         check(floorOnly.units <= moved.size) { "received units in BR-09 are back-of-house; only the ${moved.size} moved ones are floor" }
         floorGuardSwap()
         substitutePriceBand()
+        premiumCap()
+        floorCarriedDemand()
 
         // a unit counted missing after the plan froze never goes on the wire: unsoldParts(priorSold + missing)
         val frozen = plan.sales.map { DatedStream.PricedPart(it, it.saleId, it.epcs, null, null, null) }
@@ -1178,4 +1180,127 @@ private fun floorGuardSwap() {
         }.epcs == listOf("B1", "G1") && soldGuard.fresh.none { it.orig == "B1" },
     ) { "sold unit left alone" }
     log.info("[recent] floor guard: BR unit swapped for same-EAN floor unit, dropped when none, idempotent via swaps.csv, never reused ✓")
+}
+
+/** The premium cap: units priced at or above the threshold sell only while the weekly allowance lasts; the rest are lost sales. */
+private fun premiumCap() {
+    fun line(ean: String, price: Double) = com.m8trx.twin.domain.SaleLine("I$ean", ean, price, "general", "F-01")
+    val t0 = java.time.Instant.parse("2026-12-15T10:00:00Z")
+    val txns = (0..2).map { i -> com.m8trx.twin.history.HistoryDayRunner.Txn(t0.plusSeconds(60L * i), "C$i", listOf(line("BIKE", 5000.0))) }
+    val day = RecentDay.Day("s1", java.time.LocalDate.of(2026, 12, 15), t0, t0.plusSeconds(36_000), txns, emptyList(), 3, 3, 0L)
+    val cat = mapOf("BIKE" to ("general" to 5000.0), "TENT" to ("general" to 4900.0))
+    val rows = (1..4).map { DatedStream.EpcRow("B$it", "BIKE", "F-01") } + DatedStream.EpcRow("T1", "TENT", "F-01")
+    val out = DatedStream.allocate(day, rows, emptySet(), "cap", cat, premiumAllowance = 1)
+    check(out.units == 1 && out.droppedPremiumCap == 2 && out.droppedLines == 2) {
+        "allowance 1: one premium unit sold, two dropped: units=${out.units} cap=${out.droppedPremiumCap} dropped=${out.droppedLines}"
+    }
+    val g = out.byDepartment.getValue("general")
+    check(g.wantedLines == 3 && g.asWantedLines == 1 && g.lostLines == 2 && g.lostUsd == 10_000.0) { "department report: $g" }
+    check(DatedStream.allocate(day, rows, emptySet(), "cap", cat, premiumAllowance = 0).units == 0) { "allowance 0 sells no premium unit" }
+    check(
+        DatedStream.allocate(day, rows, emptySet(), "cap", cat).let {
+            it.units == 3 && it.droppedPremiumCap == 0
+        },
+    ) { "no allowance given = no cap" }
+    check(DatedStream.allocate(day, rows, emptySet(), "cap", cat, premiumAllowance = 0, premiumUsd = 6000.0).units == 3) {
+        "the threshold is honoured: 5000 is below 6000"
+    }
+    // a premium SUBSTITUTE counts too: BIKE sold out, TENT (4900, in band) would stand in
+    val subDay = RecentDay.Day("s1", day.date, t0, t0.plusSeconds(36_000), txns.take(2), emptyList(), 2, 2, 0L)
+    val subOut = DatedStream.allocate(
+        subDay,
+        listOf(DatedStream.EpcRow("B1", "BIKE", "F-01"), DatedStream.EpcRow("T1", "TENT", "F-01")),
+        emptySet(),
+        "cap",
+        cat,
+        premiumAllowance = 1,
+    )
+    check(subOut.units == 1 && subOut.droppedPremiumCap == 1) {
+        "a premium substitute takes allowance: ${subOut.units} / ${subOut.droppedPremiumCap}"
+    }
+    // the allowance helper
+    check(DatedStream.premiumAllowance(3, 0) == 3 && DatedStream.premiumAllowance(3, 2) == 1 && DatedStream.premiumAllowance(3, 9) == 0) {
+        "allowance = max(0, perWeek - prior)"
+    }
+    val eanByEpc = rows.associate { it.epc to it.ean }
+    val prior = listOf(
+        DatedStream.PlannedSale("a", "s1", t0, listOf("B1", "T1")),
+        DatedStream.PlannedSale("b", "s2", t0, listOf("B2")),
+    )
+    check(DatedStream.premiumUnits(prior, "s1", eanByEpc, cat.mapValues { it.value.second }, 2000.0) == 2) { "premium units counted per store" }
+    log.info("[recent] premium cap: allowance 1 of 3 premium lines sells 1, drops 2 (counted); substitutes count; helper reusable ✓")
+}
+
+/** Floor-carried demand: the 50 % rule, the re-weighted sampler never draws a dropped department and holds the ATV. */
+private fun floorCarriedDemand() {
+    val dept = mapOf("a1" to "A", "a2" to "A", "b1" to "B", "b2" to "B", "b3" to "B", "b4" to "B", "c1" to "C")
+    // A: 1 of 2 = 50 % (carried, boundary); B: 1 of 4 = 25 % (dropped); C: 1 of 1 (carried); a qty-0 or backroom row does not count
+    val carried = com.m8trx.twin.history.FloorCarried.departments(dept, setOf("a1", "b1", "c1"))
+    check(carried == setOf("A", "C")) { "50 % boundary inclusive, 25 % dropped: $carried" }
+    val justBelow = com.m8trx.twin.history.FloorCarried.departments(dept + ("a3" to "A"), setOf("a1", "b1", "c1"))
+    check(justBelow == setOf("C")) { "1 of 3 (33 %) is below the line: $justBelow" }
+    val dir = java.nio.file.Files.createTempDirectory("floorcarried-selftest")
+    try {
+        val st = dir.resolve("stores/s1/model")
+        java.nio.file.Files.createDirectories(st)
+        java.nio.file.Files.write(
+            dir.resolve("stores/s1/assortment.csv"),
+            listOf("item_cd,ean,department") + dept.map { (e, d) -> "I$e,$e,$d" },
+        )
+        check(com.m8trx.twin.history.FloorCarried.departments("s1", dir) == setOf("A", "B", "C")) { "no stock plan = every department" }
+        java.nio.file.Files.write(
+            st.resolve("stock-plan.csv"),
+            listOf(
+                "ean,zone_code,zone_id,qty,kind",
+                "a1,Z-01,,2,floor",
+                "a2,BR-01,,6,backroom",
+                "b1,Z-02,,0,floor",
+                "b2,Z-02,,3,floor",
+                "c1,BR-01,,6,backroom",
+            ),
+        )
+        // A 1/2 floor (a2 backroom) = carried; B 1/4 (b1 has qty 0) = dropped; C backroom only = dropped
+        check(com.m8trx.twin.history.FloorCarried.departments("s1", dir) == setOf("A")) { "read from files: qty>0 floor rows only" }
+    } finally {
+        dir.toFile().deleteRecursively()
+    }
+
+    // the real Lille: a re-weighted runner never draws a dropped department and lands the same mean line price
+    val chain = Path.of(CHAIN.toString())
+    val slug = "dec-fr-lille"
+    val lille = com.m8trx.twin.history.FloorCarried.departments(slug, chain)
+    val all = com.m8trx.twin.history.FloorCarried.allDepartments(slug, chain)
+    check(lille.isNotEmpty() && lille.size < all.size) { "Lille drops a department: carried=$lille all=$all" }
+    java.nio.file.Files.list(chain.resolve("stores")).use { it.map { d -> d.fileName.toString() }.sorted().toList() }.forEach { sl ->
+        val c = com.m8trx.twin.history.FloorCarried.departments(sl, chain)
+        log.info(
+            "[recent] floor-carried {}: {} · dropped {}",
+            sl,
+            c.sorted(),
+            (com.m8trx.twin.history.FloorCarried.allDepartments(sl, chain) - c).sorted(),
+        )
+    }
+    val recent = RecentDay(chainDir = chain)
+    val base = recent.newRunner(slug, null)
+    val re = recent.newRunner(slug, lille)
+    val dropped = all - lille
+    val drawn = re.sampleLines(2_000, 99L)
+    check(
+        drawn.isNotEmpty() && drawn.none {
+            it.department in dropped
+        },
+    ) { "no dropped department is ever drawn: ${drawn.map { it.department }.toSet()}" }
+    check(base.sampleLines(2_000, 99L).any { it.department in dropped }) { "the un-reweighted runner does draw them (the test has teeth)" }
+    check(re.departmentBase.filterKeys { it in dropped }.values.all { it == 0.0 }) { "dropped departments weigh exactly 0" }
+    val seeds = (1L..5L)
+    fun mean(r: com.m8trx.twin.history.HistoryDayRunner) = seeds.flatMap { r.sampleLines(4_000, it) }.let { l -> l.sumOf { it.priceUsd } / l.size }
+    val mb = mean(base)
+    val mr = mean(re)
+    check(kotlin.math.abs(mr / mb - 1.0) <= 0.02) { "mean line price with floor demand $mr vs $mb (> 2 %)" }
+    log.info(
+        "[recent] floor-carried demand: 50 % rule, Lille drops {}, never drawn in 2,000 baskets, mean line ${"%.2f".format(
+            mr,
+        )} vs ${"%.2f".format(mb)} ✓",
+        dropped.sorted(),
+    )
 }

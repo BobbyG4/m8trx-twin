@@ -70,6 +70,43 @@ object DatedStream {
     /** Widest price ratio a substitute may sit from the line it replaces (see [allocate]); env `M8TRX_STREAM_SUB_MAX_RATIO`. */
     const val SUB_MAX_RATIO_DEFAULT = 2.0
 
+    /** A unit priced at or above this is "premium" (a road bike): at most [PREMIUM_PER_WEEK_DEFAULT] per store per rolling 7 days. */
+    const val PREMIUM_USD_DEFAULT = 2000.0
+    const val PREMIUM_PER_WEEK_DEFAULT = 3
+
+    /** The premium units a store may still sell today: the weekly cap less what the 6 previous days sold, never below 0. */
+    fun premiumAllowance(perWeek: Int, premiumUnitsPrior: Int): Int = maxOf(0, perWeek - premiumUnitsPrior)
+
+    /** Premium units (price >= [premiumUsd] by [priceByEan]) among the units of [sales] at [store]; [eanByEpc] maps a unit to its EAN. */
+    fun premiumUnits(
+        sales: List<PlannedSale>,
+        store: String,
+        eanByEpc: Map<String, String>,
+        priceByEan: Map<String, Double>,
+        premiumUsd: Double,
+    ): Int = sales.filter { it.store == store }.sumOf { s -> s.epcs.count { e -> (eanByEpc[e]?.let { priceByEan[it] } ?: 0.0) >= premiumUsd } }
+
+    /**
+     * [store]'s allowance for [date]: [perWeek] less the premium units in its sales in the plan files of the 6 days before
+     * (`<stateDir>/twin-day-<yyyymmdd>-<seed>.plan.csv`; a missing file is no sales).
+     */
+    internal fun premiumAllowanceFromPlans(
+        stateDir: Path,
+        date: LocalDate,
+        seed: Long,
+        store: String,
+        eanByEpc: Map<String, String>,
+        priceByEan: Map<String, Double>,
+        premiumUsd: Double,
+        perWeek: Int,
+    ): Int {
+        val prior = (1..6).sumOf { back ->
+            val f = stateDir.resolve("twin-day-${date.minusDays(back.toLong()).format(DateTimeFormatter.BASIC_ISO_DATE)}-$seed.plan.csv")
+            if (Files.exists(f)) premiumUnits(readPlan(f), store, eanByEpc, priceByEan, premiumUsd) else 0
+        }
+        return premiumAllowance(perWeek, prior)
+    }
+
     data class EpcRow(val epc: String, val ean: String, val fixture: String, val itemCd: String = "") {
         val backOfHouse: Boolean get() = fixture.startsWith("BR-")
     }
@@ -93,6 +130,8 @@ object DatedStream {
         val droppedOutOfBand: Int = 0,
         /** Per department: what the shoppers wanted and what became of it (the dry-run and lost-sales report). */
         val byDepartment: Map<String, DeptStats> = emptyMap(),
+        /** Lines dropped by the premium cap (also counted in [droppedLines] and the department's lost lines). */
+        val droppedPremiumCap: Int = 0,
     ) {
         val lostLines: Int get() = byDepartment.values.sumOf { it.lostLines }
         val lostUsd: Double get() = byDepartment.values.sumOf { it.lostUsd }
@@ -232,6 +271,8 @@ object DatedStream {
         runId: String,
         catalog: Map<String, Pair<String, Double>> = emptyMap(),
         maxRatio: Double = SUB_MAX_RATIO_DEFAULT,
+        premiumAllowance: Int = Int.MAX_VALUE,
+        premiumUsd: Double = PREMIUM_USD_DEFAULT,
     ): StorePlan {
         val queues = rows.asSequence().filter { it.epc !in exclude }.distinctBy { it.epc }
             .filter { !it.backOfHouse }
@@ -251,6 +292,8 @@ object DatedStream {
         var dropped = 0
         var substituted = 0
         var outOfBand = 0
+        var premiumDropped = 0
+        var allowance = premiumAllowance
         var units = 0
         val dept = java.util.TreeMap<String, DeptStats>()
         val sales = ArrayList<PlannedSale>(day.txns.size)
@@ -259,19 +302,30 @@ object DatedStream {
                 val ds = dept.getOrPut(line.department) { DeptStats() }
                 ds.wantedLines++
                 ds.wantedUsd += line.priceUsd
-                var r = take(line.ean)
+                var capped = false
+                val ownPrice = catalog[line.ean]?.second ?: line.priceUsd
+                var r = if (queues[line.ean] != null && ownPrice >= premiumUsd && allowance <= 0) {
+                    capped = true
+                    null
+                } else {
+                    take(line.ean)
+                }
                 if (r != null) {
+                    if (ownPrice >= premiumUsd) allowance--
                     ds.asWantedLines++
                     ds.asWantedUsd += line.priceUsd
-                } else {
+                } else if (!capped) {
                     val want = line.priceUsd
                     val candidates = pool[line.department]
                     // the pool is price-sorted (ties by EAN), minByOrNull keeps the first minimum: deterministic
                     val sub = candidates?.filter { (p, _) -> want <= 0.0 || (maxOf(p, want) / minOf(p, want) <= maxRatio) }
                         ?.minByOrNull { (p, _) -> kotlin.math.abs(p - want) }
-                    if (sub != null) {
+                    if (sub != null && sub.first >= premiumUsd && allowance <= 0) {
+                        capped = true
+                    } else if (sub != null) {
                         r = take(sub.second)
                         if (r != null) {
+                            if (sub.first >= premiumUsd) allowance--
                             substituted++
                             ds.subLines++
                             ds.subWantedUsd += want
@@ -282,6 +336,7 @@ object DatedStream {
                     }
                 }
                 if (r == null) {
+                    if (capped) premiumDropped++
                     dropped++
                     ds.lostLines++
                     ds.lostUsd += line.priceUsd
@@ -308,6 +363,7 @@ object DatedStream {
             close = day.close,
             droppedOutOfBand = outOfBand,
             byDepartment = dept,
+            droppedPremiumCap = premiumDropped,
         )
     }
 
@@ -522,19 +578,34 @@ object DatedStream {
             maxRatio,
             bandSites ?: "all sites",
         )
+        val premiumUsd = System.getenv("M8TRX_STREAM_PREMIUM_USD")?.trim()?.toDoubleOrNull() ?: PREMIUM_USD_DEFAULT
+        val premiumPerWeek = System.getenv("M8TRX_STREAM_PREMIUM_PER_WEEK")?.trim()?.toIntOrNull() ?: PREMIUM_PER_WEEK_DEFAULT
         val deptLog = System.getenv("M8TRX_STREAM_DEPT_LOG")?.toBooleanStrictOrNull() ?: false
         val plans: List<StorePlan> = stores.map { slug ->
             val day = recent.run(slug, date)
             if (day == null) {
                 StorePlan(slug, date, true, emptyList(), 0, 0, 0, 0, 0, 0.0, null, null)
             } else {
+                val catalog = loadCatalog(chainDir.resolve("stores/$slug/assortment.csv"))
+                val allowance = premiumAllowanceFromPlans(
+                    stateDir,
+                    date,
+                    seed,
+                    slug,
+                    stock.getValue(slug).associate { it.epc to it.ean },
+                    catalog.mapValues { it.value.second },
+                    premiumUsd,
+                    premiumPerWeek,
+                )
                 allocate(
                     day,
                     stock.getValue(slug),
                     priorSold + reservedElsewhere + missing,
                     runId,
-                    loadCatalog(chainDir.resolve("stores/$slug/assortment.csv")),
+                    catalog,
                     if (bandSites == null || slug in bandSites) maxRatio else Double.POSITIVE_INFINITY,
+                    allowance,
+                    premiumUsd,
                 )
             }
         }
@@ -596,13 +667,14 @@ object DatedStream {
                 log.info("  {} CLOSED on {} (story holiday) — nothing to stream", p.store, p.date)
             } else {
                 log.info(
-                    "  {} txn={} units={} (floor only) substituted={} dropped={} out_of_band={} visits={} revenue≈\${} hours {}..{} · units left {} → runway {} days",
+                    "  {} txn={} units={} (floor only) substituted={} dropped={} out_of_band={} premium_cap={} visits={} revenue≈\${} hours {}..{} · units left {} → runway {} days",
                     p.store,
                     p.sales.size,
                     p.units,
                     p.substitutedLines,
                     p.droppedLines,
                     p.droppedOutOfBand,
+                    p.droppedPremiumCap,
                     p.visits,
                     "%.0f".format(p.revenueUsd),
                     p.open,
