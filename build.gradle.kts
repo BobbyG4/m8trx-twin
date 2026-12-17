@@ -754,3 +754,12 @@ storeOpsTask(
     "com.m8trx.twin.livefloor.LiveFloorDiagnosisKt",
     "Offline, read only: where each store's floor is cut off from the entrance at the 0.3 m rule (raw and with runs joined), the pinch that links each cut-off part, and the smallest clearance connecting every fixture's best stand and the checkout.",
 )
+
+storeOpsTask(
+    "streamWeekDryRun",
+    "com.m8trx.twin.storeops.StreamWeekDryRunKt",
+    "Offline: N days (M8TRX_WEEK_DAYS, 7) x stores of the real morning delivery + the real stream allocation on a COPY of the box ledger (M8TRX_WEEK_STATE), each day's sales and deliveries carried into the next; per-site per-day report, PASS/FAIL, TSV under out/week-dry-run/. Sends nothing.",
+).configure {
+    environment("M8TRX_RESET_BACKROOM_COVER_DAYS", System.getenv("M8TRX_RESET_BACKROOM_COVER_DAYS") ?: "7")
+    environment("M8TRX_RESET_BACKROOM_CASE_PACK", System.getenv("M8TRX_RESET_BACKROOM_CASE_PACK") ?: "1")
+}

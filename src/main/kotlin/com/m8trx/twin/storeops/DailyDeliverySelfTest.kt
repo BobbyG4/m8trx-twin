@@ -37,6 +37,20 @@ private fun item(kind: String, id: String, vararg epcs: String, dest: String = "
 private fun entry(key: String, outcome: String, moved: Int = 0, skipped: Int = 0, superseded: Int = 0, refused: Int = 0) =
     ResultEntry(key, outcome, moved, skipped, superseded, refused, """{"idempotency_key":"$key","outcome":"$outcome"}""")
 
+private fun topupMarker() {
+    val dir = Files.createTempDirectory("topup-marker")
+    try {
+        val day = DailyDeliveryMain.outDir(dir, "dec-us-denver", java.time.LocalDate.of(2026, 12, 18))
+        check(!Files.exists(DeliveryLiveRun.topupMarker(day))) { "no marker before the morning's top-up" }
+        DeliveryLiveRun.writeTopupMarker(day, "dec-us-denver", java.time.LocalDate.of(2026, 12, 18), java.time.Instant.parse("2026-12-18T15:30:00Z"))
+        val text = Files.readString(day.resolve("topup-complete.json"))
+        check(text.trim() == "{\"slug\":\"dec-us-denver\",\"date\":\"2026-12-18\",\"at\":\"2026-12-18T15:30:00Z\"}") { "marker content: $text" }
+        check(!Files.exists(day.resolve("topup-complete.json.tmp"))) { "written atomically (no temp left)" }
+    } finally {
+        dir.toFile().deleteRecursively()
+    }
+}
+
 fun main() {
     Files.createDirectories(OUT)
     val clientsBefore = LiveClients.constructed
@@ -50,6 +64,7 @@ fun main() {
     senderAndBooks()
     gates()
     parsing()
+    topupMarker()
     check(LiveClients.constructed == clientsBefore) { "a dry path built a live client" }
     println(if (failures == 0) "dailyDeliverySelfTest: ALL PASS" else "dailyDeliverySelfTest: $failures FAILURE(S)")
     exitProcess(if (failures == 0) 0 else 1)

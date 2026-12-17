@@ -320,6 +320,17 @@ class DeliveryLiveRun(
 
         /** The put-away batches a `putaway` run sends now: due by [now] (0 = at once), in plan order. */
         fun dueNow(putAways: List<SendItem>, due: Map<String, Long>, now: Long): List<SendItem> = putAways.filter { (due[it.extId] ?: 0L) <= now }
+
+        /**
+         * `topup-complete.json` in the day's folder: the morning's receives and top-up moves are all confirmed on the results route. The
+         * dated sale stream (`DatedStream`) draws a store's sales for the date only once it exists (or the store has opened), so a day's sales
+         * come from a refilled floor. Written by [writeTopupMarker], never by a dry run.
+         */
+        fun topupMarker(dayOut: Path): Path = dayOut.resolve("topup-complete.json")
+
+        fun writeTopupMarker(dayOut: Path, slug: String, date: LocalDate, at: Instant = Instant.now()) {
+            ResetLivePlan.writeAtomic(topupMarker(dayOut), "{\"slug\":\"$slug\",\"date\":\"$date\",\"at\":\"$at\"}\n")
+        }
     }
 
     fun run(): Int {
@@ -383,6 +394,7 @@ class DeliveryLiveRun(
         )
         if (items.isEmpty()) {
             log.info("{} {}: nothing to send", phase, slug)
+            if (phase == DeliveryPhase.MORNING) writeTopupMarker(out, slug, date)
             return 0
         }
         val oversize = ResetGate.oversizeReceives(items)
@@ -575,9 +587,11 @@ class DeliveryLiveRun(
                         // racks: run it in ITS order, or a put-away sent after the top-up would take a unit back off the floor
                         sendVerified("1 receive + put-away (older plan)", receives + putAways)?.let { return it }
                         sendVerified("2 top-up (older plan)", topUps)?.let { return it }
+                        writeTopupMarker(out, slug, date)
                         return complete()
                     }
                     sendVerified("1 receive + top-up", receives + topUps)?.let { return it }
+                    writeTopupMarker(out, slug, date)
                     val now = dueNow(putAways, due, nowMs())
                     if (now.size < putAways.size) {
                         event("put-away: ${putAways.size - now.size} batch(es) wait for the quiet hours (putaway-due.tsv); ${now.size} go now")

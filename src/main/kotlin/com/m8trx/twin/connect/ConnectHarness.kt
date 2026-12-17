@@ -76,6 +76,7 @@ fun main() {
     tenStorePlanRefs()
     datedSaleOccurredAt()
     datedStreamSellsOnHand()
+    datedStreamTopupGate()
     alarmDayEnvelope()
     multiStoreMoves()
     restockMovesPlan()
@@ -716,7 +717,10 @@ private fun datedSaleOccurredAt() {
     check(local.map { it.hour }.toSet().size >= 10) { "sales spread across the operating hours, not a burst: hours ${local.map { it.hour }.toSet()}" }
     val epcs = plan.sales.flatMap { it.epcs }
     check(epcs.toSet().size == epcs.size) { "each EPC sells once" }
-    check(plan.droppedLines == 0) { "no basket line dropped on a stocked store: ${plan.droppedLines}" }
+    // since the substitute price band (2026-12) a line may be dropped as out of band; a department running OUT is still not expected
+    check(plan.droppedLines == plan.droppedOutOfBand && plan.droppedOutOfBand <= 5) {
+        "only a few out-of-band drops on a stocked store: ${plan.droppedLines} dropped, ${plan.droppedOutOfBand} out of band"
+    }
     val brEpcs = DatedStream.loadEpcRows(CHAIN.resolve("stores/dec-us-denver/epcs.csv")).filter { it.backOfHouse }.map { it.epc }.toSet()
     check(brEpcs.isNotEmpty() && epcs.none { it in brEpcs }) { "a sale never takes a back-room unit" }
     check(plan.sales.map { it.saleId }.toSet().size == plan.sales.size) { "external_sale_id unique per sale" }
@@ -1039,6 +1043,9 @@ private fun datedStreamSellsOnHand() {
         check(plan.units > moved.size) { "BOH follows the current fixture: once moved to the floor the received units sell" }
         check(floorOnly.units <= moved.size) { "received units in BR-09 are back-of-house; only the ${moved.size} moved ones are floor" }
         floorGuardSwap()
+        substitutePriceBand()
+        premiumCap()
+        floorCarriedDemand()
 
         // a unit counted missing after the plan froze never goes on the wire: unsoldParts(priorSold + missing)
         val frozen = plan.sales.map { DatedStream.PricedPart(it, it.saleId, it.epcs, null, null, null) }
@@ -1064,6 +1071,109 @@ private fun datedStreamSellsOnHand() {
         dir.toFile().deleteRecursively()
     }
     log.info("[recent] dated stream sells on-hand: seed ∪ received, current fixtures, sold-log/missing excluded, plan frozen ✓")
+}
+
+/** A substitute must price within the band of the line it replaces: a $30 line never becomes a $5,000 bike (2026-12 finding). */
+private fun substitutePriceBand() {
+    fun line(ean: String, price: Double) = com.m8trx.twin.domain.SaleLine("I$ean", ean, price, "general", "F-01")
+
+    fun dayOf(vararg wants: com.m8trx.twin.domain.SaleLine): RecentDay.Day {
+        val t0 = java.time.Instant.parse("2026-12-15T10:00:00Z")
+        val txns = wants.mapIndexed { i, l -> com.m8trx.twin.history.HistoryDayRunner.Txn(t0.plusSeconds(60L * i), "C$i", listOf(l)) }
+        return RecentDay.Day(
+            "s1",
+            java.time.LocalDate.of(2026, 12, 15),
+            t0,
+            t0.plusSeconds(36_000),
+            txns,
+            emptyList(),
+            wants.size,
+            wants.size,
+            0L,
+        )
+    }
+
+    val cheap = "CHEAP"
+    val bike = "BIKE"
+    val mid = "MID"
+    val cat = mapOf(cheap to ("general" to 30.0), bike to ("general" to 5000.0), mid to ("general" to 50.0))
+    val rows = listOf(DatedStream.EpcRow("C1", cheap, "F-01")) + (1..4).map { n -> DatedStream.EpcRow("B$n", bike, "F-01") }
+    val out = DatedStream.allocate(dayOf(line(cheap, 30.0), line(cheap, 30.0), line(cheap, 30.0)), rows, emptySet(), "band", cat)
+    val outEpcs = out.sales.flatMap { it.epcs }
+    check(outEpcs == listOf("C1")) { "only the cheap unit sells; the bike is never a substitute: $outEpcs" }
+    check(out.droppedLines == 2 && out.droppedOutOfBand == 2 && out.substitutedLines == 0) {
+        "two lines dropped out of band, none substituted: dropped=${out.droppedLines} oob=${out.droppedOutOfBand} sub=${out.substitutedLines}"
+    }
+    val g = out.byDepartment.getValue("general")
+    check(g.wantedLines == 3 && g.asWantedLines == 1 && g.subLines == 0 && g.lostLines == 2 && g.lostUsd == 60.0 && out.lostUsd == 60.0) {
+        "department report: $g"
+    }
+    // in band (50 vs 30 = ratio 1.67) IS taken, in preference to the out-of-band bike
+    val rows2 = rows + DatedStream.EpcRow("M1", mid, "F-01")
+    val ok = DatedStream.allocate(dayOf(line(cheap, 30.0), line(cheap, 30.0)), rows2, emptySet(), "band", cat)
+    val okEpcs = ok.sales.flatMap { it.epcs }
+    check(okEpcs == listOf("C1", "M1") && ok.substitutedLines == 1 && ok.droppedOutOfBand == 0) {
+        "a ratio-1.67 substitute is taken: $okEpcs sub=${ok.substitutedLines} oob=${ok.droppedOutOfBand}"
+    }
+    val g2 = ok.byDepartment.getValue("general")
+    check(g2.subLines == 1 && g2.subWantedUsd == 30.0 && g2.subSoldUsd == 50.0 && g2.soldUsd == 80.0 && g2.lostLines == 0) {
+        "department report: $g2"
+    }
+    // a wider band admits the bike only when asked to
+    val wide = DatedStream.allocate(dayOf(line(cheap, 30.0), line(cheap, 30.0)), rows, emptySet(), "band", cat, maxRatio = 1000.0)
+    check(wide.droppedOutOfBand == 0 && wide.substitutedLines == 1) { "maxRatio is honoured: oob=${wide.droppedOutOfBand}" }
+}
+
+/** The top-up gate and the per-store freeze of the dated stream's plan file. */
+private fun datedStreamTopupGate() {
+    val open = java.time.Instant.parse("2026-12-18T08:00:00Z")
+    val before = open.minusSeconds(60)
+    val after = open.plusSeconds(60)
+    check(DatedStream.topupGate(true, before, open) == DatedStream.TopupGate.ALLOCATE) { "a marker allocates, even before opening" }
+    check(DatedStream.topupGate(false, before, open) == DatedStream.TopupGate.WAIT) { "no marker before opening waits" }
+    check(DatedStream.topupGate(false, open, open) == DatedStream.TopupGate.ALLOCATE_NO_MARKER) { "no marker at opening allocates (warned)" }
+    check(DatedStream.topupGate(false, after, open) == DatedStream.TopupGate.ALLOCATE_NO_MARKER) { "no marker after opening allocates (warned)" }
+
+    val dir = java.nio.file.Files.createTempDirectory("topup-selftest")
+    try {
+        val d = java.time.LocalDate.of(2026, 12, 18)
+        check(!DatedStream.topupMarkerExists(dir, "s-a", d)) { "no marker file yet" }
+        com.m8trx.twin.storeops.DeliveryLiveRun.writeTopupMarker(dir.resolve("s-a").resolve("delivery-$d"), "s-a", d)
+        check(DatedStream.topupMarkerExists(dir, "s-a", d) && !DatedStream.topupMarkerExists(dir, "s-b", d)) { "marker is per store and date" }
+        java.nio.file.Files.createDirectories(dir.resolve("s-b/delivery-$d"))
+        java.nio.file.Files.writeString(dir.resolve("s-b/delivery-$d/delivery-complete.json"), "{}")
+        check(DatedStream.topupMarkerExists(dir, "s-b", d)) { "delivery-complete.json also opens the gate" }
+
+        // per-store freeze: plan holds A only -> a pass allowing A and B reuses A unchanged and appends B; the next pass changes nothing
+        val t = java.time.Instant.parse("2026-12-18T09:00:00Z")
+        val pf = dir.resolve("stream/run.plan.csv")
+        java.nio.file.Files.createDirectories(pf.parent)
+        val a = listOf(DatedStream.PlannedSale("A1", "s-a", t, listOf("E1")), DatedStream.PlannedSale("A2", "s-a", t, listOf("E2", "E3")))
+        DatedStream.writePlan(pf, a)
+        val all = listOf("s-a", "s-b", "s-c")
+        check(DatedStream.frozenStores(pf, all) == all.toSet()) { "a plan file with no .allocated is a whole-file freeze (legacy)" }
+        java.nio.file.Files.write(DatedStream.allocatedFile(pf), listOf("s-a"))
+        check(DatedStream.frozenStores(pf, all) == setOf("s-a")) { "only A is frozen" }
+        val bytesA = java.nio.file.Files.readString(pf)
+        val b = listOf(DatedStream.PlannedSale("B1", "s-b", t, listOf("E4")))
+        DatedStream.appendAllocation(pf, b, listOf("s-b", "s-c")) // s-c has no sales but is recorded
+        check(java.nio.file.Files.readString(pf).startsWith(bytesA)) { "A's rows are untouched" }
+        check(DatedStream.readPlan(pf) == a + b) { "B's rows are appended" }
+        check(DatedStream.frozenStores(pf, all) == all.toSet()) { "a store with no sales is recorded, not drawn again" }
+        val bytes = java.nio.file.Files.readString(pf)
+        val alloc = java.nio.file.Files.readString(DatedStream.allocatedFile(pf))
+        DatedStream.appendAllocation(pf, emptyList(), emptyList()) // the following pass: nothing fresh
+        check(java.nio.file.Files.readString(pf) == bytes && java.nio.file.Files.readString(DatedStream.allocatedFile(pf)) == alloc) {
+            "a following pass changes nothing"
+        }
+        // a waiting store is never recorded
+        val pf2 = dir.resolve("stream/run2.plan.csv")
+        DatedStream.appendAllocation(pf2, a, listOf("s-a"))
+        check(DatedStream.frozenStores(pf2, all) == setOf("s-a")) { "a store skipped by the gate is not recorded" }
+    } finally {
+        dir.toFile().deleteRecursively()
+    }
+    log.info("[recent] dated stream top-up gate + per-store freeze ✓")
 }
 
 /** The send-time floor guard on a frozen plan: BR unit -> floor unit of the same EAN, DROPPED when none, idempotent, no reuse. */
@@ -1123,4 +1233,127 @@ private fun floorGuardSwap() {
         }.epcs == listOf("B1", "G1") && soldGuard.fresh.none { it.orig == "B1" },
     ) { "sold unit left alone" }
     log.info("[recent] floor guard: BR unit swapped for same-EAN floor unit, dropped when none, idempotent via swaps.csv, never reused ✓")
+}
+
+/** The premium cap: units priced at or above the threshold sell only while the weekly allowance lasts; the rest are lost sales. */
+private fun premiumCap() {
+    fun line(ean: String, price: Double) = com.m8trx.twin.domain.SaleLine("I$ean", ean, price, "general", "F-01")
+    val t0 = java.time.Instant.parse("2026-12-15T10:00:00Z")
+    val txns = (0..2).map { i -> com.m8trx.twin.history.HistoryDayRunner.Txn(t0.plusSeconds(60L * i), "C$i", listOf(line("BIKE", 5000.0))) }
+    val day = RecentDay.Day("s1", java.time.LocalDate.of(2026, 12, 15), t0, t0.plusSeconds(36_000), txns, emptyList(), 3, 3, 0L)
+    val cat = mapOf("BIKE" to ("general" to 5000.0), "TENT" to ("general" to 4900.0))
+    val rows = (1..4).map { DatedStream.EpcRow("B$it", "BIKE", "F-01") } + DatedStream.EpcRow("T1", "TENT", "F-01")
+    val out = DatedStream.allocate(day, rows, emptySet(), "cap", cat, premiumAllowance = 1)
+    check(out.units == 1 && out.droppedPremiumCap == 2 && out.droppedLines == 2) {
+        "allowance 1: one premium unit sold, two dropped: units=${out.units} cap=${out.droppedPremiumCap} dropped=${out.droppedLines}"
+    }
+    val g = out.byDepartment.getValue("general")
+    check(g.wantedLines == 3 && g.asWantedLines == 1 && g.lostLines == 2 && g.lostUsd == 10_000.0) { "department report: $g" }
+    check(DatedStream.allocate(day, rows, emptySet(), "cap", cat, premiumAllowance = 0).units == 0) { "allowance 0 sells no premium unit" }
+    check(
+        DatedStream.allocate(day, rows, emptySet(), "cap", cat).let {
+            it.units == 3 && it.droppedPremiumCap == 0
+        },
+    ) { "no allowance given = no cap" }
+    check(DatedStream.allocate(day, rows, emptySet(), "cap", cat, premiumAllowance = 0, premiumUsd = 6000.0).units == 3) {
+        "the threshold is honoured: 5000 is below 6000"
+    }
+    // a premium SUBSTITUTE counts too: BIKE sold out, TENT (4900, in band) would stand in
+    val subDay = RecentDay.Day("s1", day.date, t0, t0.plusSeconds(36_000), txns.take(2), emptyList(), 2, 2, 0L)
+    val subOut = DatedStream.allocate(
+        subDay,
+        listOf(DatedStream.EpcRow("B1", "BIKE", "F-01"), DatedStream.EpcRow("T1", "TENT", "F-01")),
+        emptySet(),
+        "cap",
+        cat,
+        premiumAllowance = 1,
+    )
+    check(subOut.units == 1 && subOut.droppedPremiumCap == 1) {
+        "a premium substitute takes allowance: ${subOut.units} / ${subOut.droppedPremiumCap}"
+    }
+    // the allowance helper
+    check(DatedStream.premiumAllowance(3, 0) == 3 && DatedStream.premiumAllowance(3, 2) == 1 && DatedStream.premiumAllowance(3, 9) == 0) {
+        "allowance = max(0, perWeek - prior)"
+    }
+    val eanByEpc = rows.associate { it.epc to it.ean }
+    val prior = listOf(
+        DatedStream.PlannedSale("a", "s1", t0, listOf("B1", "T1")),
+        DatedStream.PlannedSale("b", "s2", t0, listOf("B2")),
+    )
+    check(DatedStream.premiumUnits(prior, "s1", eanByEpc, cat.mapValues { it.value.second }, 2000.0) == 2) { "premium units counted per store" }
+    log.info("[recent] premium cap: allowance 1 of 3 premium lines sells 1, drops 2 (counted); substitutes count; helper reusable ✓")
+}
+
+/** Floor-carried demand: the 50 % rule, the re-weighted sampler never draws a dropped department and holds the ATV. */
+private fun floorCarriedDemand() {
+    val dept = mapOf("a1" to "A", "a2" to "A", "b1" to "B", "b2" to "B", "b3" to "B", "b4" to "B", "c1" to "C")
+    // A: 1 of 2 = 50 % (carried, boundary); B: 1 of 4 = 25 % (dropped); C: 1 of 1 (carried); a qty-0 or backroom row does not count
+    val carried = com.m8trx.twin.history.FloorCarried.departments(dept, setOf("a1", "b1", "c1"))
+    check(carried == setOf("A", "C")) { "50 % boundary inclusive, 25 % dropped: $carried" }
+    val justBelow = com.m8trx.twin.history.FloorCarried.departments(dept + ("a3" to "A"), setOf("a1", "b1", "c1"))
+    check(justBelow == setOf("C")) { "1 of 3 (33 %) is below the line: $justBelow" }
+    val dir = java.nio.file.Files.createTempDirectory("floorcarried-selftest")
+    try {
+        val st = dir.resolve("stores/s1/model")
+        java.nio.file.Files.createDirectories(st)
+        java.nio.file.Files.write(
+            dir.resolve("stores/s1/assortment.csv"),
+            listOf("item_cd,ean,department") + dept.map { (e, d) -> "I$e,$e,$d" },
+        )
+        check(com.m8trx.twin.history.FloorCarried.departments("s1", dir) == setOf("A", "B", "C")) { "no stock plan = every department" }
+        java.nio.file.Files.write(
+            st.resolve("stock-plan.csv"),
+            listOf(
+                "ean,zone_code,zone_id,qty,kind",
+                "a1,Z-01,,2,floor",
+                "a2,BR-01,,6,backroom",
+                "b1,Z-02,,0,floor",
+                "b2,Z-02,,3,floor",
+                "c1,BR-01,,6,backroom",
+            ),
+        )
+        // A 1/2 floor (a2 backroom) = carried; B 1/4 (b1 has qty 0) = dropped; C backroom only = dropped
+        check(com.m8trx.twin.history.FloorCarried.departments("s1", dir) == setOf("A")) { "read from files: qty>0 floor rows only" }
+    } finally {
+        dir.toFile().deleteRecursively()
+    }
+
+    // the real Lille: a re-weighted runner never draws a dropped department and lands the same mean line price
+    val chain = Path.of(CHAIN.toString())
+    val slug = "dec-fr-lille"
+    val lille = com.m8trx.twin.history.FloorCarried.departments(slug, chain)
+    val all = com.m8trx.twin.history.FloorCarried.allDepartments(slug, chain)
+    check(lille.isNotEmpty() && lille.size < all.size) { "Lille drops a department: carried=$lille all=$all" }
+    java.nio.file.Files.list(chain.resolve("stores")).use { it.map { d -> d.fileName.toString() }.sorted().toList() }.forEach { sl ->
+        val c = com.m8trx.twin.history.FloorCarried.departments(sl, chain)
+        log.info(
+            "[recent] floor-carried {}: {} · dropped {}",
+            sl,
+            c.sorted(),
+            (com.m8trx.twin.history.FloorCarried.allDepartments(sl, chain) - c).sorted(),
+        )
+    }
+    val recent = RecentDay(chainDir = chain)
+    val base = recent.newRunner(slug, null)
+    val re = recent.newRunner(slug, lille)
+    val dropped = all - lille
+    val drawn = re.sampleLines(2_000, 99L)
+    check(
+        drawn.isNotEmpty() && drawn.none {
+            it.department in dropped
+        },
+    ) { "no dropped department is ever drawn: ${drawn.map { it.department }.toSet()}" }
+    check(base.sampleLines(2_000, 99L).any { it.department in dropped }) { "the un-reweighted runner does draw them (the test has teeth)" }
+    check(re.departmentBase.filterKeys { it in dropped }.values.all { it == 0.0 }) { "dropped departments weigh exactly 0" }
+    val seeds = (1L..5L)
+    fun mean(r: com.m8trx.twin.history.HistoryDayRunner) = seeds.flatMap { r.sampleLines(4_000, it) }.let { l -> l.sumOf { it.priceUsd } / l.size }
+    val mb = mean(base)
+    val mr = mean(re)
+    check(kotlin.math.abs(mr / mb - 1.0) <= 0.02) { "mean line price with floor demand $mr vs $mb (> 2 %)" }
+    log.info(
+        "[recent] floor-carried demand: 50 % rule, Lille drops {}, never drawn in 2,000 baskets, mean line ${"%.2f".format(
+            mr,
+        )} vs ${"%.2f".format(mb)} ✓",
+        dropped.sorted(),
+    )
 }

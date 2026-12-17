@@ -6,6 +6,7 @@
 # --live-* on the command line.
 #
 #   1. stream  connectChainActivity, dated: all ten stores' sales at their own times (+ restock/pricing/catalog).
+#              A store's sales are drawn only after its morning top-up (topup-complete.json), else once it has opened.
 #              The run id (plan + sent ledger + sale ids) is per date: twin-day-<yyyymmdd>-<seed>, overriding any
 #              M8TRX_RUN_ID in .env — a fixed id made every day after the first reuse the first day's plan (2026-10-12).
 #   1b. receive connectReceiveDrive, dated: the unit-creating half of the restock loop. The step-1 manifest only records

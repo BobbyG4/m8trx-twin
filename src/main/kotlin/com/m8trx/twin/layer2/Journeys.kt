@@ -386,6 +386,16 @@ class StoreCatalog(private val skus: List<Sku>, private val departmentWeights: M
             while (tries++ < MAX_REDRAWS && rng.nextDouble() >= (departmentWeights[sku.department] ?: 1.0) / maxW) {
                 sku = drawLine(mix, targetLine, rng)
             }
+            // A department weighted EXACTLY 0 is never sold (stream's floor-carried demand): the bounded redraw above could
+            // still end on one, so keep drawing; a pool with no positive-weight SKU at all falls back to the last draw.
+            if (departmentWeights[sku.department] == 0.0) {
+                var extra = 0
+                while (departmentWeights[sku.department] == 0.0 && extra++ < MAX_ZERO_REDRAWS) sku = drawLine(mix, targetLine, rng)
+                if (departmentWeights[sku.department] == 0.0) {
+                    val live = skus.filter { (departmentWeights[it.department] ?: 1.0) > 0.0 }
+                    if (live.isNotEmpty()) sku = nearestPriced(live, drawTargetPrice(targetLine, rng), rng)
+                }
+            }
         }
         return sku
     }
@@ -422,10 +432,12 @@ class StoreCatalog(private val skus: List<Sku>, private val departmentWeights: M
         lines: Int = CALIBRATION_LINES,
         passes: Int = CALIBRATION_PASSES,
     ): Map<String, Double> {
-        var weights: Map<String, Double> = shareTargets.mapValues { 1.0 }
+        // a department with a 0 share target stays at weight 0 (never sampled); every other behaviour is unchanged
+        var weights: Map<String, Double> = shareTargets.mapValues { if (it.value <= 0.0) 0.0 else 1.0 }
         repeat(passes) {
             val got = StoreCatalog(skus, weights).salesShares(KRandom(seed), model, lines)
             val next = weights.mapValues { (d, w) ->
+                if (w == 0.0) return@mapValues 0.0
                 val ratio = shareTargets.getValue(d) / (got[d] ?: 0.002).coerceAtLeast(0.002)
                 (w * Math.pow(ratio.coerceIn(0.25, 4.0), 0.8)).coerceIn(0.005, 1000.0)
             }
@@ -504,6 +516,7 @@ class StoreCatalog(private val skus: List<Sku>, private val departmentWeights: M
 
     companion object {
         private const val MAX_REDRAWS = 12
+        private const val MAX_ZERO_REDRAWS = 2_000
         private const val CALIBRATION_LINES = 30_000
         private const val CALIBRATION_PASSES = 8
 

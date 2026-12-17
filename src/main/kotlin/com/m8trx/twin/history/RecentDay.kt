@@ -20,7 +20,10 @@ class RecentDay(
     chainDir: Path = Path.of("reference/data/chain"),
     modelPath: Path = Path.of("reference/data/store-operating-model.json"),
     keysPath: Path = ChainKeys.DEFAULT_PATH,
+    /** Draw demand from the departments the floor carries ([FloorCarried]); `M8TRX_STREAM_FLOOR_DEMAND=false` turns it off. */
+    private val floorDemand: Boolean = System.getenv("M8TRX_STREAM_FLOOR_DEMAND")?.trim()?.lowercase() != "false",
 ) {
+    private val log = org.slf4j.LoggerFactory.getLogger(RecentDay::class.java)
     private val gen = HistoryGenerator(
         HistoryGenerator.Params(seed = seed, from = LocalDate.of(2026, 1, 1), to = LocalDate.of(2026, 1, 1), out = Path.of("out/recent-window")),
         chainDir,
@@ -42,11 +45,22 @@ class RecentDay(
 
     fun isOpen(store: ChainKeys.Store, date: LocalDate): Boolean = gen.story.isOpen(store, date)
 
+    /** A fresh runner for [slug] (the calibration runs here, so it is not cheap); [demand] null = the history's own sampler. */
+    internal fun newRunner(slug: String, demand: Set<String>?): HistoryDayRunner =
+        HistoryDayRunner(gen.keys.store(slug), gen.model, chain, gen.story::departmentWeights, demand)
+
     /** Run one store-day. `null` when the story has the store closed that day (a holiday). */
     fun run(slug: String, date: LocalDate): Day? {
         val store = gen.keys.store(slug)
         if (!isOpen(store, date)) return null
-        val runner = runners.getOrPut(slug) { HistoryDayRunner(store, gen.model, chain, gen.story::departmentWeights) }
+        val runner = runners.getOrPut(slug) {
+            val carried = if (floorDemand) FloorCarried.departments(slug, chain) else null
+            if (carried != null) {
+                val all = FloorCarried.allDepartments(slug, chain)
+                log.info("{}: demand from floor-carried departments {}; dropped {}", slug, carried.sorted(), (all - carried).sorted())
+            }
+            newRunner(slug, carried)
+        }
         val plan = gen.plan(store, date)
         val r = runner.run(plan)
         val open = openUtc(store, date)
