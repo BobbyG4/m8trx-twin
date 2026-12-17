@@ -76,6 +76,7 @@ fun main() {
     tenStorePlanRefs()
     datedSaleOccurredAt()
     datedStreamSellsOnHand()
+    datedStreamTopupGate()
     alarmDayEnvelope()
     multiStoreMoves()
     restockMovesPlan()
@@ -1121,6 +1122,58 @@ private fun substitutePriceBand() {
     // a wider band admits the bike only when asked to
     val wide = DatedStream.allocate(dayOf(line(cheap, 30.0), line(cheap, 30.0)), rows, emptySet(), "band", cat, maxRatio = 1000.0)
     check(wide.droppedOutOfBand == 0 && wide.substitutedLines == 1) { "maxRatio is honoured: oob=${wide.droppedOutOfBand}" }
+}
+
+/** The top-up gate and the per-store freeze of the dated stream's plan file. */
+private fun datedStreamTopupGate() {
+    val open = java.time.Instant.parse("2026-12-18T08:00:00Z")
+    val before = open.minusSeconds(60)
+    val after = open.plusSeconds(60)
+    check(DatedStream.topupGate(true, before, open) == DatedStream.TopupGate.ALLOCATE) { "a marker allocates, even before opening" }
+    check(DatedStream.topupGate(false, before, open) == DatedStream.TopupGate.WAIT) { "no marker before opening waits" }
+    check(DatedStream.topupGate(false, open, open) == DatedStream.TopupGate.ALLOCATE_NO_MARKER) { "no marker at opening allocates (warned)" }
+    check(DatedStream.topupGate(false, after, open) == DatedStream.TopupGate.ALLOCATE_NO_MARKER) { "no marker after opening allocates (warned)" }
+
+    val dir = java.nio.file.Files.createTempDirectory("topup-selftest")
+    try {
+        val d = java.time.LocalDate.of(2026, 12, 18)
+        check(!DatedStream.topupMarkerExists(dir, "s-a", d)) { "no marker file yet" }
+        com.m8trx.twin.storeops.DeliveryLiveRun.writeTopupMarker(dir.resolve("s-a").resolve("delivery-$d"), "s-a", d)
+        check(DatedStream.topupMarkerExists(dir, "s-a", d) && !DatedStream.topupMarkerExists(dir, "s-b", d)) { "marker is per store and date" }
+        java.nio.file.Files.createDirectories(dir.resolve("s-b/delivery-$d"))
+        java.nio.file.Files.writeString(dir.resolve("s-b/delivery-$d/delivery-complete.json"), "{}")
+        check(DatedStream.topupMarkerExists(dir, "s-b", d)) { "delivery-complete.json also opens the gate" }
+
+        // per-store freeze: plan holds A only -> a pass allowing A and B reuses A unchanged and appends B; the next pass changes nothing
+        val t = java.time.Instant.parse("2026-12-18T09:00:00Z")
+        val pf = dir.resolve("stream/run.plan.csv")
+        java.nio.file.Files.createDirectories(pf.parent)
+        val a = listOf(DatedStream.PlannedSale("A1", "s-a", t, listOf("E1")), DatedStream.PlannedSale("A2", "s-a", t, listOf("E2", "E3")))
+        DatedStream.writePlan(pf, a)
+        val all = listOf("s-a", "s-b", "s-c")
+        check(DatedStream.frozenStores(pf, all) == all.toSet()) { "a plan file with no .allocated is a whole-file freeze (legacy)" }
+        java.nio.file.Files.write(DatedStream.allocatedFile(pf), listOf("s-a"))
+        check(DatedStream.frozenStores(pf, all) == setOf("s-a")) { "only A is frozen" }
+        val bytesA = java.nio.file.Files.readString(pf)
+        val b = listOf(DatedStream.PlannedSale("B1", "s-b", t, listOf("E4")))
+        DatedStream.appendAllocation(pf, b, listOf("s-b", "s-c")) // s-c has no sales but is recorded
+        check(java.nio.file.Files.readString(pf).startsWith(bytesA)) { "A's rows are untouched" }
+        check(DatedStream.readPlan(pf) == a + b) { "B's rows are appended" }
+        check(DatedStream.frozenStores(pf, all) == all.toSet()) { "a store with no sales is recorded, not drawn again" }
+        val bytes = java.nio.file.Files.readString(pf)
+        val alloc = java.nio.file.Files.readString(DatedStream.allocatedFile(pf))
+        DatedStream.appendAllocation(pf, emptyList(), emptyList()) // the following pass: nothing fresh
+        check(java.nio.file.Files.readString(pf) == bytes && java.nio.file.Files.readString(DatedStream.allocatedFile(pf)) == alloc) {
+            "a following pass changes nothing"
+        }
+        // a waiting store is never recorded
+        val pf2 = dir.resolve("stream/run2.plan.csv")
+        DatedStream.appendAllocation(pf2, a, listOf("s-a"))
+        check(DatedStream.frozenStores(pf2, all) == setOf("s-a")) { "a store skipped by the gate is not recorded" }
+    } finally {
+        dir.toFile().deleteRecursively()
+    }
+    log.info("[recent] dated stream top-up gate + per-store freeze ✓")
 }
 
 /** The send-time floor guard on a frozen plan: BR unit -> floor unit of the same EAN, DROPPED when none, idempotent, no reuse. */

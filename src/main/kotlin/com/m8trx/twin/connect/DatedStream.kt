@@ -37,10 +37,17 @@ import kotlin.random.Random
  *    `missing`), or reserved by another date's plan. A received unit's item code comes from the store's `assortment.csv`
  *    by EAN, so the restock manifest counts it. A line whose EAN has no unit left is dropped and counted. The run
  *    prints each store's runway (units left ÷ today's units) — the brief's budget is ≥ 12 days.
- *  - **Resumable.** A live run persists its plan (`.twin-state/stream/<runId>.plan.csv`) and a sent ledger
+ *  - **Resumable, frozen per store.** A live run persists its plan (`.twin-state/stream/<runId>.plan.csv`) and a sent ledger
  *    (`<runId>.sent`). A re-run of the same date and seed reuses the plan, skips what was sent, and sends
- *    what has come due — so a day can be streamed in two passes (Korea at 22:00 KST, the US stores the next
- *    afternoon) without a unit being sold twice or an id being re-used.
+ *    what has come due — so a day can be streamed in many passes without a unit being sold twice or an id being re-used.
+ *    A store is allocated (and frozen) ONCE, not the whole file at the first run: its rows are appended to the plan file and its slug to
+ *    `<runId>.allocated` (also for a store with no sales, so it is not drawn again). A plan file with no `.allocated` beside it is a
+ *    pre-freeze whole-file plan: all its stores count as allocated.
+ *  - **After the morning top-up.** A live run draws a store's sales only once the store's delivery has refilled the floor: its
+ *    `<M8TRX_DELIVERY_OUT>/<slug>/delivery-<date>/topup-complete.json` (or `delivery-complete.json`) exists. Until then the store is
+ *    skipped this pass (and not recorded); once the store has OPENED without one (no delivery, or it failed) it is allocated on the floor
+ *    as it stands, with a WARN. `M8TRX_STREAM_WAIT_TOPUP=false` switches the gate off; a dry run applies it only when it is `true`.
+ *    Sales whose time has already passed when a store is allocated go out at once in that pass; later ones are held as before.
  *  - **Nothing in the future** is sent unless `M8TRX_STREAM_ALLOW_FUTURE=true`: the read windows are
  *    `[now-24h, now)`, so a future-dated sale reads as missing until the clock catches up.
  *  - **Chain mode only:** per store-day one restock manifest (what sold, rounded up to cases of 6) shortly
@@ -567,7 +574,6 @@ object DatedStream {
             missing.size,
         )
         val reusePlanDry = System.getenv("M8TRX_STREAM_REUSE_PLAN")?.toBooleanStrictOrNull() ?: false
-        val reused = (live || reusePlanDry) && Files.exists(planFile)
         val swapsFile = stateDir.resolve("$runId.swaps.csv")
         val maxRatio = System.getenv("M8TRX_STREAM_SUB_MAX_RATIO")?.trim()?.toDoubleOrNull()?.takeIf { it > 1.0 } ?: SUB_MAX_RATIO_DEFAULT
         // staged roll-out: the band applies to the listed sites only (blank or `all` = every site); the rest keep the old search
@@ -581,36 +587,70 @@ object DatedStream {
         val premiumUsd = System.getenv("M8TRX_STREAM_PREMIUM_USD")?.trim()?.toDoubleOrNull() ?: PREMIUM_USD_DEFAULT
         val premiumPerWeek = System.getenv("M8TRX_STREAM_PREMIUM_PER_WEEK")?.trim()?.toIntOrNull() ?: PREMIUM_PER_WEEK_DEFAULT
         val deptLog = System.getenv("M8TRX_STREAM_DEPT_LOG")?.toBooleanStrictOrNull() ?: false
-        val plans: List<StorePlan> = stores.map { slug ->
+        val now = Instant.now()
+        // Per-store freeze: a store whose sales are already in the plan file (or recorded in <runId>.allocated) is frozen and reused as
+        // it stands; every other store is allocated fresh once the top-up gate lets it through, its rows APPENDED to the plan below.
+        val frozen: Set<String> = if (live || reusePlanDry) frozenStores(planFile, stores) else emptySet()
+        val reused = frozen.isNotEmpty()
+        val waitTopup = System.getenv("M8TRX_STREAM_WAIT_TOPUP")?.toBooleanStrictOrNull() ?: live
+        val deliveryOut = Path.of(System.getenv("M8TRX_DELIVERY_OUT")?.takeIf { it.isNotBlank() } ?: "out/delivery")
+        val ownReserved: Set<String> = if (stores.any { it !in frozen } && Files.exists(planFile)) {
+            readPlan(planFile).flatMap { it.epcs }.toSet()
+        } else {
+            emptySet()
+        }
+        val waiting = mutableSetOf<String>()
+        val base: Set<String> = priorSold + reservedElsewhere + missing
+        val plans: List<StorePlan> = stores.mapNotNull { slug ->
             val day = recent.run(slug, date)
             if (day == null) {
                 StorePlan(slug, date, true, emptyList(), 0, 0, 0, 0, 0, 0.0, null, null)
             } else {
-                val catalog = loadCatalog(chainDir.resolve("stores/$slug/assortment.csv"))
-                val allowance = premiumAllowanceFromPlans(
-                    stateDir,
-                    date,
-                    seed,
-                    slug,
-                    stock.getValue(slug).associate { it.epc to it.ean },
-                    catalog.mapValues { it.value.second },
-                    premiumUsd,
-                    premiumPerWeek,
-                )
-                allocate(
-                    day,
-                    stock.getValue(slug),
-                    priorSold + reservedElsewhere + missing,
-                    runId,
-                    catalog,
-                    if (bandSites == null || slug in bandSites) maxRatio else Double.POSITIVE_INFINITY,
-                    allowance,
-                    premiumUsd,
-                )
+                if (slug !in frozen && waitTopup) {
+                    val marker = topupMarkerExists(deliveryOut, slug, date)
+                    when (topupGate(marker, now, day.open)) {
+                        TopupGate.ALLOCATE -> Unit
+
+                        TopupGate.ALLOCATE_NO_MARKER ->
+                            log.warn("{} {}: no top-up marker by opening, allocating on the floor as it stands", slug, date)
+
+                        TopupGate.WAIT -> {
+                            log.info("{} {}: waiting for the morning top-up (no topup-complete.json) — not allocated yet", slug, date)
+                            waiting += slug
+                        }
+                    }
+                }
+                if (slug in waiting) {
+                    null
+                } else {
+                    val exclude: Set<String> = if (slug in frozen) base else base + ownReserved
+                    val catalog = loadCatalog(chainDir.resolve("stores/$slug/assortment.csv"))
+                    val allowance = premiumAllowanceFromPlans(
+                        stateDir,
+                        date,
+                        seed,
+                        slug,
+                        stock.getValue(slug).associate { it.epc to it.ean },
+                        catalog.mapValues { it.value.second },
+                        premiumUsd,
+                        premiumPerWeek,
+                    )
+                    allocate(
+                        day,
+                        stock.getValue(slug),
+                        exclude,
+                        runId,
+                        catalog,
+                        if (bandSites == null || slug in bandSites) maxRatio else Double.POSITIVE_INFINITY,
+                        allowance,
+                        premiumUsd,
+                    )
+                }
             }
         }
-        val allocated: List<PlannedSale> = if (reused) readPlan(planFile).filter { it.store in stores } else plans.flatMap { it.sales }
-        val now = Instant.now()
+        val fresh: List<StorePlan> = plans.filter { it.store !in frozen }
+        val allocated: List<PlannedSale> = (if (reused) readPlan(planFile).filter { it.store in frozen } else emptyList()) +
+            fresh.flatMap { it.sales }
         val existingSwaps = readSwaps(swapsFile)
         // The floor guard: a frozen plan may still hold back-room units; a fresh allocation never does.
         val guarded = guardFloor(
@@ -660,7 +700,8 @@ object DatedStream {
         }
         val emptied = allocated.count { a -> sales.none { it.saleId == a.saleId } }
         if (emptied > 0) log.info("  FLOOR GUARD: {} sale(s) left with no floor unit — skipped", emptied)
-        if (reused) log.info("reusing the persisted plan {} ({} sales) — the allocation is frozen at first live run", planFile, sales.size)
+        if (reused) log.info("reusing the persisted plan {} for {} frozen store(s) ({} sales in this pass)", planFile, frozen.size, sales.size)
+        if (waiting.isNotEmpty()) log.info("waiting for the morning top-up, not allocated this pass: {}", waiting.sorted())
 
         plans.forEach { p ->
             if (p.closed) {
@@ -762,7 +803,7 @@ object DatedStream {
         }
 
         Files.createDirectories(stateDir)
-        if (!reused) writePlan(planFile, allocated)
+        appendAllocation(planFile, fresh.flatMap { it.sales }, fresh.map { it.store })
         appendSwaps(swapsFile, guarded.fresh)
         val config = ConnectConfig.fromEnv()
         val driver = InboundPushDriver(WebhookClient(config), ConnectClient(config))
@@ -922,6 +963,59 @@ object DatedStream {
         val swapped = files.filter { it.fileName.toString().endsWith(".swaps.csv") && it != ownSwaps }
             .flatMap { readSwaps(it) }.map { it.new }.filter { it != DROPPED }
         return (plans + swapped).toSet()
+    }
+
+    /** What the top-up gate decides for one store-day ([topupGate]). */
+    enum class TopupGate { ALLOCATE, ALLOCATE_NO_MARKER, WAIT }
+
+    /**
+     * The gate that keeps a day's sales from being drawn off a floor the morning delivery has not refilled yet: allocate once the store's
+     * top-up marker exists; else wait until the store opens, then allocate anyway (no delivery that day, or it failed — the caller warns).
+     */
+    internal fun topupGate(markerExists: Boolean, now: Instant, open: Instant?): TopupGate = when {
+        markerExists -> TopupGate.ALLOCATE
+        open != null && now.isBefore(open) -> TopupGate.WAIT
+        else -> TopupGate.ALLOCATE_NO_MARKER
+    }
+
+    /** The delivery run's `topup-complete.json` (or its `delivery-complete.json`, which only follows it) for the store-day. */
+    internal fun topupMarkerExists(deliveryOut: Path, slug: String, date: LocalDate): Boolean {
+        val dir = deliveryOut.resolve(slug).resolve("delivery-$date")
+        return Files.exists(dir.resolve("topup-complete.json")) || Files.exists(dir.resolve("delivery-complete.json"))
+    }
+
+    /** `<runId>.allocated`: the stores whose allocation is recorded (one slug per line), beside `<runId>.plan.csv`. */
+    internal fun allocatedFile(planFile: Path): Path = planFile.resolveSibling(planFile.fileName.toString().removeSuffix(".plan.csv") + ".allocated")
+
+    /**
+     * The stores of [stores] already allocated: those in `.allocated` plus any with rows in the plan file. A plan file with no `.allocated`
+     * beside it is a whole-file plan from before the per-store freeze, so every store counts as frozen.
+     */
+    internal fun frozenStores(planFile: Path, stores: List<String>): Set<String> {
+        if (!Files.exists(planFile)) return emptySet()
+        val af = allocatedFile(planFile)
+        if (!Files.exists(af)) return stores.toSet()
+        return (Files.readAllLines(af).map { it.trim() }.filter { it.isNotEmpty() } + readPlan(planFile).map { it.store }).toSet()
+            .intersect(stores.toSet())
+    }
+
+    /**
+     * Records a fresh allocation: [sales] appended to the plan file (created with its header if absent), then each of [slugs] to `.allocated`
+     * — also the stores with no sales, so they are not allocated again. The `.allocated` file is created first, so an interrupted write
+     * never leaves a plan that reads as a pre-freeze whole-file plan.
+     */
+    internal fun appendAllocation(planFile: Path, sales: List<PlannedSale>, slugs: Collection<String>) {
+        if (slugs.isEmpty()) return
+        planFile.parent?.let { Files.createDirectories(it) }
+        val af = allocatedFile(planFile)
+        if (!Files.exists(af)) Files.write(af, emptyList<String>())
+        if (!Files.exists(planFile)) writePlan(planFile, emptyList())
+        Files.write(
+            planFile,
+            sales.map { "${it.saleId},${it.store},${it.at},${it.epcs.joinToString(";")}" },
+            StandardOpenOption.APPEND,
+        )
+        Files.write(af, slugs.sorted(), StandardOpenOption.APPEND)
     }
 
     internal fun writePlan(file: Path, sales: List<PlannedSale>) {
