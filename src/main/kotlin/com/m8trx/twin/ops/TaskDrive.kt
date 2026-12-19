@@ -134,7 +134,10 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
                     err++
                     continue
                 }
-                val open = readOpen(jwt, siteId)
+                val openAll = readOpen(jwt, siteId)
+                val goodsIds = openAll.filter { it.followsGoods }.map { it.id }.toSet()
+                val open = openAll.filterNot { it.followsGoods }
+                if (goodsIds.isNotEmpty()) log.info("  {} leaves {} order/delivery task(s) alone", slug, goodsIds.size)
                 val people = readPeople(jwt, siteId)
                 val managerName = cfg.staff.rows.firstOrNull { it.email == email }?.name
                 val manager = people.firstOrNull { it.name.equals(managerName, true) }
@@ -168,9 +171,11 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
                 }
                 var cancelFailed = false
                 for (t in p.cancel) {
-                    if ("cancel:${t.id}" in doneIds) continue
+                    if ("cancel:${t.id}" in doneIds || t.id in goodsIds) continue
                     val r = ops.send(jwt, "POST", "/tasks/${t.id}/cancel", mapOf("reason" to TaskDay.CANCEL_REASON))
-                    if (r is ConnectResponse.Ok) {
+                    if (isSkip(r)) {
+                        log.info("    cancel {} skipped: {}", t.id, ops.describe(r))
+                    } else if (r is ConnectResponse.Ok) {
                         cancelled++
                         record("cancel", t.id, email)
                         log.info("    SIM-CANCELLED {} {} status={} created={}", slug, t.id, t.status, t.createdAt)
@@ -189,9 +194,11 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
 
                 val toComplete = HashMap<String, TaskDay.Person>()
                 for ((t, who) in p.assign) {
-                    if ("assign:${t.id}" in doneIds) continue
+                    if ("assign:${t.id}" in doneIds || t.id in goodsIds) continue
                     val r = ops.send(jwt, "POST", "/tasks/${t.id}/reassign", mapOf("assigned_to" to who.userId))
-                    if (r is ConnectResponse.Ok) {
+                    if (isSkip(r)) {
+                        log.info("    reassign {} skipped: {}", t.id, ops.describe(r))
+                    } else if (r is ConnectResponse.Ok) {
                         assigned++
                         record("assign", t.id, who.userId)
                         if (t.id in p.completeToday) toComplete[t.id] = who
@@ -218,12 +225,14 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
                     if (who != null) toComplete[id] = who
                 }
                 for ((id, who) in toComplete) {
-                    if ("complete:$id" in doneIds) continue
+                    if ("complete:$id" in doneIds || id in goodsIds) continue
                     val asEmail = cfg.staff.emailByName(slug, who.name)
                     val asJwt = asEmail?.let { ops.jwt(it) } ?: jwt
                     ops.send(asJwt, "POST", "/tasks/$id/start")
                     val r = ops.send(asJwt, "POST", "/tasks/$id/complete", emptyMap())
-                    if (r is ConnectResponse.Ok) {
+                    if (isSkip(r)) {
+                        log.info("    complete {} skipped: {}", id, ops.describe(r))
+                    } else if (r is ConnectResponse.Ok) {
                         completed++
                         record("complete", id, asEmail ?: email)
                     } else {
@@ -250,6 +259,9 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
         return Summary(cancelled, assigned, created, completed, held, err, shapes)
     }
 
+    private fun isSkip(r: ConnectResponse): Boolean =
+        r is ConnectResponse.Err && TaskDay.isGoodsRefusal(r.error.status, r.error.code, r.error.rawBody)
+
     private fun readOpen(jwt: String, siteId: String): List<TaskDay.Existing> = ops.query(jwt, OPEN_GQL, mapOf("site" to siteId)).path("task").map {
         TaskDay.Existing(
             it.path("id").asText(),
@@ -259,6 +271,7 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
             it.path("zone_id").asText("").ifBlank { null },
             it.path("assigned_to").asText("").ifBlank { null },
             parseTs(it.path("created_at").asText()),
+            it.path("metadata").path("_schema").asText("").ifBlank { null },
         )
     }
 
@@ -288,7 +301,7 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
 
         const val OPEN_GQL = "query TwinOpenTasks(\$site: uuid!) { task(where: {site_id: {_eq: \$site}, " +
             "status: {_in: [\"open\", \"assigned\", \"overdue\", \"in_progress\"]}}, order_by: {created_at: asc}, limit: 2000) " +
-            "{ id type status title zone_id assigned_to created_at } }"
+            "{ id type status title zone_id assigned_to created_at metadata } }"
 
         val DRY_PEOPLE = listOf(
             TaskDay.Person("00000000-0000-0000-0000-00000000000a", "Store Manager (dry)", listOf("site-manager")),
