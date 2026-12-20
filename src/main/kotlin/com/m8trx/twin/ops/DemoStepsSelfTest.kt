@@ -34,6 +34,7 @@ fun main() {
         "stock: missing-pending (kept, promoted when missing, dropped on sold or after 3 days, idempotent)" to { missingPending() },
         "stock: targeted counts (target parsing, name to code, stolen units unread, worked pulls, result reading)" to { stockTargeted(chain, keys) },
         "ops: login pacing (<= 6/min), JWT exp decode" to { loginPacing() },
+        "tasks: the platform's order and delivery tasks are left alone (read, carried, 409 skip)" to { taskGoodsSkipped() },
         "tasks: backlog, target, top-up, assignees, completion shares, carried" to { taskDay() },
         "traffic9: HISTORY_ONLY=people writes exactly the three people files + MANIFEST" to { traffic9() },
     )
@@ -307,6 +308,32 @@ private fun taskDay() {
         p.target - 1,
     )
     check(partial.assign.size + partial.create.size <= 1) { "the cap counts what earlier passes did" }
+}
+
+private fun taskGoodsSkipped() {
+    val zone = ZoneId.of("America/Denver")
+    val d = LocalDate.parse("2026-12-19")
+    val t = d.atTime(9, 0).atZone(zone).toInstant()
+    val open = listOf(
+        TaskDay.Existing("ord", "replenishment_request", "open", "ordinary", "z1", null, t),
+        TaskDay.Existing("rcv", "receive", "open", "receive", "z2", null, t, "task.receive.v1"),
+        TaskDay.Existing("pick-platform", "pick", "open", "platform pick", "z3", null, t, "task.pick.v1"),
+        TaskDay.Existing("pick-twin", "pick", "open", "twin pick", "z4", null, t),
+        TaskDay.Existing("ship-old", "ship", "open", "ship", "z5", null, d.minusDays(30).atStartOfDay(zone).toInstant()),
+    )
+    check(open.map { it.followsGoods } == listOf(false, true, true, false, true)) { "identification: ${open.map { it.followsGoods }}" }
+    val mgr = TaskDay.Person("u-m", "M", listOf("site-manager"))
+    val p = TaskDay.plan(
+        "dec-us-denver", d, zone, SEED, open, listOf(mgr), mgr, emptyMap(), emptyMap(),
+        listOf("rcv", "pick-twin"), LocalDate.parse("2026-10-05"), false, t,
+    )
+    check(p.assign.map { it.first.id }.toSet() == setOf("ord", "pick-twin")) { "only the ordinary tasks assigned: ${p.assign.map { it.first.id }}" }
+    check(p.cancel.isEmpty()) { "the old ship task is not backlog: ${p.cancel.map { it.id }}" }
+    check(p.completeCarried.all { it == "pick-twin" }) { "a carried receive task is not completed: ${p.completeCarried}" }
+    check(TaskDay.isGoodsRefusal(409, "TASK_FOLLOWS_DELIVERY", "") && TaskDay.isGoodsRefusal(409, null, "{\"code\":\"TASK_FOLLOWS_ORDER\"}")) {
+        "409 skip"
+    }
+    check(!TaskDay.isGoodsRefusal(409, "TASK_ALREADY_DONE", "x") && !TaskDay.isGoodsRefusal(500, "TASK_FOLLOWS_ORDER", "")) { "other refusals count" }
 }
 
 private fun traffic9() {

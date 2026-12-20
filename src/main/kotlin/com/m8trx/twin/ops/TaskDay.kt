@@ -33,7 +33,11 @@ object TaskDay {
         val zoneId: String?,
         val assignedTo: String?,
         val createdAt: Instant,
-    )
+        /** `metadata._schema` as the platform wrote it, or null (not read, or none). */
+        val schema: String? = null,
+    ) {
+        val followsGoods: Boolean get() = isGoodsTask(type, schema)
+    }
 
     data class Person(val userId: String, val name: String, val roles: List<String>)
 
@@ -57,6 +61,18 @@ object TaskDay {
         val completeCarried: List<String>,
         val target: Int,
     )
+
+    /** The platform's own order and delivery tasks end by themselves (the delivery is received, the order leaves); complete/cancel answer 409. */
+    val GOODS_SCHEMAS = setOf("task.receive.v1", "task.pick.v1", "task.hand_over.v1", "task.ship.v1", "task.put_back.v1")
+    val GOODS_TYPES = setOf("receive", "hand_over", "ship", "put_back")
+    val GOODS_REFUSALS = setOf("TASK_FOLLOWS_DELIVERY", "TASK_FOLLOWS_ORDER")
+
+    /** The type `pick` alone is not enough (the Twin's own ordinary pick tasks); only a `pick` carrying the platform's schema is. */
+    fun isGoodsTask(type: String, schema: String?): Boolean = type in GOODS_TYPES || (schema != null && schema in GOODS_SCHEMAS)
+
+    /** A 409 saying the task follows an order or a delivery: a skip, not an error. */
+    fun isGoodsRefusal(status: Int, code: String?, rawBody: String): Boolean =
+        status == 409 && (code in GOODS_REFUSALS || GOODS_REFUSALS.any { rawBody.contains(it) })
 
     const val CANCEL_REASON = "Backlog review: the drift this task reported was restocked and re-evaluated since; closed by the store manager."
 
@@ -85,14 +101,20 @@ object TaskDay {
         closeLocal: Instant,
         alreadyToday: Int = 0,
     ): Plan {
+        // tasks that follow an order or a delivery are never assigned, started, completed, cancelled or counted
+        val goodsIds = open.filter { it.followsGoods }.map { it.id }.toSet()
+        val openOwn = open.filterNot { it.followsGoods }
+        val carriedOwn = carried.filterNot { it in goodsIds }
         val rng = Random(HistoryCsv.derive(seed, slug, date, "tasks"))
         val backlogCut = backlogBefore.atStartOfDay(zone).toInstant()
-        val cancel = if (backlogDone) emptyList() else open.filter { it.createdAt.isBefore(backlogCut) }.sortedBy { it.createdAt }
+        val cancel = if (backlogDone) emptyList() else openOwn.filter { it.createdAt.isBefore(backlogCut) }.sortedBy { it.createdAt }
         val dayFrom = date.atStartOfDay(zone).toInstant()
         val dayTo = date.plusDays(1).atStartOfDay(zone).toInstant()
         val target = 3 + rng.nextInt(3)
         val left = (target - alreadyToday).coerceAtLeast(0)
-        val todays = open.filter { it.assignedTo == null && !it.createdAt.isBefore(dayFrom) && it.createdAt.isBefore(dayTo) && it.status == "open" }
+        val todays = openOwn.filter {
+            it.assignedTo == null && !it.createdAt.isBefore(dayFrom) && it.createdAt.isBefore(dayTo) && it.status == "open"
+        }
             .sortedBy { it.createdAt }
             .take(left)
         val floor = people.filter { isFloor(it) && it.userId != manager?.userId }.sortedBy { it.userId }
@@ -121,7 +143,7 @@ object TaskDay {
         val keys = assign.map { it.first.id } + create.map { it.first.key }
         val share = 0.4 + rng.nextDouble() * 0.2
         val completeToday = keys.shuffled(rng).take(Math.round(keys.size * share).toInt()).toSet()
-        val completeCarried = carried.sorted().shuffled(rng).take(Math.round(carried.size * 0.7).toInt())
+        val completeCarried = carriedOwn.sorted().shuffled(rng).take(Math.round(carriedOwn.size * 0.7).toInt())
         return Plan(cancel, assign, create, completeToday, completeCarried, target)
     }
 }
