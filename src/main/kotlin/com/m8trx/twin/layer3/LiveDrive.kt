@@ -5,6 +5,7 @@ import com.m8trx.twin.connect.DatedStream
 import com.m8trx.twin.domain.ObjEviction
 import com.m8trx.twin.domain.ObjLocation
 import com.m8trx.twin.history.ChainKeys
+import com.m8trx.twin.history.StoryCalendar
 import com.m8trx.twin.layer0.NatsEmitter
 import com.m8trx.twin.layer0.objEviction
 import com.m8trx.twin.layer0.objLocation
@@ -160,6 +161,22 @@ object LiveDrive {
         }
         return SCALE_CAP * weekdayTable(date) / 1.25
     }
+
+    /**
+     * The scale of a date the sales calendar knows as a holiday ([holiday], from [StoryCalendar], the calendar the sales, plans and people
+     * of every store follow): 0 on a closed day, so nobody walks a store that sells nothing; otherwise the plain weekday scaled by the
+     * holiday's factor and held at the cap (Black Friday is as busy as the plane may run). [liveScale] on every other date. An explicit
+     * [override] stands on an open day.
+     */
+    fun dayScale(date: LocalDate, override: Double?, holiday: StoryCalendar.Holiday?): Double = when {
+        holiday == null -> liveScale(date, override)
+        holiday.closed -> 0.0
+        override != null -> liveScale(date, override)
+        else -> minOf(SCALE_CAP, SCALE_CAP * holiday.factor / 1.25)
+    }
+
+    private fun holidayOn(chainDir: Path, store: ChainKeys.Store, date: LocalDate): StoryCalendar.Holiday? =
+        StoryCalendar(OperatingModel.load(chainDir.resolveSibling("store-operating-model.json")), store.areaSqm).holiday(store, date)
 
     /** day.sh's per-date seed: SEED + day-of-year. */
     fun daySeed(base: Long, date: LocalDate): Long = base + date.dayOfYear
@@ -388,9 +405,18 @@ object LiveDrive {
     fun planDay(s: Settings, keys: ChainKeys, siteIds: Map<String, String>, slug: String, clock: Clock, date: LocalDate, notBefore: Long): StorePlan {
         val store = keys.store(slug)
         val seed = daySeed(s.seedBase, date)
-        val scale = liveScale(date, s.scaleOverride)
+        val holiday = holidayOn(s.chainDir, store, date)
+        val scale = dayScale(date, s.scaleOverride, holiday)
+        if (holiday != null) log.info("  {} {} is {}: {}", slug, date, holiday.name, if (holiday.closed) "closed, nobody walks" else "scale $scale")
         val streams = when (val src = s.peopleSource) {
-            PeopleSource.Generator -> ScenarioRun(storeCode = slug, chainDir = s.chainDir).streamsFor(date, seed, scale, store.zone)
+            PeopleSource.Generator -> if (scale ==
+                0.0
+            ) {
+                emptyMap()
+            } else {
+                ScenarioRun(storeCode = slug, chainDir = s.chainDir).streamsFor(date, seed, scale, store.zone)
+            }
+
             is PeopleSource.StoreDaySidecar -> PeopleSource.readSidecar(PeopleSource.sidecarFile(src.dir, slug, date))
         }
         val (edge, problem) = edgeFor(s, slug, store.salesFloorSpaceId)
