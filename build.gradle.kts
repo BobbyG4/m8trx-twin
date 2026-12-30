@@ -500,6 +500,11 @@ opsTask(
     "com.m8trx.twin.ops.FixtureRevertKt",
     "One-shot: put back the fixtures the old step should not have moved (Denver GF-R2-U2, GB-R3-U5). Dry-run unless M8TRX_REVERT_LIVE=true.",
 )
+opsTask(
+    "connectRestockClose",
+    "com.m8trx.twin.ops.RestockCloseKt",
+    "Read-only: the open restock tasks per site whose plan line the platform counts as full again (a live connectTaskDay closes them).",
+)
 opsTask("connectTaskDay", "com.m8trx.twin.ops.TaskDriveKt", "The day's task work per store (task REST). Dry-run unless M8TRX_TASKS_LIVE=true.")
 opsTask(
     "demoStepsSelfTest",

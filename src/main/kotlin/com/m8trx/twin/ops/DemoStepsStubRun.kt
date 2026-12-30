@@ -149,6 +149,44 @@ fun main() {
             path.endsWith("/graphql") && body.contains("zone_by_pk") ->
                 200 to mapOf("data" to mapOf("zone_by_pk" to zoneGeo[node!!.path("variables").path("id").asText()]))
 
+            path.endsWith("/graphql") && body.contains("TwinRestockTasks") -> 200 to mapOf(
+                "data" to mapOf(
+                    "task" to listOf("full", "under").map {
+                        mapOf(
+                            "id" to "restock-$it",
+                            "created_at" to "2026-10-14T16:00:00+00:00",
+                            "assigned_to" to null,
+                            "metadata" to mapOf(
+                                "_schema" to RestockClose.SCHEMA,
+                                "reason" to RestockClose.REASON,
+                                "compliance_target_id" to "line-$it",
+                                "fixture_id" to "fixture",
+                                "product_id" to "product-$it",
+                            ),
+                        )
+                    },
+                ),
+            )
+
+            path.endsWith("/graphql") && body.contains("TwinRestockLines") -> 200 to mapOf(
+                "data" to mapOf(
+                    "compliance_target_state" to listOf("full" to 5, "under" to 4).map { (k, n) ->
+                        mapOf(
+                            "target_id" to "line-$k",
+                            "actual_quantity" to n,
+                            "last_checked_at" to "2026-10-14T17:00:00+00:00",
+                            "compliance_status" to if (n == 5) "compliant" else "partially_compliant",
+                            "compliance_target" to mapOf(
+                                "zone_id" to "fixture",
+                                "product_id" to "product-$k",
+                                "required_quantity" to 5,
+                                "compliance_directive" to mapOf("status" to "active"),
+                            ),
+                        )
+                    },
+                ),
+            )
+
             path.endsWith("/graphql") && body.contains("task(") -> 200 to mapOf(
                 "data" to mapOf(
                     "task" to listOf(
@@ -255,6 +293,8 @@ fun main() {
         val fix = (12..17).map { FixtureMoveDrive(cfg(LocalDate.of(2026, 10, it), listOf("dec-us-denver", "dec-fr-lyon"))).run() }
         val tasks = TaskDrive(cfg(today, listOf("dec-us-denver"))).run()
         val tasks2 = TaskDrive(cfg(today, listOf("dec-us-denver"))).run()
+        check(tasks.restocked == 1 && tasks2.restocked == 0) { "only the task whose line is full is closed, once: $tasks then $tasks2" }
+        check(calls.keys.none { it.contains("restock-under") }) { "the task whose line is still under was touched" }
 
         println("\n── routes hit (count · first body) ──")
         calls.forEach { (k, v) -> println("%-42s %5d  %s".format(k, v.size, v.first().take(420))) }
