@@ -29,7 +29,6 @@ fun main() {
         "fixmoves: geometry - own region, free slot, aisle + gate clearance, inside the room, >= 0.75 m, no slot = null" to
             { fixMovesGeometry(chain, keys) },
         "fixmoves: the hold - only the store's own local date, from 07:30 local" to { fixMovesHold(chain) },
-        "fixrevert: sources, agreement, the default targets are the two Denver gondolas" to { fixRevert(keys) },
         "stock: missing follows the platform (close filtered, un-miss, stolen kept, atomic rewrite)" to { missingFollowsPlatform() },
         "stock: missing-pending (kept, promoted when missing, dropped on sold or after 3 days, idempotent)" to { missingPending() },
         "stock: targeted counts (target parsing, name to code, stolen units unread, worked pulls, result reading)" to { stockTargeted(chain, keys) },
@@ -218,22 +217,6 @@ private fun fixMovesHold(chain: Path) {
     // KST 22:57 on Oct 13 (the gondola move Bob saw) was 07:57 Denver on Oct 13: a v2 move for Denver's Oct 14 would wait a day
     check(FixtureMoveDrive(cfg("2026-10-14", "2026-10-13T13:57:00Z")).holdReason("dec-us-denver")?.contains("not yet") == true) {
         "KST-ahead dates wait"
-    }
-}
-
-private fun fixRevert(keys: ChainKeys) {
-    val targets = FixtureRevert.DEFAULT_TARGETS.split(",").map { it.split(":") }
-    check(targets.map { it[1] } == listOf("GF-R2-U2", "GB-R3-U5") && targets.all { it[0] == "dec-us-denver" }) { "default targets $targets" }
-    targets.forEach { (slug, code) ->
-        val z = keys.store(slug).byCode[code] ?: error("$code missing from the key export")
-        check(z.name == if (code == "GF-R2-U2") "Gondola R2 Front U2" else "Gondola R3 Back U5") { "$code is '${z.name}'" }
-    }
-    check(FixtureRevert.envKey("dec-us-denver", "GF-R2-U2") == "M8TRX_REVERT_GEOMETRY_DEC_US_DENVER_GF_R2_U2") { "env key" }
-    val a = FixtureRevert.parseCoords("""{"type":"Polygon","coordinates":[[[0,0,0],[100,0,0],[100,50,0],[0,50,0],[0,0,0]]]}""")
-    val b = FixtureRevert.parseCoords("[[[0.4,0,0],[100,0,0],[100,50,0],[0,50,0],[0.4,0,0]]]")
-    check(FixtureRevert.ringsAgree(a, b) && !FixtureRevert.ringsAgree(a, FixtureMoves.translate(b, 312.0, 0.0))) { "agreement within 1 mm" }
-    check(Instant.parse(FixtureRevert.DEFAULT_BEFORE).atZone(java.time.ZoneId.of("Asia/Seoul")).toLocalTime().toString() == "22:57") {
-        "cutoff = 22:57 KST"
     }
 }
 

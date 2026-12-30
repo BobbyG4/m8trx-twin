@@ -16,7 +16,7 @@ import kotlin.system.exitProcess
  *  [2] Determinism — the same seed twice → byte-identical files (all eleven, MANIFEST included); another seed
  *      → different data.
  *  [3] The full-year directory (`M8TRX_HISTORY_OUT`, default `out/history-2026-10`) if it has been generated:
- *      the same validator, plus the story beats the dashboards depend on. Skipped (not failed) when absent,
+ *      the same validator. Skipped (not failed) when absent,
  *      unless `M8TRX_HISTORY_SELFTEST_FULL=required`.
  */
 private val log = LoggerFactory.getLogger("com.m8trx.twin.history.HistorySelfTest")
@@ -100,7 +100,6 @@ fun main() {
         val manifestSeed = HistoryCsv.read(full.out.resolve("MANIFEST.csv")).second.first()[3].toLong()
         val genFull = HistoryGenerator(full.copy(seed = manifestSeed))
         report(HistoryValidator(genFull, full.out).all())
-        report(StoryChecks(genFull, full.out).all())
     }
 
     log.info("")

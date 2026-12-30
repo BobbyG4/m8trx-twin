@@ -104,7 +104,7 @@ for a store the file still gives to `hourly`, and `store-ops start` re-checks be
 ## Dry runs (safe anywhere, no network, no credentials)
 
 `./gradlew storeDayReset` (the Denver reset schedule and report under `out/reset/`), `./gradlew storeOpsLiveDryRun` (one simulated
-day, what it would send), `./gradlew storeDayGapCheck` (the gap ledger's planned checks), `./gradlew storeOpsSelfTest`.
+day, what it would send), `./gradlew storeOpsSelfTest`.
 For a real reset night the reset needs the box's `.twin-state` (`sold-epcs.txt`, `receive/received-stock.csv`, `moves/placements.csv`,
 `stock/missing-epcs.txt`) copied right before the run.
 

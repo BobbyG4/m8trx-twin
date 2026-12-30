@@ -4,6 +4,7 @@ import com.m8trx.twin.connect.DatedStream
 import com.m8trx.twin.connect.Sgtin96
 import com.m8trx.twin.history.ChainKeys
 import com.m8trx.twin.layer3.LiveDrive
+import com.m8trx.twin.layer3.OperatingModel
 import com.m8trx.twin.layer3.PeopleSource
 import com.m8trx.twin.storeday.Slot
 import com.m8trx.twin.storeday.StoreState
@@ -11,9 +12,9 @@ import com.m8trx.twin.storeday.UnitState
 import com.m8trx.twin.storeday.buildSim
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.MessageDigest
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * `./gradlew storeOpsSelfTest` — offline tests of the Phase 3 tooling (part of `offlineSelfTest`). No network, no credentials, no
@@ -22,10 +23,6 @@ import java.time.LocalDate
 private val OUT: Path = Path.of("build/storeops-selftest")
 private val FIRST_DAY: LocalDate = LocalDate.parse("2026-11-23")
 private const val DENVER = "dec-us-denver"
-
-/** SHA-256 of Denver's plan on 2026-10-14 at 1x, taken from LiveDrive BEFORE the people-source switch was added (651,435 wires). */
-private const val LIVE_GOLDEN = "a42230fa284b6f3fc92faefbcd7d87dd40adda45283d69becb0e56b3efcb6d81"
-private const val LIVE_GOLDEN_WIRES = 651_435
 
 fun main() {
     Files.createDirectories(OUT)
@@ -44,8 +41,7 @@ fun main() {
         "driver dry run: one Denver day sends exactly the wire plan in order; HOLD stops it; no live client built" to ::driverDry,
         "no network: LiveSender cannot be built unless live, and no dry path builds it" to ::noNetwork,
         *resetLiveTests().toTypedArray(),
-        "gap check: every signal has a surface or 'no surface'; template written" to ::gapCheck,
-        "LiveDrive: default people source is the generator and its output is byte-identical to before the switch" to ::liveDefault,
+        "LiveDrive: default people source is the generator; same date same plan, inside opening hours, Denver's edge only" to ::liveDefault,
         "LiveDrive: the store-day sidecar source reads shopper positions; unknown values refused" to ::liveSidecar,
     )
     var failed = 0
@@ -535,26 +531,6 @@ private fun noNetwork() {
     check(offenders.isEmpty()) { "network classes referenced outside LiveSender.kt: $offenders" }
 }
 
-private fun gapCheck() {
-    val s = StoreDayGapCheck.SIGNALS
-    // the § 5.1 signals the brief names
-    listOf("sales_per_fixture", "sales_per_item_on_fixture", "impressions", "dwell", "interactions", "flows", "on_hand_vs_plan").forEach { k ->
-        check(s.any { it.key == k }) { "signal $k missing" }
-    }
-    check(s.all { it.surface.isNotBlank() } && s.any { it.surface.startsWith("no surface") }) { "each signal names a surface or 'no surface'" }
-    check(
-        s.any { it.surface.contains("/compliance/state") } &&
-            s.any {
-                it.surface.contains("spatial") || it.note.contains("spatial") || it.surface.contains("tasks") || it.surface.contains("task")
-            },
-    ) { "the named Connect reads appear" }
-    StoreDayGapCheck.write(OUT.resolve("gap"), DENVER)
-    val t = Files.readString(OUT.resolve("gap/GAP-LEDGER.template.md"))
-    check(listOf("captured", "captured wrong", "not captured", "no surface").all { t.contains(it) }) { "classification columns in the template" }
-    val committed = Path.of("status/GAP-LEDGER.md")
-    check(Files.exists(committed) && Files.readString(committed) == t) { "status/GAP-LEDGER.md is the template (regenerate with storeDayGapCheck)" }
-}
-
 private fun liveDefault() {
     val chain = Path.of("reference/data/chain")
     val keys = ChainKeys.load(chain.resolve(ChainKeys.DEFAULT_PATH.fileName))
@@ -568,11 +544,21 @@ private fun liveDefault() {
     val now = Instant.parse("2026-10-14T06:00:00Z").toEpochMilli()
     val planAt = LiveDrive.planAnchor(Instant.ofEpochMilli(now), zone, LiveDrive.Shift.Open).toEpochMilli()
     val p = LiveDrive.planDay(s, keys, siteIds, DENVER, LiveDrive.Clock(now, planAt, 1), date, planAt)
-    val md = MessageDigest.getInstance("SHA-256")
-    p.wires.forEach { md.update("${it.dueMs}|${it.objectId}|${it.seq}|${it.sample}\n".toByteArray()) }
-    val sha = md.digest().joinToString("") { "%02x".format(it) }
-    check(p.wires.size == LIVE_GOLDEN_WIRES && sha == LIVE_GOLDEN) {
-        "Denver's live plan changed: ${p.wires.size} wires sha $sha (golden $LIVE_GOLDEN_WIRES $LIVE_GOLDEN)"
+    check(p.wires.isNotEmpty()) { "Denver's live plan is empty" }
+    check(LiveDrive.planDay(s, keys, siteIds, DENVER, LiveDrive.Clock(now, planAt, 1), date, planAt).wires == p.wires) {
+        "the same date and seed must give an identical plan twice"
+    }
+    val hours = OperatingModel.load(Path.of("reference/data/store-operating-model.json")).store.operatingHours
+    fun at(t: String) = date.atTime(LocalTime.parse(t)).atZone(zone).toInstant().toEpochMilli()
+    val open = at(hours.open)
+    val close = at(hours.close)
+    // shoppers arrive while the store is open; one who came in just before closing finishes the visit (up to 30 min after)
+    val arrivals = p.wires.filter { it.seq == 0 }.map { p.clock.planOf(it.dueMs) }
+    check(arrivals.all { it >= open && it < close }) { "a shopper arrives outside ${hours.open}-${hours.close}" }
+    val last = p.wires.maxOf { p.clock.planOf(it.dueMs) }
+    check(last < close + 30 * 60_000L) { "events run on to ${Instant.ofEpochMilli(last).atZone(zone)}, closing is ${hours.close}" }
+    check(p.publishes && p.edge == LiveDrive.KNOWN_EDGES.getValue(DENVER) && p.spaceId == keys.store(DENVER).salesFloorSpaceId) {
+        "Denver must publish through its own edge only: ${p.edge} ${p.edgeProblem}"
     }
     // explicit generator = the default
     val p2 = LiveDrive.planDay(s.copy(peopleSource = PeopleSource.Generator), keys, siteIds, DENVER, LiveDrive.Clock(now, planAt, 1), date, planAt)

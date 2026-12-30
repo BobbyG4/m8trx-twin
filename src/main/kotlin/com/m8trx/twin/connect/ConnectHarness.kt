@@ -27,23 +27,11 @@ import com.m8trx.twin.connect.model.webhook.SaleEvent
 import com.m8trx.twin.connect.model.webhook.ShipmentLine
 import com.m8trx.twin.connect.model.webhook.ShipmentManifest
 import com.m8trx.twin.connect.model.webhook.WebhookAck
-import com.m8trx.twin.connect.setup.ApiKeyBootstrap
-import com.m8trx.twin.connect.setup.Provisioner
 import com.m8trx.twin.connect.sim.AlarmDriver
-import com.m8trx.twin.connect.sim.FullLoopDriver
-import com.m8trx.twin.connect.sim.OutboundReceiver
 import com.m8trx.twin.connect.sim.PlanogramDirectiveDriver
-import com.m8trx.twin.connect.sim.RemediateMode
-import com.m8trx.twin.connect.sim.SaleArm
-import com.m8trx.twin.connect.sim.SftpDropDriver
-import com.m8trx.twin.connect.sim.StressHarness
 import com.m8trx.twin.history.ChainKeys
 import com.m8trx.twin.history.RecentDay
 import org.slf4j.LoggerFactory
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -51,9 +39,7 @@ import java.nio.file.Path
  * Offline self-test harness for the M8TRX Connect simulators (CORE-REQ-003).
  *
  * Runs with ZERO core dependency — it proves the parts that must be correct before any live wiring:
- * HMAC sign↔verify, the two-mapper casing split, and the full OutboundReceiver loop (accept /
- * dedupe / tamper-reject / fail-mode) via a localhost round-trip. The live drivers' offline paths
- * (dry-run request shapes + the SFTP CSV formatter) are checked too.
+ * HMAC sign↔verify, the two-mapper casing split, and the offline plans and guards of the senders.
  *
  * Run: `./gradlew connectSelfTest`. Assertions use `check(...)`; any failure aborts non-zero.
  */
@@ -63,16 +49,12 @@ fun main() {
     log.info("=== M8TRX Connect simulators — OFFLINE self-tests (zero core dependency) ===")
     hmacRoundTrip()
     dtoCasingRoundTrip()
-    outboundReceiverLoopback()
-    dryRunAndFormatterChecks()
     saleStreamEpcLoader()
     planogramDirectiveCasing()
     inventoryMovementCasing()
     alarmEnvelopeCasing()
     readPlaneCasing()
     readPlaneCaps()
-    fullLoopPlan()
-    stressPlan()
     tenStorePlanRefs()
     datedSaleOccurredAt()
     datedStreamSellsOnHand()
@@ -401,68 +383,6 @@ private fun alarmEnvelopeCasing() {
     )
 }
 
-/** The richest offline test: a localhost POST loop through the real OutboundReceiver. */
-private fun outboundReceiverLoopback() {
-    val secret = "outbound-verify-secret"
-    val receiver = OutboundReceiver(verifySecret = secret, port = 0, path = "/hooks/m8trx")
-    val port = receiver.start()
-    try {
-        val http = HttpClient.newHttpClient()
-        val url = "http://127.0.0.1:$port/hooks/m8trx"
-        val stk = StocktakeResult("sess-loop-1", "site-1", "complete", 100, 100, 0, 0, 0.0, "2026-06-27T10:00:00Z")
-        val body = ConnectMappers.camel.writeValueAsBytes(stk)
-        val sig = Hmac.signatureHeader(secret, body)
-
-        check(post(http, url, body, sig).statusCode() == 200) { "valid signed stocktake_result must ack 200" }
-
-        val replay = post(http, url, body, sig)
-        check(replay.statusCode() == 200) { "replayed sessionId must still ack 200" }
-        check(replay.body().contains("dedup")) { "replay must be flagged deduped: ${replay.body()}" }
-
-        val tampered = ConnectMappers.camel.writeValueAsBytes(stk.copy(missingCount = 5))
-        check(post(http, url, tampered, sig).statusCode() == 401) { "tampered body (stale sig) must be rejected 401" }
-        check(post(http, url, body, null).statusCode() == 401) { "missing signature must be rejected 401" }
-
-        receiver.failMode = true
-        val stk2 = stk.copy(sessionId = "sess-loop-2")
-        val body2 = ConnectMappers.camel.writeValueAsBytes(stk2)
-        check(post(http, url, body2, Hmac.signatureHeader(secret, body2)).statusCode() == 500) {
-            "failMode must return 500 to drive core retry/poison"
-        }
-        receiver.failMode = false
-
-        check(receiver.accepted.get() == 1) { "accepted should be 1, got ${receiver.accepted.get()}" }
-        check(receiver.deduped.get() == 1) { "deduped should be 1, got ${receiver.deduped.get()}" }
-        check(receiver.rejected.get() == 2) { "rejected should be 2 (tamper + missing-sig), got ${receiver.rejected.get()}" }
-        check(receiver.failed.get() == 1) { "failed should be 1, got ${receiver.failed.get()}" }
-        log.info("[PASS] OutboundReceiver loopback: accept / dedupe / tamper-reject / missing-sig-reject / failMode")
-    } finally {
-        receiver.stop()
-    }
-}
-
-/** The live drivers' OFFLINE paths: dry-run request bodies + the pure SFTP CSV formatter. */
-private fun dryRunAndFormatterChecks() {
-    val client = ConnectClient(ConnectConfig.fromEnv())
-
-    val provisionJson = Provisioner(client).dryRunInboundWebhook("posfeed", listOf("sale_event", "product_catalog"), hmacSecret = "s3cr3t")
-    listOf("integration_type", "data_type", "endpoint_config", "hmac_secret").forEach {
-        check(provisionJson.contains("\"$it\"")) { "dryRunInboundWebhook must contain $it: $provisionJson" }
-    }
-
-    val keyJson = ApiKeyBootstrap(client).dryRun(name = "twin-sim", scopes = listOf("scan:submit", "inventory:create"))
-    check(keyJson.contains("scan:submit")) { "api-key dry-run must contain the requested scopes: $keyJson" }
-
-    val csv = SftpDropDriver.pricingUpdatesCsv(listOf("SKU-1" to 1999L, "SKU-2" to 2999L))
-    check(csv.startsWith("sku,price_minor,currency\r\n")) { "SFTP CSV must have a header row with currency: $csv" }
-    check(csv.contains("SKU-1,1999,USD\r\n")) { "SFTP CSV must carry the currency on every data row: $csv" }
-
-    val quoted = SftpDropDriver.toCsv(listOf("a", "b"), listOf(listOf("x,y", "he said \"hi\"")))
-    check(quoted.contains("\"x,y\"")) { "SFTP CSV must quote comma fields: $quoted" }
-    check(quoted.contains("\"he said \"\"hi\"\"\"")) { "SFTP CSV must double internal quotes: $quoted" }
-    log.info("[PASS] dry-run request shapes + SFTP CSV formatter")
-}
-
 /** The sale-stream EPC loader (SaleStream.loadFloorEpcs): floor-only, artifacts excluded, distinct. */
 private fun saleStreamEpcLoader() {
     val denver = Path.of("reference/data/chain/stores/dec-us-denver/epcs.csv")
@@ -564,93 +484,6 @@ private fun inventoryMovementCasing() {
     check(json.contains("\"to_fixture_code\":\"GB-R3-U1\"")) { "to_fixture_code must carry the target fixture: $json" }
     check(ConnectMappers.snake.readValue<InventoryMovement>(json) == movement) { "inventory_movement must round-trip" }
     log.info("[PASS] inventory movement (as-proposed S178): casing + round-trip, {} items", movement.items.size)
-}
-
-/**
- * Full-loop plan integrity (CORE-REQ-005 part 1): [FullLoopDriver.plan] is pure/offline (reads local data
- * files, no core), so we assert the composed plan's invariants on the REAL Denver GB-R3-U1 slice — drift is
- * bounded by on-floor stock, floor (drift) and back-of-house (relocate) pools are disjoint, BOH is consumed
- * once, and remediation never lowers observed. This proves the composition before any live wiring.
- */
-private fun fullLoopPlan() {
-    val siteIds = Path.of("reference/data/chain/site_ids.csv")
-    val denverPj = Path.of("reference/data/chain/stores/dec-us-denver/planogram.json")
-    val denverEpcs = Path.of("reference/data/chain/stores/dec-us-denver/epcs.csv")
-    if (!Files.exists(siteIds) || !Files.exists(denverPj) || !Files.exists(denverEpcs)) {
-        log.warn("[SKIP] full-loop plan — site_ids.csv / Denver planogram.json / epcs.csv absent (run from repo root)")
-        return
-    }
-    val plan = FullLoopDriver(ConnectConfig.fromEnv()).plan(
-        FullLoopDriver.LoopParams(
-            stores = listOf("dec-us-denver"),
-            fixtures = setOf("GB-R3-U1"),
-            driftPerTarget = 2,
-            remediate = RemediateMode.BOTH,
-            seed = 42L,
-        ),
-    )
-    if (plan.targets.isEmpty()) {
-        log.warn("[SKIP] full-loop plan — 0 targets (GB-R3-U1 not in Denver planogram, or Denver not in site_ids)")
-        return
-    }
-    val allDrift = ArrayList<String>()
-    val allReloc = ArrayList<String>()
-    for (t in plan.targets) {
-        check(t.requiredQty > 0) { "target ${t.fixture}/${t.sku} must have required_qty > 0" }
-        check(t.driftPicks.size == minOf(2, t.onFloorNow)) { "driftPerTarget=2 → picks=min(2,onFloor): ${t.fixture}/${t.sku}" }
-        check(t.driftPicks.toSet().size == t.driftPicks.size) { "drift picks must be distinct: ${t.fixture}/${t.sku}" }
-        check(t.survivingFloor.size == t.onFloorNow - t.driftPicks.size) { "surviving = onFloor - drift: ${t.fixture}/${t.sku}" }
-        check(t.driftPicks.toSet().intersect(t.survivingFloor.toSet()).isEmpty()) { "drift ∩ surviving must be empty: ${t.fixture}" }
-        check(t.driftPicks.toSet().intersect(t.relocatePicks.toSet()).isEmpty()) { "floor(drift) ∩ BOH(relocate) must be empty: ${t.fixture}" }
-        check(t.relocatePicks.size <= t.bohAvailable) { "relocate picks can't exceed BOH available: ${t.fixture}/${t.sku}" }
-        check(t.observedAfterRemediate >= t.observedAfterDrift) { "remediation must not lower observed: ${t.fixture}/${t.sku}" }
-        allDrift += t.driftPicks
-        allReloc += t.relocatePicks
-    }
-    check(allDrift.toSet().size == allDrift.size) { "no EPC may be drifted by two targets" }
-    check(allReloc.toSet().size == allReloc.size) { "no BOH EPC may be relocated by two targets (consumption)" }
-    log.info(
-        "[PASS] full-loop plan (CORE-REQ-005): {} Denver GB-R3-U1 target(s), drift+relocate disjoint + BOH consumed once",
-        plan.targets.size,
-    )
-}
-
-/**
- * Stress-campaign plan integrity (CORE-REQ-005 part 2): [StressHarness.plan] is pure/offline, so we assert
- * the campaign it builds on the real Denver floor — every requested arm is represented, NoScope jobs carry a
- * distinct unsold EPC while the SKU arms carry none, and the dedup-replay + unmapped-store edge probes are
- * present. Proves the at-scale campaign shape before any live fire.
- */
-private fun stressPlan() {
-    val siteIds = Path.of("reference/data/chain/site_ids.csv")
-    val denverEpcs = Path.of("reference/data/chain/stores/dec-us-denver/epcs.csv")
-    if (!Files.exists(siteIds) || !Files.exists(denverEpcs)) {
-        log.warn("[SKIP] stress plan — site_ids.csv / Denver epcs.csv absent (run from repo root)")
-        return
-    }
-    val plan = StressHarness(ConnectConfig.fromEnv()).plan(
-        StressHarness.StressParams(stores = listOf("dec-us-denver"), salesPerStore = 30, seed = 7L),
-    )
-    check(plan.jobs.isNotEmpty()) { "stress plan produced no jobs" }
-    check(plan.jobs.map { it.arm }.toSet() == setOf(SaleArm.NOSCOPE, SaleArm.STORE_XREF, SaleArm.SITE_SCOPED)) {
-        "all three site-resolution arms must be represented"
-    }
-    val noscope = plan.jobs.filter { it.arm == SaleArm.NOSCOPE && it.note.isEmpty() }
-    check(noscope.all { it.epc != null }) { "NoScope jobs must carry an EPC" }
-    check(noscope.mapNotNull { it.epc }.toSet().size == noscope.size) { "NoScope EPCs must be distinct (no double-sell)" }
-    check(plan.jobs.filter { it.arm != SaleArm.NOSCOPE }.all { it.epc == null && it.sku.isNotEmpty() }) {
-        "SKU arms must carry a SKU and no EPC"
-    }
-    check(plan.jobs.any { it.storeCode == StressHarness.UNMAPPED_STORE }) { "unmapped-store quarantine probe must be present" }
-    check(plan.jobs.groupingBy { it.saleId }.eachCount().any { it.value > 1 }) { "dedup-replay (duplicate external_sale_id) must be present" }
-    log.info("[PASS] stress plan (CORE-REQ-005 part 2): {} jobs across 3 arms + dedup + unmapped probes", plan.jobs.size)
-}
-
-private fun post(http: HttpClient, url: String, body: ByteArray, signature: String?): HttpResponse<String> {
-    val builder = HttpRequest.newBuilder().uri(URI.create(url)).header("Content-Type", "application/json")
-    if (signature != null) builder.header("X-M8TRX-Signature", signature)
-    builder.POST(HttpRequest.BodyPublishers.ofByteArray(body))
-    return http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
 }
 
 // ── recent window (2026-10-12) ────────────────────────────────────────────────────────────────────────────

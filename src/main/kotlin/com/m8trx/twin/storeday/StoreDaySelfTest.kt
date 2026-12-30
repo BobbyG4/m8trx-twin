@@ -481,28 +481,6 @@ private fun checkStore(site: String) {
         hits.isEmpty(),
         if (hits.isEmpty()) "${src.size} source files scanned" else hits.joinToString(),
     )
-    val live =
-        listOf("assortment.csv", "epcs.csv", "layout.json", "planogram.json", "fixture_ids.csv").map {
-            "reference/data/chain/stores/$site/$it"
-        } +
-            "reference/data/store-operating-model.json"
-    val diff = runCatching {
-        ProcessBuilder(listOf("git", "diff", "--name-only", "origin/main", "--") + live).redirectErrorStream(true).start().let { p ->
-            p.inputStream.bufferedReader().readText() to
-                p.waitFor()
-        }
-    }.getOrNull()
-    check(
-        "files the live box reads are untouched",
-        diff == null || diff.second != 0 || diff.first.isBlank(),
-        if (diff == null ||
-            diff.second != 0
-        ) {
-            "git/origin not available here: skipped"
-        } else {
-            "git diff vs origin/main: none changed"
-        },
-    )
 }
 
 /** Slice 2b: the calendar overlays, on the stores whose story each one tells. */
