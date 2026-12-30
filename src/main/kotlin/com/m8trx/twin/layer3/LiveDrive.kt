@@ -407,7 +407,10 @@ object LiveDrive {
         val seed = daySeed(s.seedBase, date)
         val holiday = holidayOn(s.chainDir, store, date)
         val scale = dayScale(date, s.scaleOverride, holiday)
-        if (holiday != null) log.info("  {} {} is {}: {}", slug, date, holiday.name, if (holiday.closed) "closed, nobody walks" else "scale $scale")
+        if (holiday != null) {
+            val what = if (holiday.closed) "closed, nobody walks" else "scale $scale"
+            log.info("  {} {} is {}: {}", slug, date, holiday.name, what)
+        }
         val streams = when (val src = s.peopleSource) {
             PeopleSource.Generator -> if (scale ==
                 0.0
