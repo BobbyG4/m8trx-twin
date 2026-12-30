@@ -779,3 +779,8 @@ storeOpsTask(
     "com.m8trx.twin.storeops.WeeklyPlanSendKt",
     "One week's plan to the platform, site by site. DRY by default (sends nothing). LIVE only with M8TRX_WEEKPLAN_LIVE=true AND M8TRX_WEEKPLAN_CONFIRM equal to M8TRX_WEEKPLAN_SITES. Leaves a plan that is already there alone.",
 )
+storeOpsTask(
+    "weeklyPlanRenewal",
+    "com.m8trx.twin.storeops.WeeklyPlanRenewalKt",
+    "One pass of the weekly plan renewal over the ten sites: sends a site's current week's plan if it was never sent, exits 1 if any site has none in force. Read-only unless M8TRX_RENEWAL_LIVE=true.",
+)

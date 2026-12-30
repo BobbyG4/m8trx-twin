@@ -29,6 +29,10 @@ import kotlin.math.exp
  *  - **One slow category chain-wide** — Climbing & Mountaineering, a planner beat, plus ordinary category
  *    seasonality (snow in winter, cycling/hiking in summer, running in January and September).
  *
+ * 2027 (added 2026-12-30): the real dates, checked against service-public.gouv.fr (FR), opm.gov (US) and two Korean calendars that agree
+ * (Seollal 2027 is Sunday 7 February, Chuseok Wednesday 15 September). The French sales (soldes, from 6 January) are not modelled.
+ * ⚠ After 2027 the calendar is empty again: add the next year before it starts.
+ *
  * Every factor here is **[A-new]**: authored for a legible demo year, not calibrated research.
  */
 class StoryCalendar(private val model: OperatingModel, private val referenceAreaSqm: Double) {
@@ -73,17 +77,26 @@ class StoryCalendar(private val model: OperatingModel, private val referenceArea
         Promo(LocalDate.of(2026, 9, 7), "Back-to-School Sports"),
     )
 
-    fun promoOn(date: LocalDate): Promo? = promos.firstOrNull { it.contains(date) }
+    /** 2027's promo weeks, the same three Mondays of the year. Apart from [promos], which the 2026 history's own reports walk. */
+    private val promos2027: List<Promo> = listOf(
+        Promo(LocalDate.of(2027, 3, 15), "Spring Sports Days"),
+        Promo(LocalDate.of(2027, 6, 7), "Summer Sports Week"),
+        Promo(LocalDate.of(2027, 9, 6), "Back-to-School Sports"),
+    )
+    private val allPromos = promos + promos2027
+
+    fun promoOn(date: LocalDate): Promo? = allPromos.firstOrNull { it.contains(date) }
 
     /** The week right after a promo — fixtures were moved for it, so compliance dips and remediation tasks spike. */
-    fun weekAfterPromo(date: LocalDate): Boolean = promos.any { !date.isBefore(it.end.plusDays(1)) && !date.isAfter(it.end.plusDays(7)) }
+    fun weekAfterPromo(date: LocalDate): Boolean = allPromos.any { !date.isBefore(it.end.plusDays(1)) && !date.isAfter(it.end.plusDays(7)) }
 
     /** The week right before a promo — pre-staging stock. */
-    fun weekBeforePromo(date: LocalDate): Boolean = promos.any { !date.isBefore(it.start.minusDays(7)) && date.isBefore(it.start) }
+    fun weekBeforePromo(date: LocalDate): Boolean = allPromos.any { !date.isBefore(it.start.minusDays(7)) && date.isBefore(it.start) }
 
     // ── holidays ──────────────────────────────────────────────────────────────
 
     private fun d(m: Int, day: Int) = LocalDate.of(2026, m, day)
+    private fun d27(m: Int, day: Int) = LocalDate.of(2027, m, day)
     private fun open(shape: DayType, factor: Double, name: String) = Holiday(false, shape, factor, name)
     private fun closed(name: String) = Holiday(true, DayType.WEEKEND, 0.0, name)
 
@@ -96,6 +109,16 @@ class StoryCalendar(private val model: OperatingModel, private val referenceArea
             d(7, 3) to open(DayType.WEEKEND, 0.85, "Independence Day (observed)"),
             d(7, 4) to open(DayType.WEEKEND, 0.65, "Independence Day"),
             d(9, 7) to open(DayType.WEEKEND, 1.05, "Labor Day"),
+            d27(1, 1) to open(DayType.WEEKEND, 0.55, "New Year's Day"),
+            d27(2, 15) to open(DayType.WEEKEND, 0.90, "Presidents' Day"),
+            d27(3, 28) to open(DayType.WEEKEND, 0.55, "Easter Sunday"),
+            d27(5, 31) to open(DayType.WEEKEND, 1.05, "Memorial Day"),
+            d27(7, 4) to open(DayType.WEEKEND, 0.65, "Independence Day"),
+            d27(7, 5) to open(DayType.WEEKEND, 0.85, "Independence Day (observed)"),
+            d27(9, 6) to open(DayType.WEEKEND, 1.05, "Labor Day"),
+            d27(11, 25) to closed("Thanksgiving"),
+            d27(11, 26) to open(DayType.WEEKEND, 1.60, "Black Friday"),
+            d27(12, 25) to closed("Christmas Day"),
         ),
         Country.FR to mapOf(
             d(1, 1) to closed("Jour de l'An"),
@@ -106,6 +129,17 @@ class StoryCalendar(private val model: OperatingModel, private val referenceArea
             d(5, 25) to open(DayType.WEEKEND, 0.80, "Lundi de Pentecôte"),
             d(7, 14) to open(DayType.WEEKEND, 0.60, "Fête nationale"),
             d(8, 15) to open(DayType.WEEKEND, 0.70, "Assomption"),
+            d27(1, 1) to closed("Jour de l'An"),
+            d27(3, 29) to open(DayType.WEEKEND, 0.80, "Lundi de Pâques"),
+            d27(5, 1) to closed("Fête du Travail"),
+            d27(5, 6) to open(DayType.WEEKEND, 0.90, "Ascension"),
+            d27(5, 8) to open(DayType.WEEKEND, 0.85, "Victoire 1945"),
+            d27(5, 17) to open(DayType.WEEKEND, 0.80, "Lundi de Pentecôte"),
+            d27(7, 14) to open(DayType.WEEKEND, 0.60, "Fête nationale"),
+            d27(8, 15) to open(DayType.WEEKEND, 0.70, "Assomption"),
+            d27(11, 1) to open(DayType.WEEKEND, 0.80, "Toussaint"),
+            d27(11, 11) to open(DayType.WEEKEND, 0.85, "Armistice 1918"),
+            d27(12, 25) to closed("Noël"),
         ),
         Country.KR to mapOf(
             d(1, 1) to open(DayType.WEEKEND, 0.70, "New Year's Day"),
@@ -121,6 +155,30 @@ class StoryCalendar(private val model: OperatingModel, private val referenceArea
             d(9, 25) to closed("Chuseok"),
             d(9, 26) to open(DayType.WEEKEND, 0.70, "Chuseok holiday"),
             d(10, 3) to open(DayType.WEEKEND, 0.95, "Gaecheonjeol"),
+            d27(1, 1) to open(DayType.WEEKEND, 0.70, "New Year's Day"),
+            d27(2, 6) to open(DayType.WEEKEND, 0.60, "Seollal holiday"),
+            d27(2, 7) to closed("Seollal"),
+            d27(2, 8) to open(DayType.WEEKEND, 0.75, "Seollal holiday"),
+            d27(2, 9) to open(DayType.WEEKEND, 0.85, "Seollal (substitute)"),
+            d27(3, 1) to open(DayType.WEEKEND, 0.85, "Samiljeol"),
+            d27(5, 1) to open(DayType.WEEKEND, 0.90, "Labor Day"),
+            d27(5, 3) to open(DayType.WEEKEND, 0.85, "Labor Day (substitute)"),
+            d27(5, 5) to open(DayType.WEEKEND, 1.15, "Children's Day"),
+            d27(5, 13) to open(DayType.WEEKEND, 0.85, "Buddha's Birthday"),
+            d27(6, 6) to open(DayType.WEEKEND, 0.90, "Memorial Day"),
+            d27(7, 17) to open(DayType.WEEKEND, 0.90, "Constitution Day"),
+            d27(7, 19) to open(DayType.WEEKEND, 0.85, "Constitution Day (substitute)"),
+            d27(8, 15) to open(DayType.WEEKEND, 0.90, "Liberation Day"),
+            d27(8, 16) to open(DayType.WEEKEND, 0.85, "Liberation Day (substitute)"),
+            d27(9, 14) to open(DayType.WEEKEND, 0.55, "Chuseok holiday"),
+            d27(9, 15) to closed("Chuseok"),
+            d27(9, 16) to open(DayType.WEEKEND, 0.70, "Chuseok holiday"),
+            d27(10, 3) to open(DayType.WEEKEND, 0.95, "Gaecheonjeol"),
+            d27(10, 4) to open(DayType.WEEKEND, 0.85, "Gaecheonjeol (substitute)"),
+            d27(10, 9) to open(DayType.WEEKEND, 0.95, "Hangeul Day"),
+            d27(10, 11) to open(DayType.WEEKEND, 0.85, "Hangeul Day (substitute)"),
+            d27(12, 25) to open(DayType.WEEKEND, 1.00, "Christmas Day"),
+            d27(12, 27) to open(DayType.WEEKEND, 0.85, "Christmas (substitute)"),
         ),
     )
 
@@ -131,6 +189,8 @@ class StoryCalendar(private val model: OperatingModel, private val referenceArea
     fun dayType(store: ChainKeys.Store, date: LocalDate): DayType = holiday(store, date)?.shape
         ?: if (date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY) DayType.WEEKEND else DayType.WEEKDAY
 
+    private val busanInflow = setOf(d(9, 24), d(9, 26), d27(9, 14), d27(9, 16))
+
     /**
      * The Korean pre-holiday surge (gift shopping, the five days before Seollal and Chuseok) and Busan's
      * hometown inflow over Chuseok itself. 1.0 elsewhere.
@@ -140,8 +200,8 @@ class StoryCalendar(private val model: OperatingModel, private val referenceArea
         val busan = store.slug == "dec-kr-busan"
         fun before(holiday: LocalDate) = date.isBefore(holiday) && !date.isBefore(holiday.minusDays(5))
         return when {
-            before(d(2, 16)) || before(d(9, 24)) -> if (busan) 1.12 else 1.25
-            busan && (date == d(9, 24) || date == d(9, 26)) -> 1.25
+            before(d(2, 16)) || before(d(9, 24)) || before(d27(2, 6)) || before(d27(9, 14)) -> if (busan) 1.12 else 1.25
+            busan && date in busanInflow -> 1.25
             else -> 1.0
         }
     }

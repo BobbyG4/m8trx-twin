@@ -1,0 +1,16 @@
+[Unit]
+Description=m8trx-twin weekly plan renewal, one pass over the ten sites
+After=network-online.target
+Wants=network-online.target
+OnFailure=m8trx-twin-alert@%n.service
+
+[Service]
+Type=oneshot
+User=m8trx
+WorkingDirectory=/opt/m8trx/twin
+EnvironmentFile=/opt/m8trx/twin/.env
+Environment=JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+Environment=LIVE=1
+ExecStart=/opt/m8trx/twin/ops/weekly-plan.sh
+TimeoutStartSec=55min
+Nice=10
