@@ -763,3 +763,8 @@ storeOpsTask(
     environment("M8TRX_RESET_BACKROOM_COVER_DAYS", System.getenv("M8TRX_RESET_BACKROOM_COVER_DAYS") ?: "7")
     environment("M8TRX_RESET_BACKROOM_CASE_PACK", System.getenv("M8TRX_RESET_BACKROOM_CASE_PACK") ?: "1")
 }
+storeOpsTask(
+    "weeklyPlanPreview",
+    "com.m8trx.twin.storeops.WeeklyPlanPreviewKt",
+    "Offline, read only: each site's weekly plan for M8TRX_PLANPREVIEW_WEEK (a Monday), its fit to a COPY of the box ledger (M8TRX_PLANPREVIEW_STATE) and the changes of the next weeks, under out/weekly-plan/. Sends nothing.",
+)
