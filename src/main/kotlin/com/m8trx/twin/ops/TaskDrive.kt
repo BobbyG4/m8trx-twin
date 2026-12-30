@@ -23,6 +23,9 @@ import java.time.ZonedDateTime
  *  - `POST /api/v2/tasks/{id}/start` then `/complete` — as the ASSIGNEE when their login works (users.csv by name, the
  *    same shared demo password), else as the manager (`task:complete`; Floor Associate and staff kits hold it)
  *
+ * Last, it completes the restock tasks whose line the platform counts as full again ([RestockClose]); `M8TRX_TASKS_CLOSE_RESTOCKED=false` leaves
+ * them, and `./gradlew connectRestockClose` shows, read-only, which they are.
+ *
  * SAFE BY DEFAULT — dry run (plans from the ledger and the sales plan only; no login, no read, no send).
  * `M8TRX_TASKS_LIVE=true` sends. Env: [OpsConfig] (prefix `M8TRX_TASKS`) plus `M8TRX_TASKS_BACKLOG_BEFORE` (2026-10-05).
  * Ledger `.twin-state/tasks/tasks-<yyyymmdd>-<seed>.csv` (`action,id,user,slug`) — a done action is never repeated, the
@@ -42,6 +45,7 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
         val held: Int,
         val err: Int,
         val shapes: List<String>,
+        val restocked: Int = 0,
     )
 
     private fun ledgerFile(d: LocalDate) = dir.resolve("tasks-${d.format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE)}-${cfg.seed}.csv")
@@ -71,12 +75,14 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
 
     fun run(): Summary {
         val backlogBefore = LocalDate.parse(System.getenv("M8TRX_TASKS_BACKLOG_BEFORE") ?: "2026-10-05")
+        val closeRestocked = System.getenv("M8TRX_TASKS_CLOSE_RESTOCKED")?.toBooleanStrictOrNull() ?: true
         var cancelled = 0
         var assigned = 0
         var created = 0
         var completed = 0
         var held = 0
         var err = 0
+        var restocked = 0
         val shapes = ArrayList<String>()
         val today = ledger(cfg.date)
         val doneIds = today.map { it.action + ":" + it.id }.toSet()
@@ -138,7 +144,7 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
                 val goodsIds = openAll.filter { it.followsGoods }.map { it.id }.toSet()
                 val open = openAll.filterNot { it.followsGoods }
                 if (goodsIds.isNotEmpty()) log.info("  {} leaves {} order/delivery task(s) alone", slug, goodsIds.size)
-                val people = readPeople(jwt, siteId)
+                val people = readPeople(ops, jwt, siteId)
                 val managerName = cfg.staff.rows.firstOrNull { it.email == email }?.name
                 val manager = people.firstOrNull { it.name.equals(managerName, true) }
                 val carried = open.filter { it.id in carriedAll }.map { it.id }
@@ -240,23 +246,33 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
                         log.error("    complete {} refused: {}", id, ops.describe(r))
                     }
                 }
+                if (closeRestocked) {
+                    // last, and never a task this pass or an earlier one already completed
+                    val skip = toComplete.keys + today.filter { it.action == "complete" }.map { it.id }
+                    val c = RestockCloser(cfg, ops).site(slug, jwt, siteId, people, manager, skip, send = true) { id, by ->
+                        record("complete", id, by)
+                    }
+                    restocked += c.closed
+                    err += c.err
+                }
             } catch (e: Exception) {
                 err++
                 log.error("  {} FAILED — {}: {} (the pass goes on to the next store)", slug, e.javaClass.simpleName, e.message)
             }
         }
         log.info(
-            "SIM-RUN tasks date={} seed={} cancelled={} assigned={} created={} completed={} held={} sent_err={}",
+            "SIM-RUN tasks date={} seed={} cancelled={} assigned={} created={} completed={} restocked={} held={} sent_err={}",
             cfg.date,
             cfg.seed,
             cancelled,
             assigned,
             created,
             completed,
+            restocked,
             held,
             err,
         )
-        return Summary(cancelled, assigned, created, completed, held, err, shapes)
+        return Summary(cancelled, assigned, created, completed, held, err, shapes, restocked)
     }
 
     private fun isSkip(r: ConnectResponse): Boolean =
@@ -275,14 +291,6 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
         )
     }
 
-    private fun readPeople(jwt: String, siteId: String): List<TaskDay.Person> {
-        val r = ops.send(jwt, "GET", "/tasks/assignees?siteId=$siteId")
-        if (r !is ConnectResponse.Ok) error("assignees refused: ${ops.describe(r)}")
-        return ops.json(r).path("people").map { p ->
-            TaskDay.Person(p.path("userId").asText(), p.path("name").asText(), p.path("roles").map { it.asText() })
-        }
-    }
-
     private fun shapesFor(siteId: String, c: TaskDay.Create, who: TaskDay.Person): List<String> {
         val m = com.m8trx.twin.connect.model.ConnectMappers.camel
         return listOf(
@@ -296,6 +304,14 @@ class TaskDrive(private val cfg: OpsConfig, private val http: ConnectHttp = Conn
     }
 
     companion object {
+        fun readPeople(ops: OpsClient, jwt: String, siteId: String): List<TaskDay.Person> {
+            val r = ops.send(jwt, "GET", "/tasks/assignees?siteId=$siteId")
+            if (r !is ConnectResponse.Ok) error("assignees refused: ${ops.describe(r)}")
+            return ops.json(r).path("people").map { p ->
+                TaskDay.Person(p.path("userId").asText(), p.path("name").asText(), p.path("roles").map { it.asText() })
+            }
+        }
+
         /** Hasura `timestamptz` (`2026-10-01T03:04:05.123+00:00`) or a bare ISO instant. */
         fun parseTs(s: String): Instant = runCatching { java.time.OffsetDateTime.parse(s).toInstant() }.getOrElse { Instant.parse(s) }
 

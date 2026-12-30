@@ -35,6 +35,7 @@ fun main() {
         "stock: targeted counts (target parsing, name to code, stolen units unread, worked pulls, result reading)" to { stockTargeted(chain, keys) },
         "ops: login pacing (<= 6/min), JWT exp decode" to { loginPacing() },
         "tasks: the platform's order and delivery tasks are left alone (read, carried, 409 skip)" to { taskGoodsSkipped() },
+        "tasks: a restock task is finished only when the platform counts its line full in the plan in force" to { restockClose() },
         "tasks: backlog, target, top-up, assignees, completion shares, carried" to { taskDay() },
         "traffic9: HISTORY_ONLY=people writes exactly the three people files + MANIFEST" to { traffic9() },
     )
@@ -334,6 +335,57 @@ private fun taskGoodsSkipped() {
         "409 skip"
     }
     check(!TaskDay.isGoodsRefusal(409, "TASK_ALREADY_DONE", "x") && !TaskDay.isGoodsRefusal(500, "TASK_FOLLOWS_ORDER", "")) { "other refusals count" }
+}
+
+private fun restockClose() {
+    val t = Instant.parse("2026-12-30T07:00:00Z")
+    fun task(id: String, target: String = "L", reason: String = RestockClose.REASON, who: String? = null, at: Instant = t) =
+        RestockClose.RestockTask(id, at, who, reason, target, "F", "P")
+
+    fun line(
+        target: String = "L",
+        actual: Int? = 5,
+        status: String = "compliant",
+        at: Instant? = t.plusSeconds(1),
+        inForce: Boolean = true,
+        fixture: String = "F",
+    ) = RestockClose.Line(target, fixture, "P", inForce, status, actual, 5, at)
+    val v = RestockClose.Verdict.entries.associateBy { it.name }
+    fun expect(name: String, want: String, task: RestockClose.RestockTask, vararg lines: RestockClose.Line) {
+        val got = RestockClose.verdict(task, lines.toList())
+        check(got == v.getValue(want)) { "$name: $got, not $want" }
+    }
+    expect("full and counted since", "FULL", task("a"), line())
+    expect("over the plan is full too", "FULL", task("a"), line(actual = 7))
+    expect("one unit under", "UNDER", task("a"), line(actual = 4, status = "partially_compliant"))
+    expect("the status alone is not enough", "UNDER", task("a"), line(actual = 4))
+    expect("the count alone is not enough", "UNDER", task("a"), line(status = "misplaced"))
+    expect("counted before the task was made", "NOT_COUNTED", task("a"), line(at = t.minusSeconds(1)))
+    expect("never counted", "NOT_COUNTED", task("a"), line(actual = null, at = null))
+    expect("another reason is not ours", "OTHER_REASON", task("a", reason = "misplaced"), line())
+    expect("no such line", "NOT_IN_PLAN", task("a"))
+    expect("the old plan's line proves nothing", "NOT_IN_PLAN", task("a"), line(inForce = false))
+    expect("the new plan's same line decides", "FULL", task("a"), line(actual = 4, inForce = false), line("NEW"))
+    expect("and keeps it open when under", "UNDER", task("a"), line(inForce = false), line("NEW", actual = 4, status = "partially_compliant"))
+    expect("another FIXTURE's line proves nothing", "NOT_IN_PLAN", task("a"), line("NEW", fixture = "G"))
+
+    val mgr = TaskDay.Person("m", "M", listOf("site-manager"))
+    val floor = (1..6).map { TaskDay.Person("f$it", "F$it", listOf("Floor Associate")) }
+    val d = LocalDate.parse("2026-12-30")
+    val crew = RestockClose.crew(floor + mgr, mgr, SEED, "dec-us-denver", d)
+    check(crew.size == 3 && mgr !in crew && crew == RestockClose.crew((floor + mgr).reversed(), mgr, SEED, "dec-us-denver", d)) { "crew: $crew" }
+    check(RestockClose.crew(listOf(mgr), mgr, SEED, "dec-us-denver", d) == listOf(mgr)) { "no floor staff: the manager" }
+    val shifts = (0L..5L).map { RestockClose.onShift(crew, t.plusSeconds(it * 3600)).single() }
+    check(shifts.toSet() == crew.toSet() && RestockClose.onShift(emptyList(), t).isEmpty()) { "one person a pass, each in turn: $shifts" }
+    val many = (1..100).map { task("t%03d".format(it), at = t.minusSeconds(it.toLong())) }
+    val p = RestockClose.plan(many + task("mine", who = "f6"), listOf(line()), floor + mgr, crew, skip = setOf("t100"))
+    check(p.close.size == RestockClose.MAX_PER_PASS && p.leftForNextPass == 40 && p.close.first().first.id == "t099") {
+        "oldest first, capped, a skipped one left out: ${p.close.size} ${p.leftForNextPass} ${p.close.first().first.id}"
+    }
+    val kept = RestockClose.plan(listOf(task("mine", who = "f6"), task("gone", who = "left")), listOf(line()), floor + mgr, crew).close
+    check(kept.first { it.first.id == "mine" }.second.userId == "f6") { "a task somebody has stays theirs" }
+    check(kept.first { it.first.id == "gone" }.second in crew) { "a task of somebody no longer listed goes to the crew" }
+    check(RestockClose.plan(many, listOf(line()), emptyList(), emptyList()).close.isEmpty()) { "nobody to do it: nothing closed" }
 }
 
 private fun traffic9() {
