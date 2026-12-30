@@ -14,7 +14,7 @@ import java.time.temporal.TemporalAdjusters
 import kotlin.math.max
 import kotlin.random.Random
 
-/** One change a period makes to the plan before it: [kind] is `facings`, `swap` or `range`. */
+/** One change a period makes to the plan before it: [kind] is `facings`, `swap`, `range`, `refit` (the shortened PE fixture) or `season`. */
 data class PlanChange(val kind: String, val department: String, val fixture: String, val ean: String, val from: String, val to: String)
 
 /**
@@ -167,6 +167,9 @@ class PeriodPlans(
         }
         // 3. seasonal range change: the rising department gets its best off-floor style in place of its slowest
         if (rising != null) rangeChange(lines, rising, changes)
+        // 4. from [PeriodKnobs.changesFrom] on (earlier weeks were stocked, and one was sent, without these)
+        if (start == knobs.changesFrom) refitShortFixture(lines, changes)
+        if (start >= knobs.changesFrom) seasonShift(lines, start, changes)
 
         val old = prev.lines.associate { Triple(it.fixture, it.level, it.position) to Triple(it.ean, it.facings, it.required) }
         val new = lines.associate { Triple(it.fixture, it.level, it.position) to Triple(it.ean, it.facings, it.required) }
@@ -243,6 +246,82 @@ class PeriodPlans(
         lines[slowest] = old.copy(ean = incoming.ean)
     }
 
+    /** The last PE fixture lost 22 to 43 % of its wall in November: its levels come down to the facings that fit, slowest products first. */
+    private fun refitShortFixture(lines: MutableList<StoreDayModel.V2Line>, changes: MutableList<PlanChange>) {
+        val (fixture, fits) = SHORT_FIXTURE[model.slug] ?: return
+        val slowestFirst = compareBy<Int>({ demandOf(lines[it].ean) }, { lines[it].position })
+        for (level in lines.filter { it.fixture == fixture }.map { it.level }.toSortedSet()) {
+            while (true) {
+                val idx = lines.indices.filter { lines[it].fixture == fixture && lines[it].level == level }
+                if (idx.sumOf { lines[it].facings } <= fits) break
+                val free = idx.filter { !protectedLine(lines[it]) }
+                val wide = free.filter { lines[it].facings >= 2 }.minWithOrNull(slowestFirst)
+                if (wide != null) {
+                    val l = lines[wide]
+                    changes += PlanChange("refit", l.department, fixture, l.ean, "${l.facings}", "${l.facings - 1}")
+                    lines[wide] = scaled(l, l.facings - 1)
+                } else {
+                    val l = lines.removeAt(free.minWithOrNull(slowestFirst) ?: break)
+                    changes += PlanChange("refit", l.department, fixture, l.ean, "${l.facings}", "0")
+                }
+            }
+        }
+    }
+
+    /** A department's weight on a date against its own average over the year: above 1 is in season. */
+    private val yearMean: Map<String, Double> by lazy {
+        val months = (1..12).map { weights(LocalDate.of(2027, it, 15)) }
+        months.first().keys.associateWith { d -> months.sumOf { it.getValue(d) } / months.size }
+    }
+
+    /**
+     * The season on the shelves that mix departments (accessory walls, the impulse rack, checkouts) and on the promo table: each week a few
+     * lines ([PeriodKnobs.seasonLinesPer]) of the department most out of season there give their place to a best seller of a department in
+     * season. The incoming product is already on this site's floor on the same kind of display, so nothing is invented and it fits the place.
+     */
+    private fun seasonShift(lines: MutableList<StoreDayModel.V2Line>, start: LocalDate, changes: MutableList<PlanChange>) {
+        val rng = Random(HistoryCsv.derive(seed, model.slug, start, "season"))
+        val now = weights(start.plusDays(PERIOD_DAYS / 2))
+        val soon = weights(start.plusDays(SEASON_AHEAD_DAYS))
+        fun fading(d: String) = (soon[d] ?: 1.0) < 0.8 * (now[d] ?: 1.0)
+
+        // now or four weeks on, whichever is higher: a site makes room before the season, not after it. A fading department gives way first.
+        // The slow category slides all year, so its own average says nothing about a season.
+        fun season(d: String) = when {
+            d == SLOW_DEPARTMENT -> 0.9
+            fading(d) -> 0.0
+            else -> max(now[d] ?: 1.0, soon[d] ?: 1.0) / (yearMean[d] ?: 1.0)
+        }
+        val inSeason = lines.map { it.department }.toSortedSet().filter { season(it) >= 1.05 }.sortedByDescending { season(it) }.take(2)
+        if (inSeason.isEmpty()) return
+        val mixed = lines.groupBy { it.fixture }.filter { (f, ls) -> f.startsWith("PI-") || ls.map { it.department }.distinct().size > 1 }.keys
+        val moved = HashSet<Int>()
+        val used = HashSet<String>()
+        repeat(max(4, lines.size / knobs.seasonLinesPer)) { n ->
+            val dept = inSeason[n % inSeason.size]
+            val out = lines.indices.filter {
+                it !in moved && lines[it].fixture in mixed && !protectedLine(lines[it]) &&
+                    season(lines[it].department) < 0.97
+            }
+            if (out.isEmpty()) return
+            val low = out.minOf { season(lines[it].department) }
+            val pool = out.filter { season(lines[it].department) <= low + 0.05 }
+            val i = pool[pick(rng, pool.size) { 1.0 / (demandOf(lines[pool[it]].ean) * 1e4 + 1e-3) }]
+            val old = lines[i]
+            val there = lines.filter { it.fixture == old.fixture }.map { it.ean }.toSet()
+            val best = lines.filter {
+                it.department == dept && it.form == old.form && it.ean !in there && it.ean !in used && it.ean !in protectedEans
+            }
+                .map { it.ean }.distinct().sortedWith(compareBy({ -demandOf(it) }, { it })).take(20)
+            if (best.isEmpty()) return@repeat
+            val ean = best[pick(rng, best.size) { demandOf(best[it]) }]
+            changes += PlanChange("season", dept, old.fixture, old.ean, "${old.department}:${old.ean}", "$dept:$ean")
+            lines[i] = old.copy(ean = ean, department = dept)
+            moved += i
+            used += ean
+        }
+    }
+
     // ── files ─────────────────────────────────────────────────────────────────────────────────────────
 
     /** The period file's content: the header of the directive and what changed (the plan itself regenerates from the seed). */
@@ -288,6 +367,25 @@ class PeriodPlans(
         /** Period plans use `PLNW-`, never the `PLN-` of the curated directives (a re-send of one id replaces that directive's targets). */
         const val ID_PREFIX = "PLNW"
 
+        private const val SLOW_DEPARTMENT = "climb"
+        private const val SEASON_AHEAD_DAYS = 28L
+
+        /**
+         * The last PE fixture of each site and the facings a level holds since its wall was shortened (the store models rebuilt on the
+         * corrected layout, branch `chore/store-models-corrected-layout`, eff858f). Denver's committed model has it already.
+         */
+        internal val SHORT_FIXTURE: Map<String, Pair<String, Int>> = mapOf(
+            "dec-kr-busan" to ("PE-03" to 20),
+            "dec-kr-seoul" to ("PE-05" to 8),
+            "dec-fr-paris" to ("PE-07" to 7),
+            "dec-fr-lille" to ("PE-04" to 12),
+            "dec-fr-lyon" to ("PE-05" to 8),
+            "dec-fr-bordeaux" to ("PE-03" to 11),
+            "dec-fr-marseille" to ("PE-03" to 9),
+            "dec-us-nyc" to ("PE-07" to 10),
+            "dec-us-sf" to ("PE-06" to 12),
+        )
+
         fun periodStart(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
         /** Whole weeks from the anchor to the period starting [start] (negative before it). */
@@ -302,4 +400,8 @@ data class PeriodKnobs(
     val linesMax: Int = 3,
     /** Style swaps per department per week: 0 to this. */
     val swapMax: Int = 1,
+    /** The first week with the PE refit and the season on the mixed shelves. Never move it earlier than a week already sent. */
+    val changesFrom: LocalDate = LocalDate.of(2027, 1, 4),
+    /** One seasonal line a week for every this many plan lines (at least four). */
+    val seasonLinesPer: Int = 400,
 )

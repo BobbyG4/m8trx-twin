@@ -354,3 +354,18 @@ LIVE=1 OWN=1 PHASE=backlog ops/daily-delivery.sh dec-us-denver
 ```
 
 The backlog trusts `placements.csv`: run it only when no morning delivery of the store is halted with moves accepted but not yet verified (its `verified.tsv` short of its sent-ledger), or a unit topped up to the floor could be moved back to a rack. Its folder freezes on the first live send; a later second backlog needs the old folder moved aside. Before a live backlog: no count open at the office, tell the Backend/Web lane (a burst of movement events), and keep clear of a services deploy (the train restarts both servers; the run backs off on 5xx and halts on a slow answer, and a re-run resumes).
+
+## Weekly plan renewal (`./gradlew weeklyPlanRenewal`, 2026-12-30; installed only by an admin)
+
+Every hour at :05, `ops/weekly-plan.sh` asks for each site: is the plan of its own current week on the platform and in force? If it was never sent, it sends it. So a site's plan goes on its Monday just after midnight, before the platform's expiry job ends the old one at :45, and never waits as "scheduled". A failed pass is made up by the next. It never sends a plan twice (`$OPS/weekplan/<ref>.ok`, and the platform is asked first), never sends a week before `M8TRX_RENEWAL_FROM` (default 2027-01-04), and sends nothing while `$OPS/HOLD` is set (it reports the missing plan instead). Every confirmed plan is looked at again once a day.
+
+Any site without its plan in force makes the unit fail, and `m8trx-twin-alert@` posts the reason to Slack, once an hour until it is fixed.
+
+```
+cd /opt/m8trx/twin/ops
+sudo cp m8trx-twin-weekly-plan.service m8trx-twin-weekly-plan.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now m8trx-twin-weekly-plan.timer
+```
+
+Off: `sudo systemctl disable --now m8trx-twin-weekly-plan.timer`. By hand for one site: `weeklyPlanSend` (dry by default). Log: `$OPS/log/weekly-plan.log`.

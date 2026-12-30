@@ -1,0 +1,10 @@
+[Unit]
+Description=m8trx-twin weekly plan renewal, hourly at :05 (each site's plan goes just after its own Monday midnight)
+
+[Timer]
+OnCalendar=*-*-* *:05:00
+Persistent=true
+Unit=m8trx-twin-weekly-plan.service
+
+[Install]
+WantedBy=timers.target

@@ -1,5 +1,6 @@
 package com.m8trx.twin.storeops
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.m8trx.twin.connect.ConnectClient
 import com.m8trx.twin.connect.ConnectConfig
 import com.m8trx.twin.connect.DatedStream
@@ -8,6 +9,8 @@ import com.m8trx.twin.connect.WebhookDataType
 import com.m8trx.twin.connect.http.ConnectHttp
 import com.m8trx.twin.connect.http.ConnectResponse
 import com.m8trx.twin.connect.model.ConnectMappers
+import com.m8trx.twin.connect.model.bearer.ComplianceStateRequest
+import com.m8trx.twin.connect.model.bearer.ComplianceStateResponse
 import com.m8trx.twin.connect.model.bearer.ItemReceiveRequest
 import com.m8trx.twin.connect.model.bearer.ItemReceiveResult
 import java.io.IOException
@@ -211,5 +214,50 @@ object LiveResultsFetcher {
                 null
             }
         }
+    }
+}
+
+/** The weekly plan's two calls: reading a plan's state is always allowed, posting one only on a [live] run. */
+internal class LivePlanPort(config: ConnectConfig, private val live: Boolean) : PlanPort {
+    init {
+        if (live) LiveClients.constructed++
+    }
+
+    private val http = ConnectHttp(requestTimeout = Duration.ofSeconds(90))
+    private val reader = ConnectClient(config, http)
+    private val webhook = WebhookClient(config, http)
+    private val auth = if (config.inboundHmacSecret != null) WebhookClient.AuthMode.HMAC else WebhookClient.AuthMode.API_KEY
+
+    override fun state(ref: String, slug: String): PlanState = runCatching {
+        when (val r = reader.complianceState(ComplianceStateRequest(directiveRef = ref, siteRef = slug))) {
+            is ConnectResponse.Ok -> {
+                val s = reader.mapper.readValue(r.rawBody, ComplianceStateResponse::class.java)
+                if (s.directiveId == null) {
+                    PlanState.Unknown("200 without a plan id")
+                } else {
+                    PlanState.There(s.status ?: "?", s.totalTargets, s.resolvedTargets, s.evaluatedTargets, s.complianceScore)
+                }
+            }
+
+            is ConnectResponse.Err ->
+                if (r.error.status == 404 &&
+                    r.error.code == "DIRECTIVE_NOT_FOUND"
+                ) {
+                    PlanState.Absent
+                } else {
+                    PlanState.Unknown("${r.error.status} ${r.error.code}")
+                }
+        }
+    }.getOrElse { PlanState.Unknown(it.javaClass.simpleName) }
+
+    override fun post(body: JsonNode): String? = if (!live) {
+        "read-only run: not sent"
+    } else {
+        runCatching {
+            when (val r = webhook.push(WebhookDataType.PLANOGRAM_DIRECTIVE, body, auth)) {
+                is ConnectResponse.Ok -> null
+                is ConnectResponse.Err -> "${r.error.status} ${r.error.code}"
+            }
+        }.getOrElse { it.javaClass.simpleName }
     }
 }

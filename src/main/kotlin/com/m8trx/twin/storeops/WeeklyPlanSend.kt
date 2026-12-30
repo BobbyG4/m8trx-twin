@@ -2,22 +2,14 @@ package com.m8trx.twin.storeops
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
-import com.m8trx.twin.connect.ConnectClient
 import com.m8trx.twin.connect.ConnectConfig
 import com.m8trx.twin.connect.DatedStream
-import com.m8trx.twin.connect.WebhookClient
-import com.m8trx.twin.connect.WebhookDataType
-import com.m8trx.twin.connect.http.ConnectHttp
-import com.m8trx.twin.connect.http.ConnectResponse
 import com.m8trx.twin.connect.model.ConnectMappers
-import com.m8trx.twin.connect.model.bearer.ComplianceStateRequest
-import com.m8trx.twin.connect.model.bearer.ComplianceStateResponse
 import com.m8trx.twin.storeday.PeriodPlans
 import com.m8trx.twin.storeday.StoreState
 import com.m8trx.twin.storeday.buildSim
 import org.slf4j.LoggerFactory
 import java.nio.file.Path
-import java.time.Duration
 import java.time.LocalDate
 import kotlin.system.exitProcess
 
@@ -107,42 +99,6 @@ fun sitePlan(slug: String, week: LocalDate, siteId: String): SitePlan {
     return SitePlan(slug, sim.periods.directiveId(week), week, plan.lines.size, body)
 }
 
-private class LivePlanPort(config: ConnectConfig) : PlanPort {
-    private val http = ConnectHttp(requestTimeout = Duration.ofSeconds(90))
-    private val reader = ConnectClient(config, http)
-    private val webhook = WebhookClient(config, http)
-    private val auth = if (config.inboundHmacSecret != null) WebhookClient.AuthMode.HMAC else WebhookClient.AuthMode.API_KEY
-
-    override fun state(ref: String, slug: String): PlanState = runCatching {
-        when (val r = reader.complianceState(ComplianceStateRequest(directiveRef = ref, siteRef = slug))) {
-            is ConnectResponse.Ok -> {
-                val s = reader.mapper.readValue(r.rawBody, ComplianceStateResponse::class.java)
-                if (s.directiveId == null) {
-                    PlanState.Unknown("200 without a plan id")
-                } else {
-                    PlanState.There(s.status ?: "?", s.totalTargets, s.resolvedTargets, s.evaluatedTargets, s.complianceScore)
-                }
-            }
-
-            is ConnectResponse.Err ->
-                if (r.error.status == 404 &&
-                    r.error.code == "DIRECTIVE_NOT_FOUND"
-                ) {
-                    PlanState.Absent
-                } else {
-                    PlanState.Unknown("${r.error.status} ${r.error.code}")
-                }
-        }
-    }.getOrElse { PlanState.Unknown(it.javaClass.simpleName) }
-
-    override fun post(body: JsonNode): String? = runCatching {
-        when (val r = webhook.push(WebhookDataType.PLANOGRAM_DIRECTIVE, body, auth)) {
-            is ConnectResponse.Ok -> null
-            is ConnectResponse.Err -> "${r.error.status} ${r.error.code}"
-        }
-    }.getOrElse { it.javaClass.simpleName }
-}
-
 /**
  * `./gradlew weeklyPlanSend` - one week's plan to the platform, site by site, stopping at the first that is not confirmed.
  *
@@ -173,14 +129,14 @@ fun main() {
         if (env("M8TRX_WEEKPLAN_CHECK") ==
             "true"
         ) {
-            LivePlanPort(ConnectConfig.fromEnv()).let { p ->
+            LivePlanPort(ConnectConfig.fromEnv(), live = false).let { p ->
                 plans.forEach { log.info("{} on the platform: {}", it.ref, p.state(it.ref, it.slug)) }
             }
         }
         log.info("dry run: nothing sent")
         return
     }
-    val port = LivePlanPort(ConnectConfig.fromEnv())
+    val port = LivePlanPort(ConnectConfig.fromEnv(), live = true)
     for (p in plans) {
         val o = sendWeeklyPlan(p, port) { Thread.sleep(10_000) }
         log.info("{} {}", p.slug, o)
