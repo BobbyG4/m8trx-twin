@@ -34,6 +34,7 @@ fun main() {
         "stock: missing-pending (kept, promoted when missing, dropped on sold or after 3 days, idempotent)" to { missingPending() },
         "stock: targeted counts (target parsing, name to code, stolen units unread, worked pulls, result reading)" to { stockTargeted(chain, keys) },
         "ops: login pacing (<= 6/min), JWT exp decode" to { loginPacing() },
+        "ops: one login a day per person, renewed between the hourly passes" to { signInRenewal() },
         "tasks: the platform's order and delivery tasks are left alone (read, carried, 409 skip)" to { taskGoodsSkipped() },
         "tasks: a restock task is finished only when the platform counts its line full in the plan in force" to { restockClose() },
         "tasks: backlog, target, top-up, assignees, completion shares, carried" to { taskDay() },
