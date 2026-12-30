@@ -357,7 +357,7 @@ The backlog trusts `placements.csv`: run it only when no morning delivery of the
 
 ## Weekly plan renewal (`./gradlew weeklyPlanRenewal`, 2026-12-30; installed only by an admin)
 
-Every hour at :05, `ops/weekly-plan.sh` asks for each site: is the plan of its own current week on the platform and in force? If it was never sent, it sends it. So a site's plan goes on its Monday just after midnight, before the platform's expiry job ends the old one at :45, and never waits as "scheduled". A failed pass is made up by the next. It never sends a plan twice (`$OPS/weekplan/<ref>.ok`, and the platform is asked first), never sends a week before `M8TRX_RENEWAL_FROM` (default 2027-01-04), and sends nothing while `$OPS/HOLD` is set (it reports the missing plan instead). Every confirmed plan is looked at again once a day.
+Every hour at :05, `ops/weekly-plan.sh` asks for each site: is the plan of its own current week on the platform and in force? If it was never sent, it sends it. So a site's plan goes on its Monday just after midnight, before the platform's expiry job ends the old one at :45, and never waits as "scheduled". A failed pass is made up by the next. It runs under its own lock (`$OPS/weekly-plan.lock`), not the shared twin lock, because Denver's delivery holds that one through Korea's Monday midnight. It never sends a plan twice (`$OPS/weekplan/<ref>.ok`, and the platform is asked first), never sends a week before `M8TRX_RENEWAL_FROM` (default 2027-01-04), and sends nothing while `$OPS/HOLD` is set (it reports the missing plan instead). Every confirmed plan is looked at again once a day.
 
 Any site without its plan in force makes the unit fail, and `m8trx-twin-alert@` posts the reason to Slack, once an hour until it is fixed.
 
