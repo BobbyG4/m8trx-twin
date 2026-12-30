@@ -768,3 +768,14 @@ storeOpsTask(
     "com.m8trx.twin.storeops.WeeklyPlanPreviewKt",
     "Offline, read only: each site's weekly plan for M8TRX_PLANPREVIEW_WEEK (a Monday), its fit to a COPY of the box ledger (M8TRX_PLANPREVIEW_STATE) and the changes of the next weeks, under out/weekly-plan/. Sends nothing.",
 )
+storeOpsTask(
+    "weeklyPlanSelfTest",
+    "com.m8trx.twin.storeops.WeeklyPlanSelfTestKt",
+    "Offline: the weekly plan's fit figures, its send rules against a scripted platform, and the body a send would carry. No network.",
+)
+tasks.named("offlineSelfTest") { dependsOn("weeklyPlanSelfTest") }
+storeOpsTask(
+    "weeklyPlanSend",
+    "com.m8trx.twin.storeops.WeeklyPlanSendKt",
+    "One week's plan to the platform, site by site. DRY by default (sends nothing). LIVE only with M8TRX_WEEKPLAN_LIVE=true AND M8TRX_WEEKPLAN_CONFIRM equal to M8TRX_WEEKPLAN_SITES. Leaves a plan that is already there alone.",
+)
