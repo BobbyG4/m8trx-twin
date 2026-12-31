@@ -17,8 +17,11 @@ import java.util.Base64
  * (queries, never mutations — the twin posture).
  *
  * LOGINS (the platform rate-limits `POST /auth/login` to 10 a minute per client IP, and a chain-wide pass needs about 30):
- *  - a JWT is kept per login in `{stateDir}/ops/jwt/<email>.jwt` (file mode 600, directory 700) and reused until an hour
- *    before its `exp` (the platform issues 10-day tokens), so a normal pass logs nobody in;
+ *  - a JWT is kept per login in `{stateDir}/ops/jwt/<email>.jwt` (file mode 600, directory 700) and reused until
+ *    [REUSE_MARGIN_S] before its `exp`;
+ *  - the platform's JWTs last one hour, the same as the gap between two hourly passes, so the login's refresh token (one day,
+ *    never extended) is kept beside it in `<email>.refresh`, same modes: an expired JWT is renewed with `GET /auth/me`, which
+ *    is not a login, and a password login happens about once a day per person. A renewal that fails falls back to a login;
  *  - a token the platform no longer accepts (401 — a rotated signing key, a changed password) is dropped and the call
  *    retried once on a fresh login;
  *  - logins are paced at [LoginPacer.MAX_PER_MINUTE] a minute; a `429` is never cached: wait [RATE_LIMIT_WAIT_MS] and
@@ -45,11 +48,18 @@ class OpsClient(
     private val emailOf = HashMap<String, String>()
     private val fromDisk = HashSet<String>()
 
+    /** A dropped token to the one that took its place: a caller holding the old one for a whole step goes on with the new one. */
+    private val replacedBy = HashMap<String, String>()
+
     /** How many real `POST /auth/login` calls this client made (the proof that reuse works). */
     var logins: Int = 0
         private set
 
-    /** JWT for [email]: memory, then the on-disk cache while valid, then a paced login; null when the login is refused (logged). */
+    /** How many JWTs this client renewed with a kept refresh token (`GET /auth/me`), each one a login saved. */
+    var renewals: Int = 0
+        private set
+
+    /** JWT for [email]: memory, the on-disk cache while valid, a renewal, then a paced login; null when the login is refused (logged). */
     fun jwt(email: String): String? {
         tokens[email]?.let { return it }
         if (email in refused) return null
@@ -59,7 +69,36 @@ class OpsClient(
             fromDisk += it
             return it
         }
-        return login(email)
+        return renew(email) ?: login(email)
+    }
+
+    /** A new JWT from the kept refresh token, or null (none kept, refused, no answer, or another person's): the caller logs in. */
+    private fun renew(email: String): String? {
+        val f = cacheFile(email, REFRESH) ?: return null
+        val refresh = runCatching { if (Files.exists(f)) Files.readString(f).trim() else null }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+        return when (val r = http.send("GET", "$apiBase/auth/me", mapOf("Authorization" to "Bearer $refresh"), null)) {
+            is ConnectResponse.Ok -> {
+                val node = runCatching { mapper.readTree(r.rawBody) }.getOrNull()
+                val token = node?.path("accessToken")?.asText("")?.ifBlank { null }
+                val who = node?.path("user")?.path("email")?.asText("").orEmpty()
+                if (token == null || !who.equals(email, ignoreCase = true)) {
+                    log.warn("renewal for {} answered without a usable token, logging in", email)
+                    runCatching { Files.deleteIfExists(f) }
+                    return null
+                }
+                renewals++
+                tokens[email] = token
+                emailOf[token] = email
+                writeCached(email, token)
+                token
+            }
+
+            is ConnectResponse.Err -> {
+                log.info("renewal for {} refused ({}), logging in", email, r.error.status)
+                if (r.error.status in 400..499 && r.error.status != 429) runCatching { Files.deleteIfExists(f) }
+                null
+            }
+        }
     }
 
     private fun login(email: String): String? {
@@ -72,7 +111,8 @@ class OpsClient(
             val body = mapper.writeValueAsBytes(mapOf("email" to email, "password" to password()))
             when (val r = http.send("POST", "$apiBase/auth/login", mapOf("Content-Type" to "application/json"), body)) {
                 is ConnectResponse.Ok -> {
-                    val token = mapper.readTree(r.rawBody).path("accessToken").asText("").ifBlank { null }
+                    val node = mapper.readTree(r.rawBody)
+                    val token = node.path("accessToken").asText("").ifBlank { null }
                     if (token == null) {
                         log.warn("login {} — 2xx but no accessToken", email)
                         refused += email
@@ -81,6 +121,7 @@ class OpsClient(
                     tokens[email] = token
                     emailOf[token] = email
                     writeCached(email, token)
+                    node.path("refreshToken").asText("").ifBlank { null }?.let { keep(email, REFRESH, it) }
                     return token
                 }
 
@@ -102,8 +143,8 @@ class OpsClient(
         }
     }
 
-    private fun cacheFile(email: String): Path? =
-        stateDir?.resolve("ops")?.resolve("jwt")?.resolve(email.replace(Regex("[^A-Za-z0-9._@+-]"), "_") + ".jwt")
+    private fun cacheFile(email: String, ext: String = JWT): Path? =
+        stateDir?.resolve("ops")?.resolve("jwt")?.resolve(email.replace(Regex("[^A-Za-z0-9._@+-]"), "_") + ext)
 
     private fun readCached(email: String): String? {
         val f = cacheFile(email) ?: return null
@@ -113,8 +154,13 @@ class OpsClient(
     }
 
     private fun writeCached(email: String, token: String) {
-        val f = cacheFile(email) ?: return
         if (expiry(token) == null) return // no exp claim: nothing to judge reuse by, so nothing is kept
+        keep(email, JWT, token)
+    }
+
+    /** Writes one secret of [email]'s login, readable by this user only. */
+    private fun keep(email: String, ext: String, secret: String) {
+        val f = cacheFile(email, ext) ?: return
         runCatching {
             val dir = f.parent
             if (!Files.exists(dir)) {
@@ -123,7 +169,7 @@ class OpsClient(
             }
             Files.deleteIfExists(f)
             Files.createFile(f, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
-            Files.writeString(f, token)
+            Files.writeString(f, secret)
         }.onFailure { log.warn("could not keep the login for {} ({}) — it will be re-done next pass", email, it.message) }
     }
 
@@ -134,12 +180,18 @@ class OpsClient(
         cacheFile(email)?.let { runCatching { Files.deleteIfExists(it) } }
     }
 
-    /** The platform refused a token it was holding in the cache: forget it and log in afresh (null when that fails). */
+    /** The platform refused a token it was holding in the cache: forget it and get another (null when that fails). */
     private fun refresh(token: String): String? {
         val email = emailOf[token] ?: return null
-        log.warn("token for {} rejected (401) — dropped from the cache, logging in afresh", email)
+        log.warn("token for {} rejected (401) — dropped from the cache, renewing it", email)
         drop(token)
-        return jwt(email)
+        return jwt(email)?.also { replacedBy[token] = it }
+    }
+
+    /** [token], or the one that replaced it in this run. */
+    private fun current(token: String): String {
+        var t = token
+        while (true) t = replacedBy[t] ?: return t
     }
 
     fun send(jwt: String, method: String, path: String, body: Map<String, Any?>? = null): ConnectResponse {
@@ -151,9 +203,10 @@ class OpsClient(
             }
             return http.send(method, apiBase + path, headers, bytes)
         }
-        val r = once(jwt)
-        // a cached token the platform no longer accepts: one fresh login, one retry (a token minted this run is never retried)
-        if (r is ConnectResponse.Err && r.error.status == 401 && jwt in fromDisk) refresh(jwt)?.let { return once(it) }
+        val token = current(jwt)
+        val r = once(token)
+        // a cached token the platform no longer accepts: one renewal or login, one retry (a token minted this run is never retried)
+        if (r is ConnectResponse.Err && r.error.status == 401 && token in fromDisk) refresh(token)?.let { return once(it) }
         return r
     }
 
@@ -163,9 +216,10 @@ class OpsClient(
     fun query(jwt: String, gql: String, variables: Map<String, Any?> = emptyMap()): JsonNode {
         val body = mapper.writeValueAsBytes(mapOf("query" to gql, "variables" to variables))
         fun once(token: String) = http.send("POST", hasuraUrl, mapOf("Authorization" to "Bearer $token", "Content-Type" to "application/json"), body)
-        var r = once(jwt)
-        if (r is ConnectResponse.Err && jwt in fromDisk && (r.error.status == 401 || r.error.rawBody.contains("invalid-jwt"))) {
-            refresh(jwt)?.let { r = once(it) }
+        val token = current(jwt)
+        var r = once(token)
+        if (r is ConnectResponse.Err && token in fromDisk && (r.error.status == 401 || r.error.rawBody.contains("invalid-jwt"))) {
+            refresh(token)?.let { r = once(it) }
         }
         return when (val res = r) {
             is ConnectResponse.Ok -> {
@@ -188,7 +242,9 @@ class OpsClient(
         const val RATE_LIMIT_WAIT_MS = 60_000L
 
         /** A cached token is reused until this long before its `exp`. */
-        const val REUSE_MARGIN_S = 3600L
+        const val REUSE_MARGIN_S = 600L
+        private const val JWT = ".jwt"
+        private const val REFRESH = ".refresh"
 
         /** The `exp` claim of a JWT, or null when it is not a decodable JWT or carries none. */
         fun expiry(token: String): Instant? = runCatching {
