@@ -401,6 +401,31 @@ private fun restIds() {
     }
 }
 
+/** Everyone, staff included, comes in and leaves by a door; Denver's are the platform's two, every other store's is its `CS-01` gate. */
+private fun doors() {
+    for (s in slugs) {
+        val f = days.getValue(s).graph.floor
+        val people = days.getValue(s).everyone
+        val ends = people.flatMap { w ->
+            val (a, b) = w.segs.first() to w.segs.last()
+            listOf(a.poly?.at(a.s0)?.x ?: a.x, b.poly?.at(b.s1)?.x ?: b.x)
+        }
+        val used = f.doors.map { d -> ends.count { it in d } }
+        val off = ends.count { x -> f.doors.none { x in it } }
+        ok(off == 0) { "$s: $off of ${ends.size} comings and goings are not at a door" }
+        ok(used.all { it > 0 }) { "$s: a door nobody uses: $used" }
+        if (f.doors.size > 1) {
+            println("      $s: ${ends.size} comings and goings by door: $used")
+            val gate = ends.count { it in f.gateX0..f.gateX1 }
+            ok(gate == ends.size) { "$s: a door outside the front" }
+        }
+    }
+    val den = days.getValue("dec-us-denver").graph.floor
+    ok(den.doors.size == 2) { "Denver has two doors on the platform, not ${den.doors.size}" }
+    val spread = (0..1000).map { den.doorX(it / 1000.0) }
+    ok(spread.all { x -> den.doors.any { x >= it.start + 399 && x <= it.endInclusive - 399 } }) { "doorX leaves the doors" }
+}
+
 private fun gender() {
     for (s in slugs) {
         val d = days.getValue(s)
@@ -928,6 +953,7 @@ fun main() {
         "walking: >= 0.3 m from fixtures while walking, 0.25 m at the face and facing it, speeds, no jumps (every sample, ten stores)" to
             ::walkingModel,
         "same visits as REST: walker ids are the REST trackingIds, windows equal begin/close, stops match impressions" to ::restIds,
+        "doors: everyone comes in and leaves by a door, Denver by the platform's two" to ::doors,
         "gender mix 60/30/10 (female/male/unknown)" to ::gender,
         "staff: on the floor through opening hours, tagged, help stops beside a browsing customer" to ::staff,
         "deterministic per store and date" to ::determinism,

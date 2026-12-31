@@ -7,6 +7,7 @@ import com.m8trx.twin.layer1.Pt
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.math.hypot
+import kotlin.math.max
 
 /**
  * One store's sales floor as the walking model sees it, read (never changed) from `reference/data/chain/stores/<slug>/layout.json`:
@@ -26,6 +27,20 @@ class StoreFloor(
     val strip: Rect?,
     val spaceCode: String,
 ) {
+    /** The door openings people come in and leave by, as x ranges on the front: the platform's own where they differ from `CS-01`. */
+    val doors: List<ClosedFloatingPointRange<Double>> = PLATFORM_DOORS[slug] ?: listOf(gateX0..gateX1)
+
+    /** The x where someone comes in for a uniform [u] in 0..1: [DOOR_MARGIN_MM] clear of each jamb, a wider door taking more of the people. */
+    fun doorX(u: Double): Double {
+        val open = doors.map { (it.start + DOOR_MARGIN_MM) to max(1.0, it.endInclusive - it.start - 2 * DOOR_MARGIN_MM) }
+        var d = u * open.sumOf { it.second }
+        for ((x0, width) in open.dropLast(1)) {
+            if (d < width) return x0 + d
+            d -= width
+        }
+        return open.last().first + d
+    }
+
     data class Rect(val x0: Double, val y0: Double, val x1: Double, val y1: Double)
 
     /** An in-memory "what if" on one rectangular fixture: each edge of its footprint moved by a delta in mm (`x0`/`y0` the low edges, `x1`/`y1` the high). */
@@ -56,6 +71,15 @@ class StoreFloor(
     }
 
     companion object {
+        const val DOOR_MARGIN_MM = 400.0
+
+        /**
+         * Doors drawn on the platform that `layout.json` does not have. Denver: "Door 1" and "Door 2", drawn in the floor editor on 2026-11-11;
+         * our file has one gate across the whole front (6,800 to 18,200). Figures from CORE-REQ-011 item 4.
+         */
+        val PLATFORM_DOORS: Map<String, List<ClosedFloatingPointRange<Double>>> =
+            mapOf("dec-us-denver" to listOf(6_900.0..9_900.0, 10_750.0..12_550.0))
+
         /** `CO-01@x0=+600;PE-last@y1=-600` -> edits (keys `x0 y0 x1 y1` move one edge, `mx` / `my` move the whole fixture). */
         fun parseEdits(spec: String): List<FixtureEdit> = spec.split(";").map { it.trim() }.filter { it.isNotEmpty() }.map { part ->
             val (code, kv) = part.split("@", limit = 2)

@@ -74,10 +74,7 @@ class WalkPlanner(private val graph: AisleGraph, private val slug: String, priva
         if (n < 0) null else graph.nodePoint(n).let { Stand("fitting_room", it.x, it.y, it.x, it.y, -1.0, 0.0) }
     }
 
-    private fun gate(rng: Random): Pt {
-        val x = floor.gateX0 + 400 + rng.nextDouble() * max(1.0, floor.gateX1 - floor.gateX0 - 800)
-        return graph.nodePoint(graph.nearestNode(x, floor.gateY + 100))
-    }
+    private fun gate(rng: Random): Pt = graph.nodePoint(graph.nearestNode(floor.doorX(rng.nextDouble()), floor.gateY + 100))
 
     // ── legs ──────────────────────────────────────────────────────────────────────────────────────────────
 
