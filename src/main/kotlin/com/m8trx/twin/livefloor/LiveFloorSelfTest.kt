@@ -401,6 +401,31 @@ private fun restIds() {
     }
 }
 
+/** Everyone, staff included, comes in and leaves by a door; Denver's are the platform's two, every other store's is its `CS-01` gate. */
+private fun doors() {
+    for (s in slugs) {
+        val f = days.getValue(s).graph.floor
+        val people = days.getValue(s).everyone
+        val ends = people.flatMap { w ->
+            val (a, b) = w.segs.first() to w.segs.last()
+            listOf(a.poly?.at(a.s0)?.x ?: a.x, b.poly?.at(b.s1)?.x ?: b.x)
+        }
+        val used = f.doors.map { d -> ends.count { it in d } }
+        val off = ends.count { x -> f.doors.none { x in it } }
+        ok(off == 0) { "$s: $off of ${ends.size} comings and goings are not at a door" }
+        ok(used.all { it > 0 }) { "$s: a door nobody uses: $used" }
+        if (f.doors.size > 1) {
+            println("      $s: ${ends.size} comings and goings by door: $used")
+            val gate = ends.count { it in f.gateX0..f.gateX1 }
+            ok(gate == ends.size) { "$s: a door outside the front" }
+        }
+    }
+    val den = days.getValue("dec-us-denver").graph.floor
+    ok(den.doors.size == 2) { "Denver has two doors on the platform, not ${den.doors.size}" }
+    val spread = (0..1000).map { den.doorX(it / 1000.0) }
+    ok(spread.all { x -> den.doors.any { x >= it.start + 399 && x <= it.endInclusive - 399 } }) { "doorX leaves the doors" }
+}
+
 private fun gender() {
     for (s in slugs) {
         val d = days.getValue(s)
@@ -557,7 +582,7 @@ private fun subjectGuard() {
     ok(
         code.filterKeys {
             it != "FloorPublisher.kt"
-        }.none { (_, t) -> Regex("""\.publish\(""").containsMatchIn(t.replace("c.emitter.publish(", "")) },
+        }.none { (_, t) -> Regex("""\.publish\(""").containsMatchIn(OUTLET_SENDS.fold(t) { s, call -> s.replace(call, "") }) },
     ) {
         "a publish call outside FloorPublisher"
     }
@@ -566,6 +591,9 @@ private fun subjectGuard() {
     val sends = code.getValue("FloorPublisher.kt").lines().filter { it.contains(".publish(") }
     ok(sends.size == 1 && sends.single().contains("link.publish(listOf(guard.check(wire.subject))")) { "not exactly one guarded publish: $sends" }
 }
+
+/** The only calls outside FloorPublisher.kt that may look like a publish: each is on a FloorOutlets or a FloorPublisher, both guarded. */
+private val OUTLET_SENDS = listOf("c.emitter.publish(", "own?.publish(", "shared.publish(")
 
 private fun digest(d: DayWalk): String {
     val md = MessageDigest.getInstance("SHA-256")
@@ -705,6 +733,130 @@ private fun feed() {
     ok(d5.size < full.size / 3) { "decimation did not thin the positions" }
 }
 
+/** What is wrong with [keyLines] when checked against the feed file's lines; every key time is moved by [shiftMs] first (the negative control). */
+private class KeyCheck(val problems: List<String>, val positioned: Int, val unsampled: Int, val stops: Int)
+
+private fun checkKey(g: AisleGraph, feedLines: List<String>, keyLines: List<String>, shiftMs: Long = 0L): KeyCheck {
+    val problems = ArrayList<String>()
+    val at = HashMap<String, java.util.TreeMap<Long, Pair<Double, Double>>>()
+    val heard = HashSet<String>()
+    val tag = HashMap<String, Boolean>()
+    for (l in feedLines) {
+        val env = ConnectMappers.snake.readTree(l).path("payload")
+        val body = env.path("body")
+        val id = body.path("objectId").asText()
+        heard += id
+        if (env.path("type").asText() != "objLocation") continue
+        tag[id] = body.path("hasTag").asBoolean()
+        at.getOrPut(id) { java.util.TreeMap() }[env.path("ts").asLong()] = body.path("x").asDouble() to body.path("y").asDouble()
+    }
+    val keyed = keyLines.map { ConnectMappers.snake.readTree(it) }
+    val ids = keyed.map { it.path("person").asText() }
+    if (ids.size != ids.toSet().size || ids.toSet() != heard) problems += "people differ: ${ids.size} key lines, ${heard.size} in the feed"
+    val byCode = g.floor.fixtures.associateBy { it.code }
+    val strip = g.floor.strip?.let { r -> g.nodePoint(g.nearestNode((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)) }
+    var positioned = 0
+    var unsampled = 0
+    var total = 0
+    for (k in keyed) {
+        val id = k.path("person").asText()
+        val staff = k.path("staff").asBoolean()
+        if (tag[id] != null && tag[id] != staff) problems += "$id: staff=$staff but hasTag=${tag[id]}"
+        val from = k.path("window_from").asLong()
+        val to = k.path("window_to").asLong()
+        val cameIn = k.path("came_in").asLong() + shiftMs
+        val left = k.path("left").asLong() + shiftMs
+        val samples = at[id] ?: java.util.TreeMap()
+        if (samples.isNotEmpty() && (samples.firstKey() < cameIn || samples.lastKey() > left)) problems += "$id: heard outside came_in..left"
+        var prevLeft = cameIn
+        // where the last help stop ended: a member of staff may wait on there, which the model calls browsing
+        var helped: Triple<String, Long, Pair<Double, Double>>? = null
+        for (s in k.path("stops")) {
+            total++
+            val a = s.path("arrived").asLong() + shiftMs
+            val b = s.path("left").asLong() + shiftMs
+            if (a < prevLeft || b <= a || b > left) problems += "$id: stop $a..$b is out of order, overlaps or leaves the stay"
+            prevLeft = b
+            val mid = (a + b) / 2
+            if (mid < from || mid >= to) continue
+            val inside = samples.subMap(maxOf(a, from), true, minOf(b, to - 1), true)
+            val p = (inside.floorEntry(mid) ?: inside.ceilingEntry(mid))?.value
+            if (p == null) {
+                if (b - a >= Walker.STEP_MS) problems += "$id: no position during the stop $a..$b" else unsampled++
+                continue
+            }
+            positioned++
+            val moved = inside.values.maxOf { hypot(it.first - p.first, it.second - p.second) }
+            if (moved > 5.0) problems += "$id: moved ${f1(moved)} mm during the stop $a..$b"
+            if (s.path("fixture").isNull) continue
+            val code = s.path("fixture").asText()
+            if (code == "fitting_room") {
+                if (strip == null || hypot(strip.x - p.first, strip.y - p.second) > 5.0) problems += "$id: not at the fitting stand at $mid"
+                continue
+            }
+            val gap = g.distanceTo(byCode.getValue(code), p.first, p.second)
+            val help = s.path("doing").asText() == "help"
+            val waitingOn = staff &&
+                helped?.let { (c, end, at) -> c == code && end == a && hypot(at.first - p.first, at.second - p.second) <= 5.0 } == true
+            if (help) helped = Triple(code, b, p)
+            // a customer (and staff tidying) stands on one of the fixture's stands; a helper stands beside, at the same distance from the face
+            val offStand = !help && !waitingOn &&
+                g.stands.getValue(code).none { hypot(it.x - p.first, it.y - p.second) <= 5.0 }
+            if (gap < 235.0 || gap > 265.0 || offStand) problems += "$id: not at a stand of $code at $mid (${f1(gap)} mm from it)"
+        }
+    }
+    return KeyCheck(problems, positioned, unsampled, total)
+}
+
+private fun answerKey() {
+    // every planned store: a customer's `stops` and their standing segments at fixtures are the same list
+    for (s in slugs) {
+        var differ = 0
+        for (w in days.getValue(s).customers) {
+            val segs = AnswerKey.standing(w).filter { it.fixture != null }.map { Triple(it.fixture, it.arrivedMs, it.leftMs) }
+            if (segs != w.stops.map { Triple<String?, Long, Long>(it.fixture, it.arrMs, it.depMs) }) differ++
+        }
+        ok(differ == 0) { "$s: $differ customers whose stops and standing segments disagree" }
+    }
+    val siteIds = LiveFloorPlanner.siteIds(chain)
+    for (s in listOf(PILOT, "dec-us-denver")) {
+        val d = if (s in slugs) days.getValue(s) else plannerFor().plan(s, DATE)
+        val from = d.openMs + 3_600_000L
+        val to = from + 20 * 60_000L
+        val file = OUT.resolve("$s-key-test.ndjson")
+        val heard = HashSet<String>()
+        NdjsonWriter(file).use { w ->
+            for (m in LiveFloorFeed.stream(d.everyone, from, to)) {
+                val wire = LiveFloorFeed.wire(m, TENANT, siteIds.getValue(s), keys.store(s).salesFloorSpaceId, m.planMs)
+                w.write(wire)
+                heard += wire.person
+            }
+        }
+        val keyFile = AnswerKey.pathFor(file)
+        AnswerKey.write(keyFile, d.everyone.filter { it.objectId in heard }, from, to)
+        val feedLines = Files.readAllLines(file)
+        val keyLines = Files.readAllLines(keyFile)
+        val c = checkKey(d.graph, feedLines, keyLines)
+        println(
+            "      %-20s %d people, %d stops; %d positions checked mid-stop (%d too short to hold a sample); %d problems".format(
+                s,
+                keyLines.size,
+                c.stops,
+                c.positioned,
+                c.unsampled,
+                c.problems.size,
+            ),
+        )
+        ok(c.problems.isEmpty() && c.positioned > 20 && keyFile.fileName.toString() == "$s-key-test-key.ndjson") {
+            "$s: answer key: ${c.problems.take(5)} (${c.positioned} positions checked)"
+        }
+        val shifted = checkKey(d.graph, feedLines, keyLines, 30_000L)
+        val movedOff = shifted.problems.count { "moved" in it || "not at" in it }
+        println("      %-20s with the key 30 s late: %d problems, %d of them position".format(s, shifted.problems.size, movedOff))
+        ok(movedOff > c.positioned / 4) { "$s: a key shifted by 30 s still passes the position check ($movedOff of ${c.positioned})" }
+    }
+}
+
 /** Livefloor is additive: Denver's generator plan is identical with and without a livefloor store, and a store in both lists is refused. */
 private fun additive() {
     val denver = "dec-us-denver"
@@ -776,6 +928,7 @@ private fun guards() {
     ok(LiveFloorDrive.urlProblem("nats://h:4223/") == null) { "nats://h:4223/ must be accepted" }
     ok(LiveFloorDrive.urlProblem("nats://h:5000") != null) { "a port other than 4223 must be refused" }
     ok(LiveFloorDrive.urlProblem("nats://192.168.55.29:4223") == null) { "the twin edge port must be accepted" }
+    ok(LiveFloorDrive.urlProblem("nats://192.168.55.29:4224") != null) { "the shared feed must not go to Busan's own port" }
     ok(PeopleSource.parse(null, null) == PeopleSource.Generator) { "the default people source must stay the generator" }
     ok(runCatching { PeopleSource.parse("livefloor", null) }.isFailure) { "livefloor is a store list now, not a people source value" }
     ok(PeopleSource.parse("storeday", null) is PeopleSource.StoreDaySidecar) { "the sidecar source is unchanged" }
@@ -800,6 +953,7 @@ fun main() {
         "walking: >= 0.3 m from fixtures while walking, 0.25 m at the face and facing it, speeds, no jumps (every sample, ten stores)" to
             ::walkingModel,
         "same visits as REST: walker ids are the REST trackingIds, windows equal begin/close, stops match impressions" to ::restIds,
+        "doors: everyone comes in and leaves by a door, Denver by the platform's two" to ::doors,
         "gender mix 60/30/10 (female/male/unknown)" to ::gender,
         "staff: on the floor through opening hours, tagged, help stops beside a browsing customer" to ::staff,
         "deterministic per store and date" to ::determinism,
@@ -808,6 +962,8 @@ fun main() {
             ::subjectGuard,
         "per-store table (clearance, reachability, impression match, checkout)" to ::table,
         "dry feed ($PILOT): xovis-only subjects, body fields, ids match REST, heard every 5 s, one eviction per departure" to ::feed,
+        "answer key ($PILOT, dec-us-denver): same people as the feed, staff = hasTag, stops inside the stay and where the feed puts them" to
+            ::answerKey,
         "additive: Denver's generator plan unchanged with a livefloor store, both-lists refused, Busan only on the xovis subjects" to ::additive,
         "guards: xovis-only subject builder, :4222 refused, default source unchanged, no area.* subject in the drive" to ::guards,
     )
