@@ -20,6 +20,7 @@ fun main() {
     val tests = listOf<Pair<String, () -> Unit>>(
         "clock: plan runs speed x the wall clock, wallOf/planOf inverse" to { clock() },
         "scale: hard cap 0.6 refused above, weekday table scaled so Saturday = the cap" to { scale() },
+        "holidays: nobody walks on a closed day, a holiday that opens has its own scale, any other day is unchanged" to { holidays(chain, keys) },
         "shift: open = the store's 10:00 local today, at:HH:mm, hours; each store on its own zone" to { shift() },
         "wires: scaled keeps 5 Hz on the wall at any speed and runs a shopper speed x faster; 1x scaled == real" to { wiresSynthetic() },
         "wires: real keeps every in-episode delta, compresses arrivals and gaps" to { wiresReal() },
@@ -60,6 +61,25 @@ private fun scale() {
     check(abs(LiveDrive.liveScale(LocalDate.parse("2026-10-17"), null) - 0.6) < 1e-9) { "Saturday = the cap" }
     check(abs(LiveDrive.liveScale(LocalDate.parse("2026-10-14"), null) - 0.48) < 1e-9) { "Wednesday = 0.48" }
     check(LiveDrive.daySeed(20261016L, LocalDate.parse("2026-10-14")) == 20261016L + 287) { "per-date seed = SEED + day-of-year (day.sh)" }
+}
+
+/** The feed's days follow the sales calendar: a closed store sells nothing, so its floor is empty too. */
+private fun holidays(chain: Path, keys: ChainKeys) {
+    val s = LiveDrive.Settings.fromEnv(keys).copy(scaleOverride = null, chainDir = chain, peopleSource = PeopleSource.Generator)
+    fun day(date: String, scale: Double? = null) = LocalDate.parse(date).let { d ->
+        val open = d.atStartOfDay(DENVER).toInstant().toEpochMilli()
+        val clock = LiveDrive.Clock(open, open, 1)
+        LiveDrive.planDay(s.copy(scaleOverride = scale), keys, mapOf("dec-us-denver" to "site"), "dec-us-denver", clock, d, Long.MIN_VALUE)
+    }
+    for (closed in listOf("2027-11-25", "2027-12-25")) {
+        check(day(closed).let { it.wires.isEmpty() && it.scale == 0.0 }) { "$closed is closed, yet somebody walks" }
+        check(day(closed, 0.5).wires.isEmpty()) { "$closed: an explicit scale opened a closed store" }
+    }
+    val newYear = day("2027-01-01")
+    check(abs(newYear.scale - 0.264) < 1e-9 && newYear.shoppers > 0) { "New Year's Day: scale ${newYear.scale}, ${newYear.shoppers} shoppers" }
+    check(day("2027-11-26").scale == LiveDrive.SCALE_CAP) { "Black Friday must stop at the cap" }
+    val plain = LocalDate.parse("2027-01-08")
+    check(day("2027-01-08").scale == LiveDrive.liveScale(plain, null)) { "an ordinary Friday changed" }
 }
 
 private fun shift() {
