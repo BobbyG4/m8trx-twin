@@ -31,7 +31,7 @@ import java.util.concurrent.Future
  *    HOLD stops the run, SIGTERM evicts everyone still on the floor.
  *  - **Dry mode** (everything unless `M8TRX_PEOPLE_LIVE=true`): no connection is opened; the would-be messages of a window go to NDJSON under
  *    `M8TRX_LIVE_FLOOR_DRY_DIR` (default `out/live-floor-dry`): `M8TRX_LIVE_FLOOR_DRY_DATE` (default the store's local date), `_DRY_FROM`
- *    (store-local HH:mm, default open + 1 h), `_DRY_MINUTES` (default 10).
+ *    (store-local HH:mm, default open + 1 h), `_DRY_MINUTES` (default 10). Beside each file, `…-key.ndjson` is its [AnswerKey].
  */
 object LiveFloorDrive {
     private val log = LoggerFactory.getLogger("com.m8trx.twin.livefloor.LiveFloorDrive")
@@ -140,15 +140,20 @@ object LiveFloorDrive {
             )
             val guard = SubjectGuard(s.tenantId, listOf(siteIds[slug] ?: error("no site id for $slug")))
             var n = 0L
+            val heard = HashSet<String>()
             val subjects = java.util.TreeMap<String, Int>()
             NdjsonWriter(file).use { w ->
                 for (m in LiveFloorFeed.stream(day.everyone, from, from + minutes * 60_000L, s.speed)) {
                     val wire = LiveFloorFeed.wire(m, s.tenantId, siteIds[slug] ?: error("no site id for $slug"), store.salesFloorSpaceId, m.planMs)
                     w.write(wire.also { guard.check(it.subject) })
                     subjects.merge(wire.subject, 1, Int::plus)
+                    heard += wire.person
                     n++
                 }
             }
+            val key = AnswerKey.pathFor(file)
+            AnswerKey.write(key, day.everyone.filter { it.objectId in heard }, from, from + minutes * 60_000L)
+            log.info("{} {}: answer key for {} people in {}", slug, date, heard.size, key)
             log.info(
                 "{} {}: {} customers ({} stops, {} stops with no stand (enclosed fixture), {} visits drawn by the fallback) + {} staff; window {} min -> {} messages in {}",
                 slug, date, day.customers.size, day.stats.stops, day.stats.enclosed.values.sum(), day.stats.fallbacks,
