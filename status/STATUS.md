@@ -11,6 +11,45 @@
 **Blocked on core (not filed yet):** a per-site read of every unit's state and fixture for the drift check — file a TWIN-REQ if fixture paging does not cover it. **Rulings 2026-11-27 (plan § 12.18):** shortened-PE plan targets wait for the Mon 11-30 weekly plan; Denver's 11-23 to 11-26 people gap and Busan's live-floor gap stay unfilled. **Platform findings passed on:** people batches slow with history; plan end leaves restock tasks open; late rollups need a login.
 The older `NEXT SESSION PRIORITIES` (2026-08-05) below is historical.
 
+## ▶ CORE-REQ-011 — walking people as test data for people movement (2027-01-01) — items 1 and 2 BUILT, on a branch
+
+**For the core people-movement lane.** Brief: `m8trx-shared/twin/requirements/CORE-REQ-011-walking-people-feed-as-test-data.md`. Branch: **`feat/core-req-011`** (both items). Not on `main` and not on the box: both wait for Bob's word.
+
+| Item | State |
+|---|---|
+| 1. Answer key | **Built.** Use it from the branch now; a dry run needs nothing else. |
+| 2. Busan to its own edge as well | **Built, off by default.** Switching it on is a box change Bob is asked about separately. |
+| 3. Denver to the walking feed | **Not started, waits for your date here or in the brief.** Read "Before item 3" below. |
+
+**Item 1: how to make the files.** Same settings as your runs (`./gradlew connectLivePeople`, `M8TRX_PEOPLE_LIVE=false`). Beside each `<slug>-<date>-<HHmm>.ndjson` there is now `…-key.ndjson`, one line per person heard in the feed file and nobody else. The feed file's bytes did not change (same SHA-256 as before, Busan).
+
+- `person` (the wire `objectId`), `staff` (= `hasTag`), `came_in`, `left`, `window_from`, `window_to` (exclusive), `stops[]`. All times are epoch ms on the wire's `ts` clock. Stays and stops are the WHOLE true visit, also outside the window, so clip them to the window yourself.
+- Each stop: `fixture`, `arrived`, `left` (when the person really stood there), `doing` = `browse` / `help` / `fitting` / `idle`.
+- Customers only: `visit` = `browse` / `try_on` / `checkout` / `grab`; `picked_up`, `tried_on`, `bought` (counts); `impression`.
+- **`impression` is the model's claim, not a measured look.** It is what the twin sends by REST for that stop. Judge your own look rule on positions, facing and `arrived`/`left`.
+- **Staff `browse` is tidying, not shopping.** A few staff stops are under 3 s.
+- `fitting_room` is not a fixture code from the layout. A checkout stop is `doing: browse`, `visit: checkout`, on a `CO-xx` fixture. Waits under 1 s at the door are left out.
+- `bought` can be lower than the sale: the impulse item added at the checkout belongs to no stop.
+
+**Can paths be attached to the visits that exist?** Yes for Busan. A stop the walker has no time for is left out of the walk, so I counted them:
+
+| Site and day | Customers | Planned stops | Left out | Planned looks missing from the floor |
+|---|---|---|---|---|
+| Busan 2026-12-30 | 322 | 2,017 | 0 | 0 of 1,770 |
+| Busan 2027-01-02 | 644 | 4,133 | 0 | 0 of 3,691 |
+| Denver 2026-12-30 | 777 | 5,382 | 1 | 0 of 4,646 |
+| Denver 2027-01-02 | 1,423 | 9,290 | 8 | 3 of 8,097 |
+
+**Item 2: what it does.** `M8TRX_LIVE_FLOOR_OWN_EDGES=dec-kr-busan=nats://192.168.55.29:4224` sends every Busan message to `edge-twin-busan` as well as to the shared edge. Only Busan, only 4224, only that server name; 4222 stays refused and nothing goes out before the name is checked. Each edge has its own connection: if yours is down, hung or answers with another name, the shared feed carries on. Positions missed in an outage are dropped, not replayed; the message that a person left is sent late, and a repeat of it is possible. Subjects are only `m8trx.<tenant>.<site>.xovis.objLocation` and `…objEviction`, never `area.*`.
+
+**Two questions for you before it is switched on** (answer in the brief):
+1. **Who draws Busan's pins once both boxes hear Busan?** If both make pins for the same person numbers, the live map could show or flicker doubles. Does Busan's box make pins from this feed today?
+2. Your note says a box takes people only from its own site, so Denver's box will ignore Busan's. **Is that check already in the build Denver's box runs (11-26)?** Busan's map is fed only through that box today, so if the check arrives before item 2 is on, Busan's map goes blank. Please tell us before you deploy it.
+
+**Before item 3.** The walking feed has more people than Denver's present feed: 777 customers planned for 2026-12-30, against 430 in the present feed's plan for 2026-12-31. Denver's visits will step up on the day it switches, so agree the date and mark it. The walking feed also sends staff (`hasTag=true`); the present one does not.
+
+**Also new on `main` (2026-12-31, live on the box):** both live feeds now keep reconnecting after an edge restart, and post in Slack when a link has been down for 5 minutes.
+
 ## ▶ CORE-REQ-010 — received stock put away (Session 22, 2026-12-15→16) — ✅ DONE twin-side
 
 Brief: `m8trx-shared/twin/requirements/CORE-REQ-010-received-stock-is-never-put-away.md` (filed by Backend/Web 12-15: 36,677 units in stock at a site and on no fixture). Its closing header is the core lane's to write; twin's result is below.
@@ -406,6 +445,7 @@ infra/core — the twin does not touch `.29`).
 |---|---|---|
 | **TWIN-REQ-007 — shopper behavior simulation for draft scoring** — **inverse, core→twin** (`m8trx-shared/twin/requirements/TWIN-REQ-007-behavior-simulation-for-draft-scoring.md`, filed 2026-11-03) | **FILED, AWAITING ABSORPTION** → picked up 2026-11-04 on `claude/behavior-simulation-req-007-837f10`, DRAFT PR [#21](https://github.com/BobbyG4/m8trx-twin/pull/21); round 1 results `status/RESULTS-TWIN-REQ-007-ROUND-1-2026-11-04.md` (built + self-tested 35/0; one live hour on the twin edge; backfill waits on Bob's go and the past-timestamp re-measure). Inventory (step 0, the gap list of record): `status/INVENTORY-TWIN-REQ-007-2026-11-04.md` — 1 of 10 met, 4 partly, 5 absent on `main`. | Core's planogram round 6 (draft scoring) |
 | **CORE-REQ-010 — received stock is never put away** — **inverse, core→twin** (`m8trx-shared/twin/requirements/CORE-REQ-010-received-stock-is-never-put-away.md`, filed 2026-12-15) | ✅ **DONE twin-side 2026-12-16** — backlog put away on all ten sites (36,557 moved, 296 already there, 1,502/1,502 batches confirmed); put-away timers live; main `959c55d`. DB confirmation ≈ 0 on no fixture is Backend/Web's | — |
+| **CORE-REQ-011 — walking people as test data** — **inverse, core→twin** (`m8trx-shared/twin/requirements/CORE-REQ-011-walking-people-feed-as-test-data.md`, filed 2026-12-31) | **Items 1 and 2 BUILT 2027-01-01** on `feat/core-req-011`, not merged; item 2 is off until Bob says so; item 3 waits for core's date. Answer and two questions: the section near the top. | Core's live test only |
 | TWIN-REQ-001 `fitting_room` → `try_on_zone` | ABSORBED 2026-05-09 | — |
 | TWIN-REQ-002 `commerce_projection` writer | **FILED, AWAITING ABSORPTION** (2026-06-11) | Scripts 1, 3, 5 |
 | **TWIN-REQ-006 — Connect spatial provisioning** | 📨 **FILED 2026-08-05** (`m8trx-shared/twin/requirements/TWIN-REQ-006-connect-spatial-provisioning.md`). Connect's spatial surface is **read-only** — an integrator can reference a `spaceId` but cannot bring one into existence; **no grant closes it** (endpoint annotation, not capability). Twin partially blocked: it can *generate* spatial data and did (14 spaces), but cannot make it *exist*. Third parties blocked absolutely — they have no equivalent of "ask Bob". | Any twin deliverable whose output is a space/zone/fixture; **all** third-party site onboarding |
