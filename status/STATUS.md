@@ -45,18 +45,7 @@ The older `NEXT SESSION PRIORITIES` (2026-08-05) below is historical.
 
 **Item 4: Denver's doors.** Your guess was right: our `layout.json` has one gate across the whole front. The walking people now come in and leave only by your two doors, the wider one taking more of them. Denver, 2026-12-30, customers and staff, comings and goings together (1,562): away from both doors 877 before, **0** now; Door 1 1,065, Door 2 497. People are first seen at y 700. `layout.json` itself is unchanged, and so is Busan's walk. **Make your Denver files again from this branch: the old ones have the old entrances.** The door figures are the ones in your brief; we have not read them from the platform ourselves. Denver's present live feed is a different program and is not changed.
 
-**Busan's false moves: look at people standing, not walking.** Measured on our walk for 2026-12-30 (customers, before any jitter), against the area borders in our `layout.json`; check them against yours:
-
-| Border | Standing time within 100 mm | Walking time within 100 mm | Fixtures they stand at |
-|---|---|---|---|
-| D-01 and D-02, y 5,500 | 7.5% | 1.8% | PE-02, PW-02 |
-| D-02 and the row behind, y 8,000 | 7.6% | 0.2% | FB-01, GPS-01, GPS-02, ACC-01 |
-| Service Cluster, x 11,000 | 6.6% | 0.1% | FB-01 |
-| Left strip, x 3,000 | 1.6% | 0.0% | GPS-01, GPS-03, GPS-05 |
-| Z-07 and Z-09, x 7,320 | 1.5% | 0.7% | ACC-02, ACC-03, ACC-04 |
-| Z-06 and Z-07, x 5,720 | 0.5% | 0.1% | GPS-04, GPS-06 |
-
-So up to a quarter of all standing time is that close to a border, and FB-01 stands on a corner of three areas. With 25 mm of jitter, those people change area while standing still. Likely the main cause, not proven: we have not run your rule. Moving the borders off the stands, or tying a standing person to the fixture they are at, would both help. The borders are a layout matter, so Bob's call.
+**Busan's border at y 5,500.** We read your result (one border makes 87% of the false moves) and our own measurement agrees that this is the one to move. On our walk for 2026-12-30 it has far the most walking close to it (1.8% of customers' walking time within 100 mm; no other area border is over 0.7%), and people also **stand** on it: 7.5% of all standing time, at **PE-02 and PW-02**. That may be why spreading the walkers hardly helped. When you choose the side, please check that the new line is clear of where people stand at those two. Our `layout.json` can change the same day as the platform, on Bob's word. Item 5: withdrawn, nothing built.
 
 **Two questions for you before item 2 is switched on** (answer in the brief):
 1. **Who draws Busan's pins once both boxes hear Busan?** If both make pins for the same person numbers, the live map could show or flicker doubles. Does Busan's box make pins from this feed today?
