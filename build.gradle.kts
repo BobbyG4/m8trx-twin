@@ -502,6 +502,15 @@ tasks.register<JavaExec>("liveSelfTest") {
 }
 tasks.named("offlineSelfTest") { dependsOn("liveSelfTest") }
 
+tasks.register<JavaExec>("liveLinkSelfTest") {
+    group = "verification"
+    description = "Offline: the live feeds' edge link against a stand-in broker on 127.0.0.1 — long outage, owed evictions, wrong server, hang."
+    mainClass.set("com.m8trx.twin.layer0.LiveLinkSelfTestKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
+}
+tasks.named("offlineSelfTest") { dependsOn("liveLinkSelfTest") }
+
 // The live service's classpath: the main jar + every runtime jar, copied to M8TRX_LIVE_DIST (on the box
 // /opt/m8trx/twin-ops/live-dist) so a later `./gradlew build` by the hourly pass never rewrites a jar under a running JVM.
 tasks.register<Sync>("liveDist") {

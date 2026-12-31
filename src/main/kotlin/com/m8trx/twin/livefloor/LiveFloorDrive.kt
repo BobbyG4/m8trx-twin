@@ -219,7 +219,7 @@ object LiveFloorDrive {
             val day = planner.plan(slug, date)
             val it = LiveFloorFeed.stream(day.everyone, planAt, Long.MAX_VALUE, s.speed)
             Cursor(
-                slug, store.zone, siteId, store.salesFloorSpaceId, FloorPublisher(url, guard), clock, date, day, it,
+                slug, store.zone, siteId, store.salesFloorSpaceId, FloorPublisher(url, guard, expected, slug), clock, date, day, it,
                 if (it.hasNext()) it.next() else null, gen.submit<DayWalk> { planner.plan(slug, date.plusDays(1)) },
             ).also { log.info("  {} {} PUBLISHES via {}: {} customers, {} staff", slug, date, expected, day.customers.size, day.staff.size) }
         }
@@ -268,9 +268,9 @@ object LiveFloorDrive {
                 c.head = if (c.it.hasNext()) c.it.next() else null
                 val ts = c.clock.wallOf(m.planMs)
                 val sample = m.sample
-                c.emitter.publish(LiveFloorFeed.wire(m, s.tenantId, c.siteId, c.layoutId, ts))
+                val sent = c.emitter.publish(LiveFloorFeed.wire(m, s.tenantId, c.siteId, c.layoutId, ts))
                 if (sample == null) active.remove(m.walker.objectId) else active[m.walker.objectId] = c
-                published++
+                if (sent) published++
             }
         } finally {
             val end = System.currentTimeMillis()
@@ -283,6 +283,9 @@ object LiveFloorDrive {
                     log.error("eviction of {} at stop failed: {}", id, t.toString())
                 }
             }
+            val undelivered = cursors.sumOf { it.emitter.undeliveredEvictions() }
+            if (undelivered > 0) log.error("{} evictions could not be sent: the edge link is not usable", undelivered)
+            failed += undelivered
             log.info("LiveFloorDrive stop reason={} published={} evicted_at_stop={} eviction_failures={}", reason, published, active.size, failed)
             cursors.forEach { runCatching { it.emitter.close() } }
             gen.shutdownNow()

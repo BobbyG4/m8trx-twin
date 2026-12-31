@@ -6,6 +6,7 @@ import com.m8trx.twin.domain.ObjEviction
 import com.m8trx.twin.domain.ObjLocation
 import com.m8trx.twin.history.ChainKeys
 import com.m8trx.twin.history.StoryCalendar
+import com.m8trx.twin.layer0.LiveLink
 import com.m8trx.twin.layer0.NatsEmitter
 import com.m8trx.twin.layer0.objEviction
 import com.m8trx.twin.layer0.objLocation
@@ -709,7 +710,8 @@ object LiveDrive {
                         siteId = p.siteId,
                         spaceId = p.spaceId,
                     )
-                Cursor(p, NatsEmitter(cfg)).also { c -> c.next = prefetch(c.plan) }
+                val link = LiveLink(p.edge.url, p.edge.serverName, p.slug)
+                Cursor(p, NatsEmitter(cfg, link = link)).also { c -> c.next = prefetch(c.plan) }
             }
         }
 
@@ -728,6 +730,7 @@ object LiveDrive {
             var published = 0L
             var minuteEvents = 0
             var minuteArrivals = 0
+            var droppedBefore = 0L
             var worstLag = 0L
             var lastMinute = t0
             var lastHoldCheck = 0L
@@ -759,15 +762,18 @@ object LiveDrive {
                         saveState(s, now, cursors.map { it.plan })
                     }
                     if (now - lastMinute >= 60_000) {
+                        val dropped = cursors.sumOf { it.emitter.dropped }
                         log.info(
-                            "LIVE minute: {} events ({}/s) · {} arrivals · {} on the floor · worst lag {} ms · total {}",
+                            "LIVE minute: {} events ({}/s) · {} arrivals · {} on the floor · worst lag {} ms · total {} · dropped {}",
                             minuteEvents,
                             "%.1f".format(minuteEvents / ((now - lastMinute) / 1000.0)),
                             minuteArrivals,
                             active.size,
                             worstLag,
                             published,
+                            dropped - droppedBefore,
                         )
+                        droppedBefore = dropped
                         minuteEvents = 0
                         minuteArrivals = 0
                         worstLag = 0
@@ -782,10 +788,11 @@ object LiveDrive {
                     val w = c.plan.wires[c.idx++]
                     val sample = w.sample
                     if (sample == null) {
-                        c.emitter.objEviction(ObjEviction(objectId = w.objectId, layoutId = c.plan.spaceId), ts = w.dueMs, id = "${w.objectId}-evict")
+                        val gone = ObjEviction(objectId = w.objectId, layoutId = c.plan.spaceId)
+                        if (c.emitter.objEviction(gone, ts = w.dueMs, id = "${w.objectId}-evict")) published++
                         active.remove(w.objectId)
                     } else {
-                        c.emitter.objLocation(
+                        val sent = c.emitter.objLocation(
                             ObjLocation(
                                 objectId = w.objectId,
                                 x = sample.p.x,
@@ -802,17 +809,21 @@ object LiveDrive {
                             active[w.objectId] = c
                             minuteArrivals++
                         }
-                        minuteEvents++
+                        if (sent) {
+                            minuteEvents++
+                            published++
+                        }
                     }
-                    published++
                 }
             } finally {
                 // every shopper still on the floor leaves now, so no session is left open on the platform
                 val end = System.currentTimeMillis()
                 active.forEach { (id, c) -> c.emitter.objEviction(ObjEviction(objectId = id, layoutId = c.plan.spaceId), ts = end, id = "$id-evict") }
                 saveState(s, end, cursors.map { it.plan })
+                val unsent = cursors.sumOf { it.emitter.undeliveredEvictions() }
+                if (unsent > 0) log.error("{} evictions could not be sent: the edge link is not usable", unsent)
                 log.info(
-                    "SIM-RUN live stop reason={} published={} evicted_at_stop={} wall={} plan_clocks={}",
+                    "SIM-RUN live stop reason={} published={} evicted_at_stop={} wall={} plan_clocks={} evictions_unsent={}",
                     reason,
                     published,
                     active.size,
@@ -820,6 +831,7 @@ object LiveDrive {
                     cursors.joinToString(",") {
                         "${it.plan.slug}@${Instant.ofEpochMilli(it.plan.clock.planOf(end)).atZone(it.plan.zone).toLocalDateTime()}"
                     },
+                    unsent,
                 )
                 cursors.forEach { it.emitter.close() }
                 gen.shutdownNow()
