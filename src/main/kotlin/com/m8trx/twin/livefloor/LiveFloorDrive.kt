@@ -23,6 +23,7 @@ import java.util.concurrent.Future
  *    `objectId` the visit's REST `trackingId`, plus the floor staff (`hasTag=true`, `live-staff-…` ids).
  *  - **Which stores / where.** `M8TRX_LIVE_FLOOR_STORES` (comma list). No edge binding: a live run needs `M8TRX_LIVE_FLOOR_NATS_URL` (no default)
  *    and the broker's `server_name` must equal `M8TRX_LIVE_FLOOR_SERVER_NAME` (default `edge-twin-denver`), nothing else.
+ *    A store in [OwnEdges] can also be sent to its own edge at the same time (`M8TRX_LIVE_FLOOR_OWN_EDGES`, default empty = off).
  *  - **Subjects.** ONLY `m8trx.<tenant>.<site>.xovis.objLocation` and `…xovis.objEviction` (through [FloorPublisher], whose [SubjectGuard] throws on anything else); never `area.*`.
  *  - **Clock.** Plan time is the store's local clock shifted by `M8TRX_LIVE_SHIFT` (default `0` here: real local time, which is what the
  *    people-by-REST live lane sends against, so a person on the map is the person whose session is open). Positions 5 Hz per person at any
@@ -51,10 +52,10 @@ object LiveFloorDrive {
     const val TWIN_PORT = 4223
 
     /**
-     * Null when [url] may be used: exactly one server, with an explicit port that is the twin edge's [TWIN_PORT]. A list is refused, a missing
+     * Null when [url] may be used: exactly one server, with an explicit port that is [port] (the twin edge's by default). A list is refused, a missing
      * port is refused (jnats would default to 4222, the production office edge) and so is 4222 itself.
      */
-    fun urlProblem(url: String): String? {
+    fun urlProblem(url: String, port: Int = TWIN_PORT): String? {
         val parts = url.split(",").map { it.trim() }.filter { it.isNotEmpty() }
         if (parts.size != 1) return "exactly one server is required, got ${parts.size}"
         val uri = runCatching { java.net.URI(parts[0]) }.getOrNull() ?: return "'${parts[0]}' is not a valid URI"
@@ -62,7 +63,7 @@ object LiveFloorDrive {
             uri.host == null -> "'${parts[0]}' has no host"
             uri.port == -1 -> "'${parts[0]}' has no port (jnats would default to $EXPECTED_PRODUCTION_PORT, the production office edge)"
             uri.port == EXPECTED_PRODUCTION_PORT -> "port $EXPECTED_PRODUCTION_PORT is edge-itx-office, production hardware - refused"
-            uri.port != TWIN_PORT -> "port ${uri.port} is not the twin edge's $TWIN_PORT"
+            uri.port != port -> "port ${uri.port} is not the twin edge's $port"
             else -> null
         }
     }
@@ -85,6 +86,7 @@ object LiveFloorDrive {
             if (url == null && s.live) out += "$ENV_URL is required for a live run (e.g. nats://192.168.55.29:4223), there is no default"
             if (url != null) urlProblem(url)?.let { out += "$ENV_URL: $it" }
         }
+        out += OwnEdges.problems(env(OwnEdges.ENV), slugs)
         return out
     }
 
@@ -170,7 +172,7 @@ object LiveFloorDrive {
         val zone: ZoneId,
         val siteId: String,
         val layoutId: String,
-        val emitter: FloorPublisher,
+        val emitter: FloorOutlets,
         val clock: LiveDrive.Clock,
         var date: LocalDate,
         var day: DayWalk,
@@ -215,6 +217,7 @@ object LiveFloorDrive {
         // built once, from the configured tenant and the floor stores' site ids; every publish below goes through it
         val guard = SubjectGuard(s.tenantId, slugs.map { siteIds[it] ?: error("no site id for $it") })
         val gen = Executors.newSingleThreadExecutor { r -> Thread(r, "live-floor-gen").also { it.isDaemon = true } }
+        val ownUrls = OwnEdges.parse(env(OwnEdges.ENV))
         val cursors = slugs.map { slug ->
             val store = keys.store(slug)
             val planAt = LiveDrive.planAnchor(Instant.ofEpochMilli(now), store.zone, shift).toEpochMilli()
@@ -223,8 +226,19 @@ object LiveFloorDrive {
             val siteId = siteIds[slug] ?: error("no site id for $slug")
             val day = planner.plan(slug, date)
             val it = LiveFloorFeed.stream(day.everyone, planAt, Long.MAX_VALUE, s.speed)
+            // the own edge gets this store's site only; its link checks the server's name itself, and its trouble never stops the shared feed
+            val own = ownUrls[slug]?.let { u ->
+                val name = OwnEdges.EDGES.getValue(slug).serverName
+                log.info("  {} ALSO goes to its own edge {} ({})", slug, name, u)
+                FloorPublisher(u, SubjectGuard(s.tenantId, listOf(siteId)), name, "$slug (own edge)")
+            }
             Cursor(
-                slug, store.zone, siteId, store.salesFloorSpaceId, FloorPublisher(url, guard, expected, slug), clock, date, day, it,
+                slug, store.zone, siteId, store.salesFloorSpaceId,
+                FloorOutlets(
+                    FloorPublisher(url, guard, expected, slug),
+                    own,
+                ),
+                clock, date, day, it,
                 if (it.hasNext()) it.next() else null, gen.submit<DayWalk> { planner.plan(slug, date.plusDays(1)) },
             ).also { log.info("  {} {} PUBLISHES via {}: {} customers, {} staff", slug, date, expected, day.customers.size, day.staff.size) }
         }
@@ -292,6 +306,9 @@ object LiveFloorDrive {
             if (undelivered > 0) log.error("{} evictions could not be sent: the edge link is not usable", undelivered)
             failed += undelivered
             log.info("LiveFloorDrive stop reason={} published={} evicted_at_stop={} eviction_failures={}", reason, published, active.size, failed)
+            cursors.filter { it.emitter.hasOwn }.forEach {
+                log.info("  {} own edge: sent={} evictions_unsent={}", it.slug, it.emitter.ownSent, it.emitter.ownUndeliveredEvictions())
+            }
             cursors.forEach { runCatching { it.emitter.close() } }
             gen.shutdownNow()
             done.countDown()

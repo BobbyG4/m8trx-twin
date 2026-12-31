@@ -45,6 +45,9 @@ Do NOT `enable` the unit: it must not come back by itself after a reboot during 
   the `SIM-RUN live stop` line.
 - If the edge broker goes away the plane keeps trying every 5 s for as long as it runs: positions meanwhile are dropped (never replayed),
   evictions are sent once it is back. After 5 minutes the log and Slack say `EDGE LINK DOWN <site>`, and `EDGE LINK UP AGAIN` when it returns.
+- `M8TRX_LIVE_FLOOR_OWN_EDGES=dec-kr-busan=nats://192.168.55.29:4224` in `live.env` sends Busan's walking people to Busan's own edge as well as the
+  shared one (CORE-REQ-011). Default: off. Only Busan, port 4224 and server name `edge-twin-busan` are accepted (`OwnEdge.kt`); anything else refuses
+  the start (exit 3). Trouble on the own edge never stops the shared feed. Check the live floor map after switching it on: both edges now hear Busan.
 
 ## Slack (through twin-notify → the uptime-watch channel)
 

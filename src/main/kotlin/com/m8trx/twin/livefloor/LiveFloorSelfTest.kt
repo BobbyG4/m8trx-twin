@@ -557,7 +557,7 @@ private fun subjectGuard() {
     ok(
         code.filterKeys {
             it != "FloorPublisher.kt"
-        }.none { (_, t) -> Regex("""\.publish\(""").containsMatchIn(t.replace("c.emitter.publish(", "")) },
+        }.none { (_, t) -> Regex("""\.publish\(""").containsMatchIn(OUTLET_SENDS.fold(t) { s, call -> s.replace(call, "") }) },
     ) {
         "a publish call outside FloorPublisher"
     }
@@ -566,6 +566,9 @@ private fun subjectGuard() {
     val sends = code.getValue("FloorPublisher.kt").lines().filter { it.contains(".publish(") }
     ok(sends.size == 1 && sends.single().contains("link.publish(listOf(guard.check(wire.subject))")) { "not exactly one guarded publish: $sends" }
 }
+
+/** The only calls outside FloorPublisher.kt that may look like a publish: each is on a FloorOutlets or a FloorPublisher, both guarded. */
+private val OUTLET_SENDS = listOf("c.emitter.publish(", "own?.publish(", "shared.publish(")
 
 private fun digest(d: DayWalk): String {
     val md = MessageDigest.getInstance("SHA-256")
@@ -900,6 +903,7 @@ private fun guards() {
     ok(LiveFloorDrive.urlProblem("nats://h:4223/") == null) { "nats://h:4223/ must be accepted" }
     ok(LiveFloorDrive.urlProblem("nats://h:5000") != null) { "a port other than 4223 must be refused" }
     ok(LiveFloorDrive.urlProblem("nats://192.168.55.29:4223") == null) { "the twin edge port must be accepted" }
+    ok(LiveFloorDrive.urlProblem("nats://192.168.55.29:4224") != null) { "the shared feed must not go to Busan's own port" }
     ok(PeopleSource.parse(null, null) == PeopleSource.Generator) { "the default people source must stay the generator" }
     ok(runCatching { PeopleSource.parse("livefloor", null) }.isFailure) { "livefloor is a store list now, not a people source value" }
     ok(PeopleSource.parse("storeday", null) is PeopleSource.StoreDaySidecar) { "the sidecar source is unchanged" }
