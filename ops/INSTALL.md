@@ -43,6 +43,8 @@ Do NOT `enable` the unit: it must not come back by itself after a reboot during 
 - `/opt/m8trx/twin-ops/live-state.properties` — the plan clock per store, saved every 30 s and at stop (`live speed N` resumes it).
 - `/opt/m8trx/twin-ops/log/live.log` — the run log: a `════` line per start/exit, the plan, a `LIVE minute:` rate line a minute,
   the `SIM-RUN live stop` line.
+- If the edge broker goes away the plane keeps trying every 5 s for as long as it runs: positions meanwhile are dropped (never replayed),
+  evictions are sent once it is back. After 5 minutes the log and Slack say `EDGE LINK DOWN <site>`, and `EDGE LINK UP AGAIN` when it returns.
 
 ## Slack (through twin-notify → the uptime-watch channel)
 

@@ -561,6 +561,10 @@ private fun subjectGuard() {
     ) {
         "a publish call outside FloorPublisher"
     }
+    // the connection belongs to FloorPublisher alone, and its one send carries the guard
+    ok(code.filterKeys { it != "FloorPublisher.kt" }.none { (_, t) -> t.contains("LiveLink") }) { "the floor package reaches the link directly" }
+    val sends = code.getValue("FloorPublisher.kt").lines().filter { it.contains(".publish(") }
+    ok(sends.size == 1 && sends.single().contains("link.publish(listOf(guard.check(wire.subject))")) { "not exactly one guarded publish: $sends" }
 }
 
 private fun digest(d: DayWalk): String {

@@ -102,13 +102,14 @@ object LiveFloorFeed {
         layoutId = layoutId,
     )
 
-    /** A wire message: the subject and the envelope bytes. */
-    class Wire(val subject: String, val bytes: ByteArray, val type: String)
+    /** A wire message: the subject and the envelope bytes, and whose it is. */
+    class Wire(val subject: String, val bytes: ByteArray, val type: String, val person: String)
 
     fun evictionWire(objectId: String, tenantId: String, siteId: String, layoutId: String, tsMs: Long) = Wire(
         NatsEmitter.xovisSubject(tenantId, siteId, "objEviction"),
         NatsEmitter.envelopeBytes(mapper, layoutId.replace("-", ""), "objEviction", tsMs, "$objectId-evict", ObjEviction(objectId, layoutId)),
         "objEviction",
+        objectId,
     )
 
     fun wire(m: FloorMsg, tenantId: String, siteId: String, layoutId: String, tsMs: Long): Wire {
@@ -121,6 +122,7 @@ object LiveFloorFeed {
                 NatsEmitter.xovisSubject(tenantId, siteId, "objLocation"),
                 NatsEmitter.envelopeBytes(mapper, areaId, "objLocation", tsMs, "${m.walker.objectId}-${m.seq}", locationBody(m.walker, s, layoutId)),
                 "objLocation",
+                m.walker.objectId,
             )
         }
     }

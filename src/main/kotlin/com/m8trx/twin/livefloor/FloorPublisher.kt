@@ -1,7 +1,6 @@
 package com.m8trx.twin.livefloor
 
-import io.nats.client.Connection
-import io.nats.client.Nats
+import com.m8trx.twin.layer0.LiveLink
 
 /** Thrown when the floor path is about to publish on a subject it is not allowed to use. Fatal for the floor thread only. */
 class SubjectRefused(message: String) : RuntimeException(message)
@@ -29,16 +28,24 @@ class SubjectGuard(tenantId: String, siteIds: Collection<String>) {
 }
 
 /**
- * The floor path's only way onto the broker. It owns its own connection and has ONE publish method, which passes every subject through the
- * [SubjectGuard]. It does not wrap or expose `NatsEmitter`, so the generator's `publish` (the one that also emits `area.*`) is unreachable from the
- * floor path by construction: there is no object of that type in this package to call it on.
+ * The floor path's only way onto the broker. It owns its own connection ([LiveLink]: positions are dropped while the broker is away, evictions are
+ * sent late) and has ONE publish method, which passes every subject through the [SubjectGuard]. It does not wrap or expose `NatsEmitter`, so the
+ * generator's `publish` (the one that also emits `area.*`) is unreachable from the floor path by construction: there is no object of that type in
+ * this package to call it on.
  */
-class FloorPublisher(url: String, private val guard: SubjectGuard) : AutoCloseable {
-    private val conn: Connection = Nats.connect(url)
+class FloorPublisher(
+    url: String,
+    private val guard: SubjectGuard,
+    serverName: String,
+    label: String,
+    private val link: LiveLink = LiveLink(url, serverName, label),
+) : AutoCloseable {
+    /** True when the message went to a usable link now. */
+    fun publish(wire: LiveFloorFeed.Wire): Boolean =
+        link.publish(listOf(guard.check(wire.subject)), wire.bytes, wire.person, leaving = wire.type == "objEviction")
 
-    fun publish(wire: LiveFloorFeed.Wire) {
-        conn.publish(guard.check(wire.subject), wire.bytes)
-    }
+    /** Evictions that could not be delivered (see [LiveLink.settle]). */
+    fun undeliveredEvictions(): Int = link.settle()
 
-    override fun close() = conn.close()
+    override fun close() = link.close()
 }

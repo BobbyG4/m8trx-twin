@@ -23,16 +23,25 @@ import org.slf4j.LoggerFactory
  * core's AreaEventPublisher dual-publish pattern (Phase 1, 2026-05-09).
  *
  * Domain mapping mirrors AreaEventPublisher.eventDomain().
+ *
+ * [link] is for the real-time feed only (it drops instead of failing); without one, a broker problem fails the run, as a replay must.
  */
-class NatsEmitter(private val config: TwinConfig, private val mapper: ObjectMapper = jacksonObjectMapper()) {
+class NatsEmitter(private val config: TwinConfig, private val mapper: ObjectMapper = jacksonObjectMapper(), private val link: LiveLink? = null) {
     private val log = LoggerFactory.getLogger(NatsEmitter::class.java)
-    private val conn: Connection = Nats.connect(config.natsUrl)
+    private val conn: Connection? = if (link == null) Nats.connect(config.natsUrl) else null
 
     init {
-        log.info("NATS connected to {} status={}", config.natsUrl, conn.status)
+        conn?.let { log.info("NATS connected to {} status={}", config.natsUrl, it.status) }
     }
 
-    fun <T : Any> publish(eventType: String, domain: String, body: T, ts: Long, id: String) {
+    /** Positions the [link] dropped so far. */
+    val dropped: Long get() = link?.dropped ?: 0
+
+    /** Evictions the [link] could not deliver (see [LiveLink.settle]). */
+    fun undeliveredEvictions(): Int = link?.settle() ?: 0
+
+    /** False only when a [link] could not take the event. */
+    fun <T : Any> publish(eventType: String, domain: String, body: T, ts: Long, id: String): Boolean {
         val envelope = NatsEnvelope(
             type = eventType,
             ts = ts,
@@ -45,14 +54,21 @@ class NatsEmitter(private val config: TwinConfig, private val mapper: ObjectMapp
         val legacy = "area.${config.spaceIdNoHyphens}.$eventType"
         val modern = modernSubject(config.tenantId, config.siteId, domain, eventType)
 
-        conn.publish(legacy, bytes)
-        conn.publish(modern, bytes)
+        val sent = if (link == null) {
+            conn!!.publish(legacy, bytes)
+            conn.publish(modern, bytes)
+            true
+        } else {
+            val person = (body as? ObjLocation)?.objectId ?: (body as? ObjEviction)?.objectId
+            link.publish(listOf(legacy, modern), bytes, person, leaving = body is ObjEviction)
+        }
 
-        if (log.isDebugEnabled) log.debug("published {} → [{}, {}]", eventType, legacy, modern)
+        if (sent && log.isDebugEnabled) log.debug("published {} → [{}, {}]", eventType, legacy, modern)
+        return sent
     }
 
     fun close() {
-        conn.close()
+        link?.close() ?: conn?.close()
     }
 
     companion object {
