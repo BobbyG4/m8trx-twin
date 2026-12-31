@@ -5,8 +5,10 @@ import ch.qos.logback.core.read.ListAppender
 import com.m8trx.twin.TwinConfig
 import com.m8trx.twin.domain.ObjEviction
 import com.m8trx.twin.domain.ObjLocation
+import com.m8trx.twin.livefloor.FloorOutlets
 import com.m8trx.twin.livefloor.FloorPublisher
 import com.m8trx.twin.livefloor.LiveFloorFeed
+import com.m8trx.twin.livefloor.OwnEdges
 import com.m8trx.twin.livefloor.SubjectGuard
 import com.m8trx.twin.livefloor.SubjectRefused
 import org.slf4j.LoggerFactory
@@ -36,6 +38,8 @@ fun main() {
         "EDGE LINK DOWN and UP AGAIN appear once each, with no publishing" to ::alarmLines,
         "close() while down is quick" to ::closeWhileDown,
         "FloorPublisher still refuses a wrong subject, link up or down" to ::floorGuard,
+        "own edge setting: Busan on 4224 only; 4222, 4223, other stores and lists refused" to ::ownEdgeSetting,
+        "both edges get every message; the own edge down, wrong or hung leaves the shared one untouched" to ::bothEdges,
     )
     var failed = 0
     for ((name, t) in tests) {
@@ -132,9 +136,9 @@ private class FakeBroker : AutoCloseable {
     override fun close() = stop()
 }
 
-private fun link(b: FakeBroker, alarmAfter: Duration = Duration.ofSeconds(60)) = LiveLink(
+private fun link(b: FakeBroker, alarmAfter: Duration = Duration.ofSeconds(60), serverName: String = NAME) = LiveLink(
     b.url,
-    NAME,
+    serverName,
     "dec-test",
     reconnectWait = Duration.ofMillis(50),
     connectionTimeout = Duration.ofMillis(500),
@@ -344,5 +348,61 @@ private fun floorGuard() = FakeBroker().use { b ->
         Thread.sleep(300)
         check(refused()) { "a wrong subject was accepted while down" }
         check(b.pubs.all { it.subject == good.subject }) { "something else went out" }
+    }
+}
+
+private fun ownEdgeSetting() {
+    val busan = "dec-kr-busan"
+    val floor = listOf(busan, "dec-kr-seoul")
+    fun refused(raw: String, stores: List<String> = floor) = check(OwnEdges.problems(raw, stores).isNotEmpty()) { "accepted: $raw" }
+    check(OwnEdges.EDGES.keys == setOf(busan)) { "only Busan has its own edge: ${OwnEdges.EDGES.keys}" }
+    check(OwnEdges.EDGES.getValue(busan).let { it.port == 4224 && it.serverName == "edge-twin-busan" }) { "Busan's edge" }
+    check(OwnEdges.problems(null, floor).isEmpty() && OwnEdges.parse(null).isEmpty()) { "off by default" }
+    val good = "$busan=nats://192.168.55.29:4224"
+    check(OwnEdges.problems(good, floor).isEmpty()) { "${OwnEdges.problems(good, floor)}" }
+    check(OwnEdges.parse(good) == mapOf(busan to "nats://192.168.55.29:4224")) { "${OwnEdges.parse(good)}" }
+    refused("$busan=nats://192.168.55.29:4222")
+    refused("$busan=nats://192.168.55.29:4223")
+    refused("$busan=nats://192.168.55.29")
+    refused("$busan=")
+    refused(busan)
+    refused("dec-kr-seoul=nats://192.168.55.29:4224")
+    refused("dec-us-denver=nats://192.168.55.29:4224", listOf(busan, "dec-us-denver"))
+    refused("$good,nats://192.168.55.29:4222")
+    refused("$good,$busan=nats://192.168.55.29:4222")
+    refused(good, listOf("dec-kr-seoul"))
+}
+
+private fun bothEdges() = FakeBroker().use { shared ->
+    FakeBroker().use { own ->
+        own.name = "edge-twin-busan"
+        fun out(b: FakeBroker, name: String) = FloorPublisher(b.url, SubjectGuard("ten", listOf("site")), name, "t", link(b, serverName = name))
+        fun wire(id: String, type: String = "objLocation") = LiveFloorFeed.Wire("m8trx.ten.site.xovis.$type", id.toByteArray(), type, "ann")
+        FloorOutlets(out(shared, NAME), out(own, "edge-twin-busan")).use { o ->
+            check(o.publish(wire("a"))) { "not sent" }
+            waitUntil("both edges to have it") { shared.payloads() == listOf("a") && own.payloads() == listOf("a") }
+
+            own.stop()
+            waitUntil("the shared edge while the own edge is down") { o.publish(wire("b")) && "b" in shared.payloads() }
+            // ann leaves while her store's edge is away: the shared edge hears it at once, the own edge when it is back
+            check(o.publish(wire("gone", "objEviction"))) { "the shared edge missed the eviction" }
+
+            own.name = "edge-itx-office"
+            own.start()
+            Thread.sleep(500)
+            check(own.pubs.none { it.server == "edge-itx-office" }) { "published to a server with another name" }
+            own.stop()
+            own.name = "edge-twin-busan"
+            own.start()
+            waitUntil("the late eviction on the own edge") { "gone" in own.payloads() }
+            check("b" !in own.payloads()) { "an old position was replayed" }
+            waitUntil("the own edge again") { o.publish(wire("c")) && "c" in own.payloads() }
+
+            own.hung = true
+            val (_, ms) = timed { repeat(3_000) { check(o.publish(wire("d$it"))) { "the shared edge dropped d$it" } } }
+            check(ms < 2_000) { "a hung own edge held the feed for $ms ms" }
+            waitUntil("all of it on the shared edge") { "d2999" in shared.payloads() }
+            check(shared.pubs.all { it.server == NAME }) { "the shared edge changed" }
+        }
     }
 }
