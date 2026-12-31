@@ -48,7 +48,7 @@ private val log = LoggerFactory.getLogger("com.m8trx.twin.behavior.BehaviorHisto
  * live backfill against (requirement 7: the oracle can dump expected per-fixture totals).
  *
  * **It sends nothing.** A live backfill through the platform's own paths waits on two things this round cannot
- * supply: the re-measure of whether those paths honor a past timestamp (`behaviorBackdateProbe`, and TWIN-REQ-008
+ * supply: the re-measure of whether those paths honor a past timestamp (TWIN-REQ-008
  * if they do not), and Bob's go. `M8TRX_HISTORY_LIVE=true` is refused with that reason rather than half-built.
  *
  * Env: `M8TRX_BEHAVIOR_SITE` (dec-us-denver) · `M8TRX_HISTORY_TODAY` (today at the site) · `M8TRX_HISTORY_DAYS`
@@ -60,7 +60,7 @@ fun main() {
     if (System.getenv("M8TRX_HISTORY_LIVE")?.toBoolean() == true) {
         log.error(
             "REFUSING M8TRX_HISTORY_LIVE=true: a live backfill waits on (1) the past-timestamp re-measure " +
-                "(behaviorBackdateProbe → TWIN-REQ-008 if a path ignores occurred_at/ts) and (2) Bob's go. Record mode only in round 1.",
+                "(TWIN-REQ-008 if a path ignores occurred_at/ts) and (2) Bob's go. Record mode only in round 1.",
         )
         exitProcess(2)
     }

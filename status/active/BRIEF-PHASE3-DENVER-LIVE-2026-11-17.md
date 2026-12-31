@@ -52,7 +52,7 @@ Slack on start/stop/failure, refusing to run alongside the hourly pass for the s
 - **Weekly:** every Monday before open it pushes the next period's planogram and runs the count steps (2c).
 
 ## 3. The gap ledger, first edition
-After the first full live day, `storeDayGapCheck` (read-only) compares the truth ledger with what the platform shows, through
+After the first full live day, a read-only check (the `storeDayGapCheck` design stub was removed 2026-12-30) compares the truth ledger with what the platform shows, through
 Connect reads where they exist (`/compliance/state`, tasks query, spatial identity), and lists what it could not read.
 - Signals: sales per fixture, sales per item on a fixture, impressions, dwell, interactions, flows, on hand vs plan.
 - Each is classified as **captured · captured wrong · not captured · no surface**.

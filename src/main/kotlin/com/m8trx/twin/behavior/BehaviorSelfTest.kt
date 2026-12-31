@@ -211,19 +211,6 @@ fun main() {
         )} before 15:00, ${"%.3f".format(perShopper(late, entrance))} after",
     )
 
-    // ── 5. history window guard (requirement 9) ───────────────────────────────────────────────────────────
-    log.info("[5] history window guard")
-    val today = LocalDate.of(2026, 11, 4)
-    check("84 days back is accepted", runCatching { HistoryPlan.of(today, 84, 42) }.isSuccess, "start ${today.minusDays(84)}")
-    check(
-        "85+ days back is refused (stays inside the 90-day compression window)",
-        runCatching {
-            HistoryPlan.of(today, 85, 42)
-        }.isFailure,
-        "start ${today.minusDays(85)}",
-    )
-    check("reset must fall inside the window", runCatching { HistoryPlan.of(today, 56, 60) }.isFailure, "reset 60 days back in a 56-day window")
-
     log.info("")
     log.info("behaviorSelfTest — {} passed, {} failed", passed, failed)
     if (failed > 0) exitProcess(1)

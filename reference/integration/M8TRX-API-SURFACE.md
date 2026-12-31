@@ -97,7 +97,7 @@ The service-principal Bearer plane is **live-verified** (services #51/#52, closi
 
 | # | Atom | Layer | Route | Body / Response | Auth | Idempotency | Notes |
 |---|------|-------|-------|-----------------|------|-------------|-------|
-| 29 | `inventoryItemsDetails` | REST | `POST /api/v2/inventory/items/details` | `{ epcs:[String] }` → `[{ epc, itemId:UUID, sku, attribs:Object, attribsType, state, imageUrl }]` (one element per resolved EPC; unknown EPCs omitted) | Bearer — `inventory:read` | Idempotent read | **Read-side self-verify** — twin reads its own item state back after firing (e.g. confirm `state=sold` post-sale) with **zero psql**. Code-verified live 2026-06-30 vs M8trxDemo (20/20 recent sales read back `sold`); the closed-loop check behind the `connectSelfVerify` task |
+| 29 | `inventoryItemsDetails` | REST | `POST /api/v2/inventory/items/details` | `{ epcs:[String] }` → `[{ epc, itemId:UUID, sku, attribs:Object, attribsType, state, imageUrl }]` (one element per resolved EPC; unknown EPCs omitted) | Bearer — `inventory:read` | Idempotent read | **Read-side self-verify** — twin reads its own item state back after firing (e.g. confirm `state=sold` post-sale) with **zero psql**. Code-verified live 2026-06-30 vs M8trxDemo (20/20 recent sales read back `sold`); the closed-loop check (first run by the since-removed `connectSelfVerify` task) |
 
 This closes C1/OI-1: twin's webhook-plane generators are now self-validating through the public read API, no psql. (The earlier blocker — no self-serve scoped-Bearer mint; `/api/v2/connect/credentials` = `501 @MvpStub` — was resolved core-side by un-stubbing service-key issuance.)
 

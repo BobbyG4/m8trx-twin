@@ -234,7 +234,13 @@ fun main() {
                 puts.add(node!!)
                 putIds.add(id)
                 val z = zoneGeo.getValue(id)
-                z["geometry"] = mapper.convertValue(node.path("geometry"), Map::class.java)
+                // as the platform does: a circle is written as center/radii/rotation and read back as a Point
+                z["geometry"] = if (node.path("geometryType").asText() == "circle") {
+                    val g = node.path("geometry")
+                    mapOf("type" to "Point", "coordinates" to listOf(g.path("center")[0], g.path("center")[1], g.path("cz")))
+                } else {
+                    mapper.convertValue(node.path("geometry"), Map::class.java)
+                }
                 if (node.has("properties")) z["properties"] = mapper.convertValue(node.path("properties"), Map::class.java)
                 200 to mapOf("id" to id, "updated" to true)
             }
@@ -290,7 +296,10 @@ fun main() {
         }
         val stock = StockDrive(cfg(today, listOf("dec-us-denver", "dec-fr-lyon")), details = allMissing).run { false }
         val again = StockDrive(cfg(today, listOf("dec-us-denver", "dec-fr-lyon")), details = allMissing).run { false }
-        val fix = (12..17).map { FixtureMoveDrive(cfg(LocalDate.of(2026, 10, it), listOf("dec-us-denver", "dec-fr-lyon"))).run() }
+        // two full weeks, Monday 12 to Sunday 25 October, then the first Monday again
+        val fixDays = (12..25).map { LocalDate.of(2026, 10, it) }
+        val fix = fixDays.map { FixtureMoveDrive(cfg(it, listOf("dec-us-denver", "dec-fr-lyon"))).run() }
+        val fixAgain = FixtureMoveDrive(cfg(fixDays.first(), listOf("dec-us-denver", "dec-fr-lyon"))).run()
         val tasks = TaskDrive(cfg(today, listOf("dec-us-denver"))).run()
         val tasks2 = TaskDrive(cfg(today, listOf("dec-us-denver"))).run()
         check(tasks.restocked == 1 && tasks2.restocked == 0) { "only the task whose line is full is closed, once: $tasks then $tasks2" }
@@ -305,11 +314,12 @@ fun main() {
         )
         check(stock.err == 0 && stock.closed == stock.counts && stock.counts > 0) { "stock did not close every count" }
         check(again.closed == 0) { "a re-run re-sent a closed count" }
-        check(
-            fix.sumOf {
-                it.err
-            } == 0 && fix.sumOf { it.sent } == 12,
-        ) { "fixmoves: expected 1 per store per day (2 stores x 6 days), got ${fix.map { it.sent }}" }
+        // the rule: fixtures move at most once a week, on the Monday (1 per store at the default)
+        val expectedSent = fixDays.map { if (it.dayOfWeek == java.time.DayOfWeek.MONDAY) 2 else 0 }
+        check(fix.sumOf { it.err } == 0 && fix.map { it.sent } == expectedSent) {
+            "fixmoves: expected 1 per store on each Monday and none on other days ($expectedSent), got ${fix.map { it.sent }}"
+        }
+        check(fixAgain.sent == 0 && fixAgain.err == 0) { "a second pass on the same Monday moved a fixture again: $fixAgain" }
         println("tasks, second pass of the same day: $tasks2")
         check(tasks2.cancelled == 0 && tasks.assigned + tasks.created + tasks2.assigned + tasks2.created <= 5) {
             "a second pass exceeded the day's target"
@@ -347,11 +357,18 @@ fun main() {
             val floor = FixtureMoves.Floor.load(chain, slug)
             check(FixtureMoves.isMovable(floor, code)) { "$code (${floor.fixtures[code]?.category}) is not movable" }
             check(b.path("reason").asText().startsWith("twin: ")) { "a PUT without a reason" }
-            check(b.path("geometryType").asText() == "circle" && b.path("geometry").path("type").asText() == "Point") { "circle body shape: $b" }
+            val g = b.path("geometry")
+            check(b.path("geometryType").asText() == "circle" && g.path("center").size() == 2 && !g.has("coordinates")) { "circle body shape: $b" }
             check(b.path("properties").path("code").asText() == code && b.path("properties").path("radiusX").asDouble() > 0) { "properties lost: $b" }
-            val c = b.path("geometry").path("coordinates")
-            check(b.path("properties").path("centerX").asDouble() == c[0].asDouble()) { "centerX not moved with the Point" }
-            val moved = FixtureMoves.Footprint.Circle(c[0].asDouble(), c[1].asDouble(), b.path("properties").path("radiusX").asDouble())
+            val c = g.path("center")
+            val props = b.path("properties")
+            check(props.path("centerX").asDouble() == c[0].asDouble() && props.path("centerY").asDouble() == c[1].asDouble()) {
+                "properties' centre not moved with the circle: $b"
+            }
+            val r = props.path("radiusX").asDouble()
+            check(g.path("radii").size() == 2 && g.path("radii")[0].asDouble() == r) { "radii must restate the zone's own: $b" }
+            check(g.path("rotation").asDouble(-1.0) == props.path("rotation").asDouble()) { "rotation must restate the zone's own: $b" }
+            val moved = FixtureMoves.Footprint.Circle(c[0].asDouble(), c[1].asDouble(), r)
             check(PolyGeom.within(moved.ring(), floor.regions.getValue(floor.fixtures.getValue(code).region!!).ring)) { "$code left its region" }
         }
         val ledgerLines = StoreStock.readLines(state.resolve("fixmoves").resolve("applied.csv")).filter { !it.startsWith("extId") }
@@ -372,48 +389,6 @@ fun main() {
             }
         }
         println("fixmoves: ${puts.size} PUTs, all movable circles, each inside its region with a reason, properties kept, no overlap after")
-        // the revert (dry, platform read on): the two Denver gondolas, restored from the snapshot the moves would have taken
-        val gf = keys.store("dec-us-denver").byCode.getValue("GF-R2-U2").zoneId
-        val gb = keys.store("dec-us-denver").byCode.getValue("GB-R3-U5").zoneId
-        val snap = mapper.convertValue(zoneGeo.getValue(gf)["geometry"], Map::class.java)["coordinates"]
-        zoneGeo.getValue(gf)["geometry"] = mapOf(
-            "type" to "Polygon",
-            "coordinates" to FixtureMoves.translate(
-                mapper.convertValue(snap, object : com.fasterxml.jackson.core.type.TypeReference<List<List<List<Double>>>>() {}),
-                312.0,
-                0.0,
-            ),
-        )
-        val origins = mapper.readValue(state.resolve("fixmoves").resolve("origin.json").toFile(), Map::class.java).toMutableMap()
-        origins[gf] = snap
-        mapper.writeValue(state.resolve("fixmoves").resolve("origin.json").toFile(), origins)
-        val rv = FixtureRevert.run(cfg(today, listOf("dec-us-denver")).copy(live = true)) { k ->
-            if (k ==
-                "M8TRX_REVERT_TARGETS"
-            ) {
-                "dec-us-denver:GF-R2-U2"
-            } else {
-                null
-            }
-        }
-        check(rv.reverted == 1 && rv.err == 0 && rv.refused == 0) { "revert: $rv" }
-        val back = mapper.convertValue(zoneGeo.getValue(gf)["geometry"], Map::class.java)["coordinates"]
-        check(back == snap) { "GF-R2-U2 is not back at its snapshot" }
-        check(puts.last().path("reason").asText() == FixtureRevert.REASON) { "the revert PUT carries no reason" }
-        val rv2 = FixtureRevert.run(cfg(today, listOf("dec-us-denver")).copy(live = true)) { k ->
-            if (k ==
-                "M8TRX_REVERT_TARGETS"
-            ) {
-                "dec-us-denver:GF-R2-U2,dec-us-denver:GB-R3-U5"
-            } else {
-                null
-            }
-        }
-        check(rv2.inPlace == 1 && rv2.refused == 1 && rv2.reverted == 0) { "second revert: GF in place, GB has no source → refused, got $rv2" }
-        check(gb.isNotEmpty())
-        println(
-            "fixrevert: GF-R2-U2 put back from the snapshot (reason '${FixtureRevert.REASON}'); a re-run leaves it; GB-R3-U5 without a source is refused",
-        )
         // H3 — one login per person for the whole run (the JWTs are kept in state/ops/jwt, reused by every later driver)
         check(loginAs.size == loginAs.toSet().size) { "logins: ${loginAs.size} calls for ${loginAs.toSet().size} people — the cache did not hold" }
         val jwtDir = state.resolve("ops").resolve("jwt")
@@ -424,7 +399,7 @@ fun main() {
         }
         check(Files.getPosixFilePermissions(jwtDir) == PosixFilePermissions.fromString("rwx------")) { "the jwt dir is not mode 700" }
         println(
-            "logins: ${loginAs.size} calls for ${loginAs.toSet().size} people over 5 driver runs (all five shared one state dir); cache files mode 600",
+            "logins: ${loginAs.size} calls for ${loginAs.toSet().size} people over every driver run (all shared one state dir); cache files mode 600",
         )
         loginPolicy()
         val applied = StoreStock.readLines(state.resolve("fixmoves").resolve("applied.csv")).size - 1

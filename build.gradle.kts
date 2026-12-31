@@ -47,35 +47,8 @@ tasks.register<JavaExec>("connectOutboundReceiver") {
 // Offline self-tests for the M8TRX Connect simulators (CORE-REQ-003) — no core dependency.
 tasks.register<JavaExec>("connectSelfTest") {
     group = "verification"
-    description = "Run the M8TRX Connect simulator offline self-tests (HMAC, DTO casing, OutboundReceiver loopback)."
+    description = "Run the M8TRX Connect simulator offline self-tests (HMAC, DTO casing, sender plans and guards)."
     mainClass.set("com.m8trx.twin.connect.ConnectHarnessKt")
-    classpath = sourceSets["main"].runtimeClasspath
-    javaLauncher.set(
-        javaToolchains.launcherFor {
-            languageVersion.set(JavaLanguageVersion.of(21))
-        },
-    )
-}
-
-// Live smoke — fire one sale_event at the configured Connect webhook (env-driven; reads M8TRX_* vars).
-tasks.register<JavaExec>("connectLiveSmoke") {
-    group = "verification"
-    description = "Fire one live sale_event at the configured Connect webhook through the twin's WebhookClient."
-    mainClass.set("com.m8trx.twin.connect.ConnectLiveSmokeKt")
-    classpath = sourceSets["main"].runtimeClasspath
-    javaLauncher.set(
-        javaToolchains.launcherFor {
-            languageVersion.set(JavaLanguageVersion.of(21))
-        },
-    )
-}
-
-// Multi-site behavioral smoke (BACKEND S188 hand-off) — fires TWO sale_events: a normal EPC sale
-// (→ PROCESS) and an unknown external store_id (→ QUARANTINE + unmapped integration_site_xref row).
-tasks.register<JavaExec>("connectMultiSiteSmoke") {
-    group = "verification"
-    description = "Fire the multi-site smoke pair (normal EPC → PROCESS, store_id SMOKE-9999 → QUARANTINE) at the Connect webhook."
-    mainClass.set("com.m8trx.twin.connect.MultiSiteSmokeKt")
     classpath = sourceSets["main"].runtimeClasspath
     javaLauncher.set(
         javaToolchains.launcherFor {
@@ -104,19 +77,6 @@ tasks.register<JavaExec>("connectScanSweep") {
     group = "verification"
     description = "Plan/drive a multi-site RFID scan-presence stream (§6 POST /scans). Dry-run unless M8TRX_SCAN_LIVE=true."
     mainClass.set("com.m8trx.twin.connect.ScanStreamKt")
-    classpath = sourceSets["main"].runtimeClasspath
-    javaLauncher.set(
-        javaToolchains.launcherFor {
-            languageVersion.set(JavaLanguageVersion.of(21))
-        },
-    )
-}
-
-// Self-verify (Connect §6 read-side) — read back EPC state via the Bearer (inventory:read); read-only.
-tasks.register<JavaExec>("connectSelfVerify") {
-    group = "verification"
-    description = "Read back server-side EPC state (sold/in_stock) via /api/v2/inventory/items/details — closes the loop, fires nothing."
-    mainClass.set("com.m8trx.twin.connect.ConnectSelfVerifyKt")
     classpath = sourceSets["main"].runtimeClasspath
     javaLauncher.set(
         javaToolchains.launcherFor {
@@ -460,10 +420,10 @@ tasks.register("offlineSelfTest") {
 
 // ── Store model, Phase 1 (all ten stores): profile, fixture kits, demand, planogram v2, stock to plan — files only ─────────
 // Python 3 stdlib; reads and writes nothing outside the repo, talks to no server. Rebuilds the model twice to prove
-// byte-identical output, checks the committed files, and that no file the live box reads differs from origin/main.
+// byte-identical output, and checks the committed files.
 tasks.register<Exec>("storeModelSelfTest") {
     group = "verification"
-    description = "Offline: store model self-test for all ten stores (kits, demand, planogram v2, stock plan, determinism, live files untouched)."
+    description = "Offline: store model self-test for all ten stores (kits, demand, planogram v2, stock plan, determinism)."
     workingDir = projectDir
     commandLine("python3", "scripts/store_model_selftest.py")
 }
@@ -516,7 +476,7 @@ opsTask(
     "com.m8trx.twin.ops.DemoStepsStubRunKt",
     "Offline: drive the three steps' LIVE paths against a local stub HTTP server; prints the request shapes.",
 )
-tasks.named("offlineSelfTest") { dependsOn("demoStepsSelfTest") }
+tasks.named("offlineSelfTest") { dependsOn("demoStepsSelfTest", "demoStepsStubRun") }
 
 // ── The people plane LIVE (2026-10-14): wall-clock pace × speed, each store on its own local day ─────────────────────
 // SAFE BY DEFAULT — dry run (plans every requested store, prints the rates, the cap and the first 60 s of events for
@@ -577,11 +537,6 @@ behaviorTask(
     "behaviorDrive",
     "com.m8trx.twin.behavior.BehaviorDriveKt",
     "Drive a slice of a simulated day: positions → twin edge :4223 (interlocked), baskets → Connect sale_event. RECORD unless M8TRX_BEHAVIOR_LIVE=true.",
-)
-behaviorTask(
-    "behaviorBackdateProbe",
-    "com.m8trx.twin.behavior.BackdateProbeKt",
-    "Req 9 re-measure: one backdated episode to the twin edge (+ one backdated sale_event if keyed). Dry-run unless M8TRX_PROBE_LIVE=true.",
 )
 
 // ── Store day, Phase 2a-2b (ten stores): stock-aware shoppers + staff + deliveries → a wire plan and a truth ledger ─────────
@@ -659,11 +614,6 @@ storeOpsTask(
     "storeOpsLiveDryRun",
     "com.m8trx.twin.storeops.StoreOpsLiveKt",
     "Dry run of the live ops driver against a simulated clock: a store-day sent in plan order, ordering asserted, would-send.jsonl under out/store-ops/. Sends nothing.",
-)
-storeOpsTask(
-    "storeDayGapCheck",
-    "com.m8trx.twin.storeops.StoreDayGapCheckKt",
-    "Read-only design: print the gap ledger's planned check list (signal -> platform read surface or 'no surface') and write the template. No network.",
 )
 storeOpsTask(
     "storeDayReceiveProbe",
