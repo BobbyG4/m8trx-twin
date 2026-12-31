@@ -739,3 +739,13 @@ storeOpsTask(
     "com.m8trx.twin.storeops.WeeklyPlanRenewalKt",
     "One pass of the weekly plan renewal over the ten sites: sends a site's current week's plan if it was never sent, exits 1 if any site has none in force. Read-only unless M8TRX_RENEWAL_LIVE=true.",
 )
+storeOpsTask(
+    "substituteSalesList",
+    "com.m8trx.twin.connect.SubstituteSalesListKt",
+    "Offline, read only: every substituted unit the dated stream sold at the six general-goods sites, rebuilt from a COPY of the box ledger (M8TRX_SUBLIST_STATE): receipt, item tag, price sent, price wanted, date; per-site CSV + summary under out/substitute-sales/. Sends nothing.",
+)
+storeOpsTask(
+    "streamDayReport",
+    "com.m8trx.twin.connect.StreamDayReportKt",
+    "Offline, read only: one date's real stream sales vs plan per site (six general-goods sites + Paris) from a COPY of the box ledger (M8TRX_DAYREPORT_STATE, M8TRX_DAYREPORT_DATE): sold vs planned, substitutes, out-of-band, lost, \$2,000+ units. TSV under out/stream-day-report/. Sends nothing.",
+)
