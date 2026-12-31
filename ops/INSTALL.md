@@ -369,3 +369,35 @@ sudo systemctl enable --now m8trx-twin-weekly-plan.timer
 ```
 
 Off: `sudo systemctl disable --now m8trx-twin-weekly-plan.timer`. By hand for one site: `weeklyPlanSend` (dry by default). Log: `$OPS/log/weekly-plan.log`.
+
+## Sales history repair: void, then return to the DC (`saleVoidSend`, `dcReturnSend`, 2026-12-31; by hand, on Bob's word)
+
+Plan: `status/briefs/PLAN-SALES-HISTORY-REPAIR-2026-12-30.md`. One site per run. Both are dry by default and make no network call then. A void cannot be undone.
+
+**Credentials** (environment only): `M8TRX_CONNECT_API_BASE` (ends in `/server/api/v2`), `M8TRX_TWIN_SERVICE_BEARER`; the void also needs `M8TRX_CONNECT_WEBHOOK_BASE`, `M8TRX_TENANT_ID`, `M8TRX_CONNECT_INTEGRATION_SLUG`, `M8TRX_TWIN_WEBHOOK_KEY`.
+
+**1. Void.** List: CSV without header, `site,epc,receipt,usd,main|early`.
+
+```
+export M8TRX_VOID_LIST=<list.csv> M8TRX_VOID_SITE=dec-fr-bordeaux            # group: M8TRX_VOID_GROUP=main (default) | early
+./gradlew saleVoidSend                                                       # dry: receipts, units, dollars, minutes, first bodies
+M8TRX_VOID_MAX_RECEIPTS=5 M8TRX_VOID_LIVE=true M8TRX_VOID_CONFIRM=dec-fr-bordeaux ./gradlew saleVoidSend   # the 5 smallest first
+M8TRX_VOID_LIVE=true M8TRX_VOID_CONFIRM=dec-fr-bordeaux ./gradlew saleVoidSend                             # the rest
+```
+
+- Pace `M8TRX_VOID_UNITS_PER_MIN` (60, at most 200). Stop file `$M8TRX_VOID_HOLD` (`/opt/m8trx/twin-ops/void-HOLD`), exit 6. Exit 1 halted, 3 refused.
+- Ledger `out/sale-void/<site>/ledger.jsonl` (`M8TRX_VOID_OUT`). Keep it: run again from the same folder to resume, and it is the return's input. A receipt is `done` only when the results route shows every unit restored; a unit already in stock is `done` without a send.
+- A receipt with a sale older than 89 days, or no date in its id, is left out and listed.
+- Halted on "sent with no answer": check the units, then `M8TRX_VOID_RESEND=<receipt ids>` sends again under the same void id. Halted on a failed or partial result: `M8TRX_VOID_SKIP=<receipt ids>` leaves those aside.
+
+**2. Return to the DC**, after the voids of the site are confirmed. The DC is a warehouse site; its uuid has no default.
+
+```
+export M8TRX_DCRETURN_SITE=dec-fr-bordeaux M8TRX_DCRETURN_DC_SITE_ID=<uuid> M8TRX_DCRETURN_LEDGER=out/sale-void/dec-fr-bordeaux/ledger.jsonl
+./gradlew dcReturnSend                                                       # dry
+M8TRX_DCRETURN_LIVE=true M8TRX_DCRETURN_CONFIRM=dec-fr-bordeaux ./gradlew dcReturnSend
+```
+
+- Instead of the ledger: `M8TRX_DCRETURN_EPCS=<file, one EPC a line>`. Orders of at most 500 (`M8TRX_DCRETURN_CHUNK`): create, pick, ship; never ships under. Stop file `dcreturn-HOLD`. Ledger `out/dc-return/<site>/ledger.jsonl`.
+- Every unit must be in stock at the site before an order is made; if one is not, the run halts and names it (leave it out with an EPC file).
+- The units then read `in_transit`. Receiving them at the DC is not done by this sender.
