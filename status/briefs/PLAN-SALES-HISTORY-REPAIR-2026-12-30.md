@@ -40,7 +40,7 @@ has no DC site to send to. The Twin has not tried that order yet.
 
 ## Steps
 
-1. Bob adds one DC site (type: warehouse) to the tenant.
+1. A DC site (type: warehouse) is added to the tenant. Bob agreed on 2026-12-31. The product has no way to create one yet: TWIN-REQ-008.
 2. Finish Bordeaux: void the other 397 receipts (486 units), then return all 491 units to the DC.
 3. Bob re-runs the sales rollup for Bordeaux, 21 Nov to 17 Dec, with his own login.
 4. Check Bordeaux: daily sales, stock per fixture, compliance score, restock tasks. Stop here and show Bob.

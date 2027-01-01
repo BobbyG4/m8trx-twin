@@ -1,6 +1,8 @@
 # Track: Twin
 
-**Last session:** Session 22 (2026-12-15→16, iMac, gmail seat) · ✅ **CORE-REQ-010 DONE twin-side.** Every received unit now gets a move (morning: receives, top-ups, due put-aways; quiet hours: hourly put-away timers ×10 on the box). One-off backlog put-away 12-16 00:09–06:46 UTC, site by site on Bob's go: **1,502 batches, 36,557 moved, 296 already there, 0 refused/unconfirmed**, all read back. Stopped 12-10/12-11 batches settled first, none re-sent blind. Denver 8,851 over target left to sell down (re-check 2026-12-23). Detail: STATUS § CORE-REQ-010. **Session notes:** [→](../session-notes/2026-12-16-session-22-core-req-010-put-away.md)
+**Last session:** Session 23 (2026-12-16→2027-01-01, iMac, gmail seat) · ✅ **CLOSED; the lane continues in the CLI on the MacBook, same seat.** `main` code at `7f2cd07`; the box runs `6290467`. **Read first:** [handover](../active/twin/HANDOVER-MACBOOK-2027-01-01.md) (state, to-do list, rules). **Session notes:** [→](../session-notes/2027-01-01-session-23-plans-sales-repair-reconnect-people-feed.md)
+
+**Prev session:** Session 22 (2026-12-15→16, iMac, gmail seat) · ✅ **CORE-REQ-010 DONE twin-side.** Every received unit now gets a move (morning: receives, top-ups, due put-aways; quiet hours: hourly put-away timers ×10 on the box). One-off backlog put-away 12-16 00:09–06:46 UTC, site by site on Bob's go: **1,502 batches, 36,557 moved, 296 already there, 0 refused/unconfirmed**, all read back. Stopped 12-10/12-11 batches settled first, none re-sent blind. Denver 8,851 over target left to sell down (re-check 2026-12-23). Detail: STATUS § CORE-REQ-010. **Session notes:** [→](../session-notes/2026-12-16-session-22-core-req-010-put-away.md)
 
 **Prev session:** Session 20 (2026-11-17→22) · ✅ **CLOSED on the Mac; the lane continues as the box session `twin-box`** (tmux `twin` on 192.168.55.31, from 2026-11-22 10:17 KST). Store realism: ledger = platform, 7 of 9 rebuilds, people history for 7 stores, Busan live floor, daily delivery timers ×8. **Read first:** `status/active/twin/HANDOVER-BOX-2026-11-22.md`. **Session notes:** [→](../session-notes/2026-11-22-session-20-store-realism-restocks-delivery-box-handover.md)
 
@@ -101,7 +103,9 @@ export M8TRX_DAY_LIVE=true                                # omit for dry-run
 
 ## Current State
 
-**S22 (2026-12-16) — current:** `main` = `959c55d` (+ this docs branch); the box clone pulled to `959c55d`. New on the box: `m8trx-twin-putaway@.service` + ten `m8trx-twin-putaway-<slug>.timer` (Mon..Sat for France and NYC, 09..21:30:30 site-local), enabled 12-16 ~03:23 UTC.
+**S23 (2027-01-01) — current:** `main` = code `7f2cd07` plus the session 23 documents. The box clone and the live program are at `6290467` (live since 2026-12-31 23:11 KST, healthy at 18:11 on 1 January); `7f2cd07` is not on the box. Running there: live program (Denver, Busan floor), hourly pass, people ×4 groups, deliveries ×10, put-aways ×10, weekly plans, live check, digest. Not merged: `feat/sale-void-return-senders`.
+
+**S22 (2026-12-16) — historical:** `main` = `959c55d` (+ this docs branch); the box clone pulled to `959c55d`. New on the box: `m8trx-twin-putaway@.service` + ten `m8trx-twin-putaway-<slug>.timer` (Mon..Sat for France and NYC, 09..21:30:30 site-local), enabled 12-16 ~03:23 UTC.
 
 **S20 (2026-11-22) — historical:** `main` = the S20 session-end commit; the box clone `/opt/m8trx/twin` tracks `main`. Deployed on the box: live plane (`$OPS/live-dist`, restarted 2026-11-22 08:58 KST with #59: Denver generator + Busan floor), hourly pass, people ×4, daily delivery ×8 (#61/#62). Lane owner: box session `twin-box`. Source of truth for running state: the box handover § 4–6 and the plan's § 12.17.
 
@@ -143,6 +147,12 @@ export M8TRX_DAY_LIVE=true                                # omit for dry-run
 - **`reference/data/chain/EXPANSION-PLAN.md`** — Wave 2 (10 international stores, varied layouts) — folds in the onboarding-baseline thread (`status/active/ONBOARDING-BASELINE-HANDOFF-2026-06-03.md`).
 - **`reference/data/chain/ACTIVITY-PLAN.md`** — Phase-2 dynamic layer + Connect simulator + reset-to-opening-state.
 - **`reference/data/chain/SEED-PLAYBOOK.md`** — reusable recipe + the 5 backend corrections (read before re-seeding).
+
+## Open Work — top of queue (S23, 2027-01-01)
+
+The full list is § 3 of the [handover](../active/twin/HANDOVER-MACBOOK-2027-01-01.md). In order: Busan's second edge on the box (core's pins answer, then Bob) · the first weekly plan run, Mon 4 Jan · the sales repair, paused on TWIN-REQ-008 · Bob's merge of the void senders and Busan's border · Denver to the walking feed on core's date.
+
+**Blocked on core:** TWIN-REQ-008 (create a DC site), filed 2026-12-31; checked by core, waiting for Bob's word to build. CORE-REQ-011: one open question on live-map pins.
 
 ## Open Work — from S22 (2026-12-16)
 
@@ -252,6 +262,8 @@ export M8TRX_DAY_LIVE=true                                # omit for dry-run
 
 | Brief | Status | Blocks |
 |-------|--------|--------|
+| **TWIN-REQ-008** create a warehouse (DC) site | 📨 FILED, AWAITING ABSORPTION (2026-12-31); checked by core, waiting for Bob's word to build | Returning voided goods; the sales history repair |
+| CORE-REQ-011 walking people as test data (**inverse, core→twin**) | Items 1, 2 and 4 on `main` 2027-01-01 (item 2 off, not on the box); item 3 waits for core's date; one open question on live-map pins | Core's live test only |
 | TWIN-REQ-001 `fitting_room` → `try_on_zone` | ✅ ABSORBED (mig 127) | — |
 | CORE-REQ-010 received stock never put away (**inverse, core→twin**) | ✅ DONE twin-side 2026-12-16 — 36,557 moved + 296 already there on all ten sites; put-away timers live; main `959c55d` | — |
 | TWIN-REQ-002 `commerce_projection` writer | 📨 FILED, AWAITING ABSORPTION (2026-06-11) | Scripts 1, 3, 5 |
