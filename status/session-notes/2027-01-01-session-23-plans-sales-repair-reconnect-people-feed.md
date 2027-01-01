@@ -13,7 +13,13 @@
 | `6290467` 12-31 | Live feeds reconnect after an edge restart, and alert after 5 minutes down. **On the box since 23:11 KST** |
 | `7f2cd07` 01-01 | CORE-REQ-011 items 1, 2 and 4: answer key, Busan's own edge (off), Denver's two doors. **Not on the box** |
 
-Not merged: `feat/sale-void-return-senders` (`f6f244a`), `docs/twin-req-008` (`c42419d`).
+Not merged: `feat/sale-void-return-senders` (`f6f244a`). The two lines of `docs/twin-req-008` came in with this close, so that branch is no longer needed.
+
+## Decisions (Bob)
+
+- Undo the false sales by voiding them, one site first (Bordeaux), then return the goods to a DC site. Never fake data.
+- French deliveries on 1 January may run; leave it simple.
+- Busan's people go to both edges, port 4224 for Busan only; ask him before it goes on the box.
 
 ## Found out
 

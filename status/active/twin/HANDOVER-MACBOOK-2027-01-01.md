@@ -33,7 +33,7 @@ Read this first, then `CLAUDE.md`. The iMac session stops writing when this land
 1. **Busan's second edge on the box** (after the pins answer). Pull `main`, add the setting, restart the live program between about 22:30 and 02:00 KST (both sites closed), check both links in the log, then look at Busan's map. Bob said: "Ask me before putting it on the box."
 2. **Busan's border at y 5,500:** move it 400 mm? Core measured 88% right today and about 96% after. It changes the platform and our `layout.json` on the same day, and core writes the coordinates. The new line should be clear of where people stand at PE-02 and PW-02.
 3. **A DC site** for returns. Core checked TWIN-REQ-008: the product cannot create one today; it is a small server and web change, and core has asked Bob whether to build it. Bordeaux is paused until then.
-4. **Merge two branches?** `feat/sale-void-return-senders` (the void and return senders, off by default) and `docs/twin-req-008` (two lines of status).
+4. **Merge `feat/sale-void-return-senders`?** The void and return senders, off by default.
 5. Is Busan's map still showing about 20 people who do not move? (Only Bob can see it.)
 6. Old agent worktrees on the iMac: remove them? Nothing in them is missing from `main` or GitHub.
 

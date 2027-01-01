@@ -11,7 +11,7 @@
 1. **Busan's second edge on the box** (CORE-REQ-011 item 2): needs core's answer on double pins, then Bob's word.
 2. **Mon 4 Jan, first real weekly plan run:** watch it from 00:05 KST, then count leftover restock tasks.
 3. **Sales history repair:** paused until the tenant has a DC site (TWIN-REQ-008). First void limit 20 January (Lille).
-4. **Bob to decide:** Busan's border (400 mm), and merging `feat/sale-void-return-senders` and `docs/twin-req-008`.
+4. **Bob to decide:** Busan's border (400 mm), and merging `feat/sale-void-return-senders`.
 5. **Denver to the walking feed** (item 3): on core's date only.
 
 ## ▶ CORE-REQ-011 — walking people as test data for people movement (2027-01-01) — items 1, 2 and 4 BUILT, on `main`
@@ -460,6 +460,7 @@ infra/core — the twin does not touch `.29`).
 |---|---|---|
 | **TWIN-REQ-007 — shopper behavior simulation for draft scoring** — **inverse, core→twin** (`m8trx-shared/twin/requirements/TWIN-REQ-007-behavior-simulation-for-draft-scoring.md`, filed 2026-11-03) | **FILED, AWAITING ABSORPTION** → picked up 2026-11-04 on `claude/behavior-simulation-req-007-837f10`, DRAFT PR [#21](https://github.com/BobbyG4/m8trx-twin/pull/21); round 1 results `status/RESULTS-TWIN-REQ-007-ROUND-1-2026-11-04.md` (built + self-tested 35/0; one live hour on the twin edge; backfill waits on Bob's go and the past-timestamp re-measure). Inventory (step 0, the gap list of record): `status/INVENTORY-TWIN-REQ-007-2026-11-04.md` — 1 of 10 met, 4 partly, 5 absent on `main`. | Core's planogram round 6 (draft scoring) |
 | **CORE-REQ-010 — received stock is never put away** — **inverse, core→twin** (`m8trx-shared/twin/requirements/CORE-REQ-010-received-stock-is-never-put-away.md`, filed 2026-12-15) | ✅ **DONE twin-side 2026-12-16** — backlog put away on all ten sites (36,557 moved, 296 already there, 1,502/1,502 batches confirmed); put-away timers live; main `959c55d`. DB confirmation ≈ 0 on no fixture is Backend/Web's | — |
+| **TWIN-REQ-008 — create a warehouse (DC) site** (`m8trx-shared/twin/requirements/TWIN-REQ-008-create-a-warehouse-site.md`, filed 2026-12-31) | **FILED, AWAITING ABSORPTION** | Returning voided goods to a DC; the rest of the Bordeaux sales history repair |
 | **CORE-REQ-011 — walking people as test data** — **inverse, core→twin** (`m8trx-shared/twin/requirements/CORE-REQ-011-walking-people-feed-as-test-data.md`, filed 2026-12-31) | **Items 1, 2 and 4 BUILT 2027-01-01** on `main`, not on the box; item 2 is off until Bob says so; item 3 waits for core's date. Answer and one open question: the section near the top. | Core's live test only |
 | TWIN-REQ-001 `fitting_room` → `try_on_zone` | ABSORBED 2026-05-09 | — |
 | TWIN-REQ-002 `commerce_projection` writer | **FILED, AWAITING ABSORPTION** (2026-06-11) | Scripts 1, 3, 5 |
