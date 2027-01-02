@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SHARED = ["-o", "ControlPath=" + os.environ.get("M8_BOX_SOCKET", "/private/tmp/claude-501/s/312236523153/scratchpad/cm")]  # an open box connection, if there is one
 SITE = "4283d78d-b32a-43de-892b-710268da1446"
 REF, NAME = "PLN-dec-kr-yongsan-january-2027", "Yongsan January plan"
-START, STOP = "2027-01-11", "2027-02-15"
+START, STOP = "2027-01-03", "2027-02-15"
 
 REMOTE = r'''
 import collections, json, re, sys, time, urllib.error, urllib.request
@@ -48,12 +48,14 @@ if MODE != "read":
     print(s, b[:300], flush=True)
     if s != 200 or '"accepted":true' not in b:
         sys.exit("REFUSED")
-for n in range(1 if MODE == "read" else 8):
+for n in range(1 if MODE == "read" else 12):
     if MODE != "read":
         time.sleep(5)
     s, b = call(env["M8TRX_CONNECT_API_BASE"] + "/compliance/state", json.dumps({"directive_ref": PLAN["external_directive_id"], "site_ref": PLAN["targets"][0]["site_id"]}).encode(), {"Authorization": "Bearer " + env["M8TRX_TWIN_SERVICE_BEARER"]})
     d = json.loads(b) if s == 200 else {}
-    if d.get("total_targets") == len(T) and d.get("resolved_targets") == len(T):
+    # midnight in Seoul is 15:00 UTC the day before: a re-send that only moves the date has the same lines, so wait for the date too
+    started = time.strftime("%Y-%m-%dT15:00:00Z", time.gmtime(time.mktime(time.strptime(PLAN["effective_date"], "%Y-%m-%d")) - time.timezone - 86400 + 43200))
+    if d.get("total_targets") == len(T) and d.get("resolved_targets") == len(T) and d.get("effective_date") == started:
         break
 if s != 200:
     sys.exit(f"read-back {s} {b[:400]}")
