@@ -7,7 +7,9 @@ One new store, set up through the web app by a tenant admin (Bob's sign-in, Clau
 | Step | When (KST) | Result |
 |---|---|---|
 | Create the site | 2027-01-02 17:12 | Done. Decathlon Yongsan, id `4283d78d-b32a-43de-892b-710268da1446`. Name, address, city, postcode, pin and time zone read back right. |
-| Spaces | | Not started |
+| Two spaces | 2027-01-02 | Done, both on floor 5. Sales Floor 214 m² (`6bf34027-dd46-43b0-b50c-11d5d63ffddd`), Back Room 11 m² (`f685a78d-56d4-4084-9398-e154cdcea890`). |
+| Real shape of both | 2027-01-02 | Done. Sales floor 18,750 x 12,000 mm with the back room's corner cut out; back room 5,500 x 2,000 mm. Saved, reloaded, areas read back 214 and 11 m². |
+| Fixtures and regions | | Not started |
 | Staff | | Not started |
 
 Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gil, I'Park Mall Fashion Park, 5th floor; Sunday to Thursday 10:30 to 20:30, Friday and Saturday 10:30 to 21:00.
@@ -33,7 +35,7 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 | 8 | New Site | Create took more than 3 seconds with only a small spinner. | Low | Say "Creating the site". The button is locked meanwhile, which is right. |
 | 9 | After creating | You stay on the list. Nothing says what to do next: spaces, floor, products, staff. | High | Open the new site with a short setup checklist. |
 | 10 | Site page | It says ACTIVE with no space, no staff and no stock. | Medium | A "Setting up" state until it is ready. |
-| 11 | Top bar | Opening Yongsan changed the site choice from "Decathlon Busan" to "2 sites", while the space beside it still said "Sales Floor", which Yongsan does not have. | Medium | Switch to the site opened, or leave the choice alone. |
+| 11 | Top bar | Opening a site or a space adds it to what was already chosen. After Busan we had "2 sites" and "3 spaces" while editing one space of Yongsan. | **High** | See "The top bar" below. |
 | 12 | Menu | Sites are under both "Sites" and "Manage, Site setup". Opening one from Site setup moved us to the other, and the Manage menu closed. | Medium | One place for sites. |
 | 13 | Site list | The time zone is cut off and Status, Spaces and Created are off the right side, with no sign of more columns. | Low | Shorten the address, keep status in view. |
 | 14 | Site page | Name and time zone can be edited on both Overview and Settings. | Low | One place. |
@@ -43,4 +45,54 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 | 18 | Add User | The button says Add User, the form says Invite User. It takes one person at a time by email, and there is no way here to add someone who already works at another site. | Medium | Pick existing people, and invite several at once. |
 | 19 | Add User | The form does not say which site the person will join. | Low | "Invite to Decathlon Yongsan". |
 
+| 20 | Space Management | The heading says only "Sales Floor". Busan and Yongsan were both ticked and both have a Sales Floor, so nothing in the editor itself says whose floor is being changed. | High | "Decathlon Yongsan, Sales Floor", always. |
+| 21 | Space Management | **No blueprint upload.** The viewer is still in the page (show, hide, move, fade, save position), but nothing lets you add the picture. Bob remembers it being there. | High | Bring it back first. See "The blueprint" below. |
+| 22 | Space Management | The fixture template button says "Templates (not built yet)". | High | Place a fixture from a template. |
+| 23 | New space | The size becomes a square: 214 m² came out as 14,628 x 14,628 mm. No real store is square, so every border is drawn again. | Medium | Ask for width and depth, or start from the blueprint. |
+| 24 | Polygon tool | **Finishing with Enter loses the whole drawing.** The same corners finished with a double click were kept. In the page's code, Enter appears to use an out-of-date save step. | High | Fix. |
+| 25 | Polygon tool | No hint how to finish. Clicking the first corner again, which most drawing tools accept, does not close the shape. | Medium | Close on the first corner, and show a one-line hint. |
+| 26 | Polygon tool | Two quick clicks at different places count as a double click and can end the drawing early (likely cause of our first failed try). | Low | Only count clicks at the same place. |
+| 27 | Polygon tool | Corners snap to 100 mm. Ours fall on 50s (18,750 and 13,250), so we drew it narrower and stretched it. A customer would not find that. | Medium | Type each corner's X and Y, or choose the snap step. |
+| 28 | New shape | A shape not yet saved shows a red "Could not load. No fixture matches that id in your tenant." | Medium | Show nothing until it is saved. |
+| 29 | Side panel | Going from Zones to Properties took a second click three times. | Low | Check; it may be the click that also selects the row. |
+| 30 | Border | Its name follows the tool ("Polygon") until it is saved. | Low | Name it Boundary at once. |
+
 Numbers 17 to 19 come from opening the forms and closing them; nothing was sent.
+
+## The top bar
+
+Bob's rule: the bar drives what you see. Today it only half does.
+
+**What we saw**
+- Changing the bar moves the editor. That part works.
+- Moving around the app does not move the bar; it adds to it. Choices pile up and never clear.
+- With "2 sites" and "3 spaces" the editor shows one space and does not say which store it belongs to.
+- With one site chosen, the bar says "All 2 spaces" while the editor shows only the Back Room.
+- In the list, the box ticks or unticks, but the name means "only this one". Clicking Busan's ticked name, to untick it, dropped Yongsan and put us on Busan's live floor. The word "only" shows faintly, and only on hover.
+
+**Why it matters:** a manager can change the wrong store's floor and not know it.
+
+**What we recommend**
+1. **One truth.** The bar, the heading and the page always name the same site and space. If they differ, it is a bug.
+2. **Opening replaces, never adds.** Opening Yongsan sets the bar to Yongsan. Only ticking in the bar itself adds.
+3. **The page decides how many.** Pages that change one thing (Space Management, a site's page, Planogram drafts) take one site and one space, and the list becomes pick-one. Pages that compare (Sales, Traffic, Stock) take many.
+4. **Come back to what you had.** Leaving an editing page gives back the earlier choice of several sites.
+5. **Say names, not counts.** "Yongsan, Busan" rather than "2 sites"; a count only from three up.
+6. **The whole row does one thing.** Click anywhere on it to tick or untick. "Only" is its own visible button.
+7. **Ask before switching with unsaved edits.** Not tested here; worth checking.
+
+Numbers 2, 3 and 1 fix most of it.
+
+## The blueprint
+
+Yongsan is a small store and still needs 93 fixtures and 6 regions. A large store would need many hundreds. Drawn one by one, that is not workable.
+
+**What we recommend, in order**
+1. **Upload a floor plan** (picture or PDF) for a space, right when the space is made.
+2. **Set the scale** by clicking two points and typing the real distance between them. The border can then be traced, and the size follows.
+3. **Draw on top of it.** The fade, lock and hide controls already exist.
+4. **Place from templates, in rows:** pick "gondola, 1,000 mm", say "10 in a row, 1,200 mm aisle", and get them named in order.
+5. **Load a fixture list** from a file (name, type, X, Y, width, depth). Chains already have this in their store planning tools.
+6. **Later: read the plan.** M8 proposes the walls and fixtures from the picture, and a person confirms them.
+
+Numbers 1 to 3 make it usable. Number 4 or 5 is what makes a large store possible.
