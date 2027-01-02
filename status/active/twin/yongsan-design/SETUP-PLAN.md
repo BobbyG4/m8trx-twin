@@ -70,7 +70,7 @@ The existing stores' files and the box are not touched until Bob says so.
 
 ## Staff
 
-Our proposal for a 225 m² store: 8 people. One store manager, one assistant manager, four sales associates, one cashier, one for stock. (Busan, at 420 m², has 15.)
+Our proposal for a 225 m² store: 8 people. One store manager, one assistant manager, four sales associates, one cashier, one for stock. (Busan, at 420 m², has 16.)
 
 The app adds people by email invitation, one at a time. The other stores' staff have made-up addresses and were loaded into the database, so none ever accepted an invitation. For a real test, Bob gives one or two mailboxes he can open: one manager, one staff member. Whether the other six are needed, and with what addresses, is his choice.
 
