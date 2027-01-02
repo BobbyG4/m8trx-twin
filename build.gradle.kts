@@ -682,6 +682,28 @@ storeOpsTask(
 tasks.named("offlineSelfTest") { dependsOn("reconcileSelfTest") }
 
 storeOpsTask(
+    "saleVoidSend",
+    "com.m8trx.twin.storeops.SaleVoidSendKt",
+    "Voids listed units of old substitute sales, one sale_void per receipt. DRY by default (no network). LIVE only with M8TRX_VOID_LIVE=true AND M8TRX_VOID_CONFIRM=<slug>. Env: M8TRX_VOID_LIST, _SITE, _GROUP, _MAX_RECEIPTS, _UNITS_PER_MIN (60, max 200), _OUT, _HOLD. Run-card: ops/INSTALL.md.",
+)
+storeOpsTask(
+    "dcReturnSend",
+    "com.m8trx.twin.storeops.DcReturnSendKt",
+    "Returns voided units from one site to a DC (hq_return: create, pick, ship). DRY by default (no network). LIVE only with M8TRX_DCRETURN_LIVE=true AND M8TRX_DCRETURN_CONFIRM=<slug>. Env: M8TRX_DCRETURN_SITE, _DC_SITE_ID, _LEDGER or _EPCS, _UNITS_PER_MIN, _OUT, _HOLD. Run-card: ops/INSTALL.md.",
+)
+storeOpsTask(
+    "saleVoidSelfTest",
+    "com.m8trx.twin.storeops.SaleVoidSelfTestKt",
+    "Offline (fake transport, fake clock): sale void sender switches, grouping, unit states, results, resume, 429, age, HOLD, pace.",
+)
+storeOpsTask(
+    "dcReturnSelfTest",
+    "com.m8trx.twin.storeops.DcReturnSelfTestKt",
+    "Offline (fake transport, fake clock): DC return sender switches, create/pick/ship, refusals, resume at each step, HOLD.",
+)
+tasks.named("offlineSelfTest") { dependsOn("saleVoidSelfTest", "dcReturnSelfTest") }
+
+storeOpsTask(
     "dailyDelivery",
     "com.m8trx.twin.storeops.DailyDeliveryMainKt",
     "Daily delivery (replaces what each store sold: receive + top-up before opening, put-away to the racks in the quiet hours; M8TRX_DELIVERY_PHASE=morning|putaway|backlog, backlog = the one-off put-away of received stock never put away). DRY by default (order, units, requests, top-up and put-away batches, quiet hours, minutes, first bodies, steady-state size; sends nothing). LIVE only with M8TRX_DELIVERY_LIVE=true AND M8TRX_DELIVERY_CONFIRM=<sites csv>; refuses after the store's opening unless M8TRX_DELIVERY_ALLOW_OPEN=true. Moves verified through the results route. Env: M8TRX_DELIVERY_SITES, _DATE, _OUT, M8TRX_STREAM_SOLD_LOG. Run under the shared lock. Run-card: ops/INSTALL.md.",
