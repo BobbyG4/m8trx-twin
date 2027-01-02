@@ -2,6 +2,8 @@
 
 One new store, set up through the web app by a tenant admin (Bob's sign-in, Claude at the keyboard) in the Decathlon demo account on dev.m8trx.com. Every snag is written down as met. **High** = wrong or lost data, or a step that cannot be done. **Medium** = slow or confusing. **Low** = polish.
 
+**Sent to core 2027-01-02:** TWIN-REQ-009 (number 21 and 31), TWIN-REQ-010 (11 and 20), TWIN-REQ-011 (24 to 28). The rest wait for the end of the run.
+
 ## Progress
 
 | Step | When (KST) | Result |
@@ -119,4 +121,4 @@ Checked 2027-01-02 in the app's files and on five pages, with both Yongsan space
 2. **Place a space** by dragging it against its neighbor or typing its X and Y. For Yongsan, the Back Room goes at X 13,250, Y 10,000.
 3. **Use the blueprint to place them,** since it covers the whole floor.
 4. **Use the same view on Live floor, Stock and Analytics** whenever more than one space is ticked. Until then, a page that shows one space must not say "All 2 spaces".
-5. **Later: doors between spaces,** so a person or an item moving from the back room to the floor is one path.
+5. **Doorways between spaces** (Bob: not a later extra, but the reason for the map). People go back and forth, AR positioning (ARLS) has to carry a phone through the door, and stock moves from back room to floor. Each should stay one person, one phone, one unit across it.

@@ -81,4 +81,5 @@ The January floor is planned to run until 15 February. If rounds 1 to 3 are done
 ## Open choices
 
 1. **Which account?** Decided by Bob, 2027-01-02: the Decathlon demo account, as one more site.
-2. **The edge:** which box hears Yongsan's people. Waits on core's answer about Busan showing each person twice.
+2. **Where is the back room's door?** Our design has none. The back room (X 13,250 to 18,750, Y 10,000 to 12,000) sits behind the checkout. Needed for TWIN-REQ-009 and for staff walking in and out.
+3. **The edge:** which box hears Yongsan's people. Waits on core's answer about Busan showing each person twice.
