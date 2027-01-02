@@ -31,7 +31,7 @@ The short list, worst first, for core. Every detail and the smaller ones are in 
 | | Problem | Measured | With core? |
 |---|---|---|---|
 | C1 | **Saving a floor** (34) | 80 fixtures 57 s, 86 kinds 117 s, one at a time with no progress | TWIN-REQ-012 |
-| C2 | **Receiving opening stock** | About 190 units a minute with three requests at once: 6,937 units take about 40 minutes, for a 225 m² store. A large one has ten times that | Not yet |
+| C2 | **Receiving opening stock** | About 190 units a minute with three requests at once. Receiving and placing 6,937 units took 56 minutes, for a 225 m² store; a large store has ten times that | Not yet |
 | C3 | **Moving stock to fixtures** | Connect asks senders to stay under 200 units a minute, shared by every customer on the server | Not yet |
 
 ## D. Connect says less than an outside system needs
