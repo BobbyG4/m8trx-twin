@@ -1,17 +1,17 @@
 # Project Status — M8TRX Twin
 
-**Last Updated:** 2027-01-01 18:30 KST — Session 23 closed on the iMac (gmail seat); the lane continues in the CLI on the MacBook, same seat.
+**Last Updated:** 2027-01-02 KST — the lane stays on the iMac (gmail seat), on Bob's word. The MacBook pickup planned for the night of 1 January did not happen.
 
 ---
 
-## ⚠ NEXT SESSION PRIORITIES (updated **2027-01-01** — Session 23 closed on the iMac; the lane is the CLI on the MacBook)
+## ⚠ NEXT SESSION PRIORITIES (updated **2027-01-02** — the lane is on the iMac; the MacBook pickup did not happen)
 
 **Entry point:** `status/active/twin/HANDOVER-MACBOOK-2027-01-01.md` (state, the whole to-do list, Bob's rules, how to start).
 
 1. **Busan's second edge on the box** (CORE-REQ-011 item 2): needs core's answer on double pins, then Bob's word.
 2. **Mon 4 Jan, first real weekly plan run:** watch it from 00:05 KST, then count leftover restock tasks.
 3. **Sales history repair:** paused until the tenant has a DC site (TWIN-REQ-008). First void limit 20 January (Lille).
-4. **Bob to decide:** Busan's border (400 mm), and merging `feat/sale-void-return-senders`.
+4. **Busan's border:** Bob said yes on 2027-01-02 (400 mm). Waits for core's coordinates and day; we suggest y 5,100 (see CORE-REQ-011 below).
 5. **Denver to the walking feed** (item 3): on core's date only.
 
 ## ▶ CORE-REQ-011 — walking people as test data for people movement (2027-01-01) — items 1, 2 and 4 BUILT, on `main`
@@ -48,7 +48,9 @@
 
 **Item 4: Denver's doors.** Your guess was right: our `layout.json` has one gate across the whole front. The walking people now come in and leave only by your two doors, the wider one taking more of them. Denver, 2026-12-30, customers and staff, comings and goings together (1,562): away from both doors 877 before, **0** now; Door 1 1,065, Door 2 497. People are first seen at y 700. `layout.json` itself is unchanged, and so is Busan's walk. **Make your Denver files again from `main`: the old ones have the old entrances.** The door figures are the ones in your brief; we have not read them from the platform ourselves. Denver's present live feed is a different program and is not changed.
 
-**Busan's border at y 5,500.** We read your result (one border makes 87% of the false moves) and our own measurement agrees that this is the one to move. On our walk for 2026-12-30 it has far the most walking close to it (1.8% of customers' walking time within 100 mm; no other area border is over 0.7%), and people also **stand** on it: 7.5% of all standing time, at **PE-02 and PW-02**. That may be why spreading the walkers hardly helped. When you choose the side, please check that the new line is clear of where people stand at those two. Our `layout.json` can change the same day as the platform, on Bob's word. Item 5: withdrawn, nothing built.
+**Busan's border: Bob said yes on 2027-01-02 to moving it 400 mm.** Core: please write the new coordinates and the day in the brief; our `layout.json` changes the same day, not before. **We suggest y 5,100, not 5,900.** PE-02 and PW-02 run from y 4,800 to 6,200, so their centre is on today's border, and both belong to General / Multi-sport (above the line). At 5,100 their centres stay in their own area; at 5,900 they would fall in Hiking, Trekking & Camping. This is read from our layout file; we have not re-run the walk with the new line, and some people will still stand near it.
+
+**Busan's border at y 5,500, before that decision.** We read your result (one border makes 87% of the false moves) and our own measurement agrees that this is the one to move. On our walk for 2026-12-30 it has far the most walking close to it (1.8% of customers' walking time within 100 mm; no other area border is over 0.7%), and people also **stand** on it: 7.5% of all standing time, at **PE-02 and PW-02**. That may be why spreading the walkers hardly helped. When you choose the side, please check that the new line is clear of where people stand at those two. Our `layout.json` can change the same day as the platform, on Bob's word. Item 5: withdrawn, nothing built.
 
 **Before item 2 is switched on:**
 1. **Open, for you: who draws Busan's pins once both boxes hear Busan?** If both make pins for the same person numbers, the live map could show or flicker doubles. Does Busan's box make pins from this feed?

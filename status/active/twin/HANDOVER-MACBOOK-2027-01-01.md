@@ -1,5 +1,7 @@
 # Twin lane handover: iMac → MacBook CLI (2027-01-01, 18:30 KST)
 
+> **2027-01-02: the move did not happen. Bob put the lane back on the iMac.** The state, to-do list and rules below still hold; skip § 6.
+
 Bob picks this lane up tonight in the **CLI on the MacBook**, same seat (gmail), while the desktop app there runs the other seat.
 Read this first, then `CLAUDE.md`. The iMac session stops writing when this lands: **one writer at a time.**
 

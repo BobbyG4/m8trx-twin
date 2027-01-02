@@ -1,6 +1,6 @@
 # Track: Twin
 
-**Last session:** Session 23 (2026-12-16→2027-01-01, iMac, gmail seat) · ✅ **CLOSED; the lane continues in the CLI on the MacBook, same seat.** `main` code at `7f2cd07`; the box runs `6290467`. **Read first:** [handover](../active/twin/HANDOVER-MACBOOK-2027-01-01.md) (state, to-do list, rules). **Session notes:** [→](../session-notes/2027-01-01-session-23-plans-sales-repair-reconnect-people-feed.md)
+**Last session:** Session 23 (2026-12-16→2027-01-01, iMac, gmail seat) · ✅ **CLOSED. The lane stays on the iMac (Bob, 2027-01-02); the MacBook pickup did not happen.** `main` code at `7f2cd07`; the box runs `6290467`. **Read first:** [handover](../active/twin/HANDOVER-MACBOOK-2027-01-01.md) (state, to-do list, rules). **Session notes:** [→](../session-notes/2027-01-01-session-23-plans-sales-repair-reconnect-people-feed.md)
 
 **Prev session:** Session 22 (2026-12-15→16, iMac, gmail seat) · ✅ **CORE-REQ-010 DONE twin-side.** Every received unit now gets a move (morning: receives, top-ups, due put-aways; quiet hours: hourly put-away timers ×10 on the box). One-off backlog put-away 12-16 00:09–06:46 UTC, site by site on Bob's go: **1,502 batches, 36,557 moved, 296 already there, 0 refused/unconfirmed**, all read back. Stopped 12-10/12-11 batches settled first, none re-sent blind. Denver 8,851 over target left to sell down (re-check 2026-12-23). Detail: STATUS § CORE-REQ-010. **Session notes:** [→](../session-notes/2026-12-16-session-22-core-req-010-put-away.md)
 
