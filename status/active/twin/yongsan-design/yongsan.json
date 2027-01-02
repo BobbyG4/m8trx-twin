@@ -1,0 +1,919 @@
+{
+ "status": "DESIGN, nothing created anywhere",
+ "units": "mm",
+ "origin": "left end of the open front, y into the store",
+ "size": [
+  18750,
+  12000
+ ],
+ "back_room": [
+  13250,
+  10000,
+  18750,
+  12000
+ ],
+ "regions": {
+  "Hiking": [
+   [
+    0,
+    0,
+    6300,
+    12000
+   ]
+  ],
+  "Running shoes": [
+   [
+    6300,
+    0,
+    13300,
+    6800
+   ]
+  ],
+  "Running clothing": [
+   [
+    6300,
+    6800,
+    13300,
+    9000
+   ],
+   [
+    6300,
+    9000,
+    10250,
+    12000
+   ]
+  ],
+  "Accessories": [
+   [
+    13300,
+    0,
+    18750,
+    6400
+   ],
+   [
+    17100,
+    6400,
+    18750,
+    10000
+   ]
+  ],
+  "Checkout": [
+   [
+    13300,
+    6400,
+    17100,
+    10000
+   ]
+  ],
+  "Fitting rooms": [
+   [
+    10250,
+    9000,
+    13250,
+    12000
+   ]
+  ]
+ },
+ "fixtures": [
+  {
+   "code": "RK-HAT",
+   "name": "Hat rack",
+   "kind": "rack",
+   "rect": [
+    1300,
+    700,
+    1900,
+    2200
+   ],
+   "shopped_sides": "EW"
+  },
+  {
+   "code": "RK-PACK",
+   "name": "Backpack rack",
+   "kind": "rack",
+   "rect": [
+    3300,
+    700,
+    3900,
+    2200
+   ],
+   "shopped_sides": "EW"
+  },
+  {
+   "code": "RK-SOCK",
+   "name": "Sock rack",
+   "kind": "rack",
+   "rect": [
+    5400,
+    700,
+    6000,
+    2200
+   ],
+   "shopped_sides": "EW"
+  },
+  {
+   "code": "RK-CAP",
+   "name": "Running cap rack",
+   "kind": "rack",
+   "rect": [
+    14300,
+    700,
+    14900,
+    2200
+   ],
+   "shopped_sides": "EW"
+  },
+  {
+   "code": "RK-BAG",
+   "name": "Bag rack",
+   "kind": "rack",
+   "rect": [
+    16000,
+    700,
+    16600,
+    2200
+   ],
+   "shopped_sides": "EW"
+  },
+  {
+   "code": "HW-01",
+   "name": "Hiking wall bay 1",
+   "kind": "wall",
+   "rect": [
+    0,
+    2600,
+    400,
+    3800
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HW-02",
+   "name": "Hiking wall bay 2",
+   "kind": "wall",
+   "rect": [
+    0,
+    3800,
+    400,
+    5000
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HW-03",
+   "name": "Hiking wall bay 3",
+   "kind": "wall",
+   "rect": [
+    0,
+    5000,
+    400,
+    6200
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HW-04",
+   "name": "Hiking wall bay 4",
+   "kind": "wall",
+   "rect": [
+    0,
+    6200,
+    400,
+    7400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HW-05",
+   "name": "Hiking wall bay 5",
+   "kind": "wall",
+   "rect": [
+    0,
+    7400,
+    400,
+    8600
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HW-06",
+   "name": "Hiking wall bay 6",
+   "kind": "wall",
+   "rect": [
+    0,
+    8600,
+    400,
+    9800
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HW-07",
+   "name": "Hiking wall bay 7",
+   "kind": "wall",
+   "rect": [
+    0,
+    9800,
+    400,
+    11000
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HAW-01",
+   "name": "Hiking run A west 1",
+   "kind": "gond",
+   "rect": [
+    1700,
+    5400,
+    2300,
+    6900
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HAW-02",
+   "name": "Hiking run A west 2",
+   "kind": "gond",
+   "rect": [
+    1700,
+    6900,
+    2300,
+    8400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HAW-03",
+   "name": "Hiking run A west 3",
+   "kind": "gond",
+   "rect": [
+    1700,
+    8400,
+    2300,
+    9900
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HAE-01",
+   "name": "Hiking run A east 1",
+   "kind": "gond",
+   "rect": [
+    2300,
+    5400,
+    2900,
+    6900
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HAE-02",
+   "name": "Hiking run A east 2",
+   "kind": "gond",
+   "rect": [
+    2300,
+    6900,
+    2900,
+    8400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HAE-03",
+   "name": "Hiking run A east 3",
+   "kind": "gond",
+   "rect": [
+    2300,
+    8400,
+    2900,
+    9900
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HBW-01",
+   "name": "Hiking run B west 1",
+   "kind": "gond",
+   "rect": [
+    4400,
+    5400,
+    5000,
+    6900
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HBW-02",
+   "name": "Hiking run B west 2",
+   "kind": "gond",
+   "rect": [
+    4400,
+    6900,
+    5000,
+    8400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HBW-03",
+   "name": "Hiking run B west 3",
+   "kind": "gond",
+   "rect": [
+    4400,
+    8400,
+    5000,
+    9900
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HBE-01",
+   "name": "Hiking run B east 1",
+   "kind": "gond",
+   "rect": [
+    5000,
+    5400,
+    5600,
+    6900
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HBE-02",
+   "name": "Hiking run B east 2",
+   "kind": "gond",
+   "rect": [
+    5000,
+    6900,
+    5600,
+    8400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HBE-03",
+   "name": "Hiking run B east 3",
+   "kind": "gond",
+   "rect": [
+    5000,
+    8400,
+    5600,
+    9900
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HS-01",
+   "name": "Hiking boot wall 1",
+   "kind": "wall",
+   "rect": [
+    1500,
+    11600,
+    2700,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "HS-02",
+   "name": "Hiking boot wall 2",
+   "kind": "wall",
+   "rect": [
+    2700,
+    11600,
+    3900,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "HS-03",
+   "name": "Hiking boot wall 3",
+   "kind": "wall",
+   "rect": [
+    3900,
+    11600,
+    5100,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "HS-04",
+   "name": "Hiking boot wall 4",
+   "kind": "wall",
+   "rect": [
+    5100,
+    11600,
+    6300,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "HR-01",
+   "name": "Hiking hanging rack",
+   "kind": "gond",
+   "rect": [
+    1300,
+    3600,
+    2900,
+    4200
+   ],
+   "shopped_sides": "NS"
+  },
+  {
+   "code": "MURAL",
+   "name": "Mountain panel and mannequin",
+   "kind": "show",
+   "rect": [
+    3400,
+    4000,
+    5000,
+    4350
+   ],
+   "shopped_sides": ""
+  },
+  {
+   "code": "SD-01",
+   "name": "Running shoe display 1",
+   "kind": "shoe",
+   "rect": [
+    7000,
+    2600,
+    8300,
+    3050
+   ],
+   "shopped_sides": "NS"
+  },
+  {
+   "code": "SD-02",
+   "name": "Running shoe display 2",
+   "kind": "shoe",
+   "rect": [
+    8300,
+    2600,
+    9600,
+    3050
+   ],
+   "shopped_sides": "NS"
+  },
+  {
+   "code": "SD-03",
+   "name": "Running shoe display 3",
+   "kind": "shoe",
+   "rect": [
+    9600,
+    2600,
+    10900,
+    3050
+   ],
+   "shopped_sides": "NS"
+  },
+  {
+   "code": "PODIUM",
+   "name": "Mannequin podium",
+   "kind": "show",
+   "rect": [
+    11300,
+    200,
+    13100,
+    1300
+   ],
+   "shopped_sides": ""
+  },
+  {
+   "code": "BENCH",
+   "name": "Shoe try-on bench",
+   "kind": "seat",
+   "rect": [
+    11300,
+    3000,
+    12800,
+    3450
+   ],
+   "shopped_sides": ""
+  },
+  {
+   "code": "RAN-01",
+   "name": "Running run A front 1",
+   "kind": "gond",
+   "rect": [
+    7000,
+    7000,
+    8200,
+    7450
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RAN-02",
+   "name": "Running run A front 2",
+   "kind": "gond",
+   "rect": [
+    8200,
+    7000,
+    9400,
+    7450
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RAN-03",
+   "name": "Running run A front 3",
+   "kind": "gond",
+   "rect": [
+    9400,
+    7000,
+    10600,
+    7450
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RAN-04",
+   "name": "Running run A front 4",
+   "kind": "gond",
+   "rect": [
+    10600,
+    7000,
+    11800,
+    7450
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RAS-01",
+   "name": "Running run A back 1",
+   "kind": "gond",
+   "rect": [
+    7000,
+    7450,
+    8200,
+    7900
+   ],
+   "shopped_sides": "S"
+  },
+  {
+   "code": "RAS-02",
+   "name": "Running run A back 2",
+   "kind": "gond",
+   "rect": [
+    8200,
+    7450,
+    9400,
+    7900
+   ],
+   "shopped_sides": "S"
+  },
+  {
+   "code": "RAS-03",
+   "name": "Running run A back 3",
+   "kind": "gond",
+   "rect": [
+    9400,
+    7450,
+    10600,
+    7900
+   ],
+   "shopped_sides": "S"
+  },
+  {
+   "code": "RAS-04",
+   "name": "Running run A back 4",
+   "kind": "gond",
+   "rect": [
+    10600,
+    7450,
+    11800,
+    7900
+   ],
+   "shopped_sides": "S"
+  },
+  {
+   "code": "RBN-01",
+   "name": "Running run B front 1",
+   "kind": "gond",
+   "rect": [
+    7000,
+    9300,
+    8200,
+    9750
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RBN-02",
+   "name": "Running run B front 2",
+   "kind": "gond",
+   "rect": [
+    8200,
+    9300,
+    9400,
+    9750
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RBS-01",
+   "name": "Running run B back 1",
+   "kind": "gond",
+   "rect": [
+    7000,
+    9750,
+    8200,
+    10200
+   ],
+   "shopped_sides": "S"
+  },
+  {
+   "code": "RBS-02",
+   "name": "Running run B back 2",
+   "kind": "gond",
+   "rect": [
+    8200,
+    9750,
+    9400,
+    10200
+   ],
+   "shopped_sides": "S"
+  },
+  {
+   "code": "RW-01",
+   "name": "Running wall bay 1",
+   "kind": "wall",
+   "rect": [
+    6300,
+    11600,
+    7500,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RW-02",
+   "name": "Running wall bay 2",
+   "kind": "wall",
+   "rect": [
+    7500,
+    11600,
+    8700,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RW-03",
+   "name": "Running wall bay 3",
+   "kind": "wall",
+   "rect": [
+    8700,
+    11600,
+    9900,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "AW-01",
+   "name": "Accessories wall bay 1",
+   "kind": "wall",
+   "rect": [
+    18350,
+    2800,
+    18750,
+    4000
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AW-02",
+   "name": "Accessories wall bay 2",
+   "kind": "wall",
+   "rect": [
+    18350,
+    4000,
+    18750,
+    5200
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AW-03",
+   "name": "Accessories wall bay 3",
+   "kind": "wall",
+   "rect": [
+    18350,
+    5200,
+    18750,
+    6400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AW-04",
+   "name": "Accessories wall bay 4",
+   "kind": "wall",
+   "rect": [
+    18350,
+    6400,
+    18750,
+    7600
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AW-05",
+   "name": "Accessories wall bay 5",
+   "kind": "wall",
+   "rect": [
+    18350,
+    7600,
+    18750,
+    8800
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AW-06",
+   "name": "Accessories wall bay 6",
+   "kind": "wall",
+   "rect": [
+    18350,
+    8800,
+    18750,
+    10000
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AAW-01",
+   "name": "Accessories run A west 1",
+   "kind": "gond",
+   "rect": [
+    13900,
+    3200,
+    14350,
+    4400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AAW-02",
+   "name": "Accessories run A west 2",
+   "kind": "gond",
+   "rect": [
+    13900,
+    4400,
+    14350,
+    5600
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AAE-01",
+   "name": "Accessories run A east 1",
+   "kind": "gond",
+   "rect": [
+    14350,
+    3200,
+    14800,
+    4400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "AAE-02",
+   "name": "Accessories run A east 2",
+   "kind": "gond",
+   "rect": [
+    14350,
+    4400,
+    14800,
+    5600
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "ABW-01",
+   "name": "Accessories run B west 1",
+   "kind": "gond",
+   "rect": [
+    16300,
+    3200,
+    16750,
+    4400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "ABW-02",
+   "name": "Accessories run B west 2",
+   "kind": "gond",
+   "rect": [
+    16300,
+    4400,
+    16750,
+    5600
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "ABE-01",
+   "name": "Accessories run B east 1",
+   "kind": "gond",
+   "rect": [
+    16750,
+    3200,
+    17200,
+    4400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "ABE-02",
+   "name": "Accessories run B east 2",
+   "kind": "gond",
+   "rect": [
+    16750,
+    4400,
+    17200,
+    5600
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "IM-01",
+   "name": "Impulse rack 1",
+   "kind": "rack",
+   "rect": [
+    14300,
+    6700,
+    15500,
+    7300
+   ],
+   "shopped_sides": "NS"
+  },
+  {
+   "code": "IM-02",
+   "name": "Impulse rack 2",
+   "kind": "rack",
+   "rect": [
+    15500,
+    6700,
+    16700,
+    7300
+   ],
+   "shopped_sides": "NS"
+  },
+  {
+   "code": "CO-01",
+   "name": "Checkout 1",
+   "kind": "desk",
+   "rect": [
+    14300,
+    8600,
+    15200,
+    9300
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "CO-02",
+   "name": "Checkout 2",
+   "kind": "desk",
+   "rect": [
+    15900,
+    8600,
+    16800,
+    9300
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "FR-01",
+   "name": "Fitting room 1",
+   "kind": "stall",
+   "rect": [
+    10400,
+    10500,
+    11600,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "FR-02",
+   "name": "Fitting room 2, accessible",
+   "kind": "stall",
+   "rect": [
+    11600,
+    10200,
+    13250,
+    12000
+   ],
+   "shopped_sides": "N"
+  }
+ ]
+}
