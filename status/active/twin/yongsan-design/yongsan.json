@@ -79,6 +79,7 @@
    "code": "RK-HAT",
    "name": "Hat rack",
    "kind": "rack",
+   "shape": "rect",
    "rect": [
     1300,
     700,
@@ -91,6 +92,7 @@
    "code": "RK-PACK",
    "name": "Backpack rack",
    "kind": "rack",
+   "shape": "rect",
    "rect": [
     3300,
     700,
@@ -103,6 +105,7 @@
    "code": "RK-SOCK",
    "name": "Sock rack",
    "kind": "rack",
+   "shape": "rect",
    "rect": [
     5400,
     700,
@@ -115,6 +118,7 @@
    "code": "RK-CAP",
    "name": "Running cap rack",
    "kind": "rack",
+   "shape": "rect",
    "rect": [
     14300,
     700,
@@ -127,6 +131,7 @@
    "code": "RK-BAG",
    "name": "Bag rack",
    "kind": "rack",
+   "shape": "rect",
    "rect": [
     16000,
     700,
@@ -139,11 +144,12 @@
    "code": "HW-01",
    "name": "Hiking wall bay 1",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
     0,
     2600,
-    400,
-    3800
+    470,
+    3600
    ],
    "shopped_sides": "E"
   },
@@ -151,11 +157,12 @@
    "code": "HW-02",
    "name": "Hiking wall bay 2",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
     0,
-    3800,
-    400,
-    5000
+    3600,
+    470,
+    4600
    ],
    "shopped_sides": "E"
   },
@@ -163,11 +170,12 @@
    "code": "HW-03",
    "name": "Hiking wall bay 3",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
     0,
-    5000,
-    400,
-    6200
+    4600,
+    470,
+    5600
    ],
    "shopped_sides": "E"
   },
@@ -175,11 +183,12 @@
    "code": "HW-04",
    "name": "Hiking wall bay 4",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
     0,
-    6200,
-    400,
-    7400
+    5600,
+    470,
+    6600
    ],
    "shopped_sides": "E"
   },
@@ -187,11 +196,12 @@
    "code": "HW-05",
    "name": "Hiking wall bay 5",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
     0,
-    7400,
-    400,
-    8600
+    6600,
+    470,
+    7600
    ],
    "shopped_sides": "E"
   },
@@ -199,11 +209,12 @@
    "code": "HW-06",
    "name": "Hiking wall bay 6",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
     0,
-    8600,
-    400,
-    9800
+    7600,
+    470,
+    8600
    ],
    "shopped_sides": "E"
   },
@@ -211,11 +222,25 @@
    "code": "HW-07",
    "name": "Hiking wall bay 7",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
     0,
-    9800,
-    400,
-    11000
+    8600,
+    470,
+    9600
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HW-08",
+   "name": "Hiking wall bay 8",
+   "kind": "wall",
+   "shape": "rect",
+   "rect": [
+    0,
+    9600,
+    470,
+    10600
    ],
    "shopped_sides": "E"
   },
@@ -223,11 +248,12 @@
    "code": "HAW-01",
    "name": "Hiking run A west 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    1700,
+    1800,
     5400,
-    2300,
-    6900
+    2270,
+    6400
    ],
    "shopped_sides": "W"
   },
@@ -235,11 +261,12 @@
    "code": "HAW-02",
    "name": "Hiking run A west 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    1700,
-    6900,
-    2300,
-    8400
+    1800,
+    6400,
+    2270,
+    7400
    ],
    "shopped_sides": "W"
   },
@@ -247,11 +274,38 @@
    "code": "HAW-03",
    "name": "Hiking run A west 3",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    1700,
+    1800,
+    7400,
+    2270,
+    8400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HAW-04",
+   "name": "Hiking run A west 4",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    1800,
     8400,
-    2300,
-    9900
+    2270,
+    9400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HAW-05",
+   "name": "Hiking run A west 5",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    1800,
+    9400,
+    2270,
+    10400
    ],
    "shopped_sides": "W"
   },
@@ -259,11 +313,12 @@
    "code": "HAE-01",
    "name": "Hiking run A east 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    2300,
+    2270,
     5400,
-    2900,
-    6900
+    2740,
+    6400
    ],
    "shopped_sides": "E"
   },
@@ -271,11 +326,12 @@
    "code": "HAE-02",
    "name": "Hiking run A east 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    2300,
-    6900,
-    2900,
-    8400
+    2270,
+    6400,
+    2740,
+    7400
    ],
    "shopped_sides": "E"
   },
@@ -283,11 +339,38 @@
    "code": "HAE-03",
    "name": "Hiking run A east 3",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    2300,
+    2270,
+    7400,
+    2740,
+    8400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HAE-04",
+   "name": "Hiking run A east 4",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    2270,
     8400,
-    2900,
-    9900
+    2740,
+    9400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HAE-05",
+   "name": "Hiking run A east 5",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    2270,
+    9400,
+    2740,
+    10400
    ],
    "shopped_sides": "E"
   },
@@ -295,11 +378,12 @@
    "code": "HBW-01",
    "name": "Hiking run B west 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    4400,
+    4200,
     5400,
-    5000,
-    6900
+    4670,
+    6400
    ],
    "shopped_sides": "W"
   },
@@ -307,11 +391,12 @@
    "code": "HBW-02",
    "name": "Hiking run B west 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    4400,
-    6900,
-    5000,
-    8400
+    4200,
+    6400,
+    4670,
+    7400
    ],
    "shopped_sides": "W"
   },
@@ -319,11 +404,38 @@
    "code": "HBW-03",
    "name": "Hiking run B west 3",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    4400,
+    4200,
+    7400,
+    4670,
+    8400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HBW-04",
+   "name": "Hiking run B west 4",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    4200,
     8400,
-    5000,
-    9900
+    4670,
+    9400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "HBW-05",
+   "name": "Hiking run B west 5",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    4200,
+    9400,
+    4670,
+    10400
    ],
    "shopped_sides": "W"
   },
@@ -331,11 +443,12 @@
    "code": "HBE-01",
    "name": "Hiking run B east 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    5000,
+    4670,
     5400,
-    5600,
-    6900
+    5140,
+    6400
    ],
    "shopped_sides": "E"
   },
@@ -343,11 +456,12 @@
    "code": "HBE-02",
    "name": "Hiking run B east 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    5000,
-    6900,
-    5600,
-    8400
+    4670,
+    6400,
+    5140,
+    7400
    ],
    "shopped_sides": "E"
   },
@@ -355,11 +469,38 @@
    "code": "HBE-03",
    "name": "Hiking run B east 3",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    5000,
+    4670,
+    7400,
+    5140,
+    8400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HBE-04",
+   "name": "Hiking run B east 4",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    4670,
     8400,
-    5600,
-    9900
+    5140,
+    9400
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "HBE-05",
+   "name": "Hiking run B east 5",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    4670,
+    9400,
+    5140,
+    10400
    ],
    "shopped_sides": "E"
   },
@@ -367,10 +508,11 @@
    "code": "HS-01",
    "name": "Hiking boot wall 1",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    1500,
-    11600,
-    2700,
+    1300,
+    11530,
+    2300,
     12000
    ],
    "shopped_sides": "N"
@@ -379,10 +521,11 @@
    "code": "HS-02",
    "name": "Hiking boot wall 2",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    2700,
-    11600,
-    3900,
+    2300,
+    11530,
+    3300,
     12000
    ],
    "shopped_sides": "N"
@@ -391,10 +534,11 @@
    "code": "HS-03",
    "name": "Hiking boot wall 3",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    3900,
-    11600,
-    5100,
+    3300,
+    11530,
+    4300,
     12000
    ],
    "shopped_sides": "N"
@@ -403,9 +547,23 @@
    "code": "HS-04",
    "name": "Hiking boot wall 4",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    5100,
-    11600,
+    4300,
+    11530,
+    5300,
+    12000
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "HS-05",
+   "name": "Hiking boot wall 5",
+   "kind": "wall",
+   "shape": "rect",
+   "rect": [
+    5300,
+    11530,
     6300,
     12000
    ],
@@ -415,23 +573,25 @@
    "code": "HR-01",
    "name": "Hiking hanging rack",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    1300,
-    3600,
-    2900,
+    1500,
+    3700,
+    2700,
     4200
    ],
    "shopped_sides": "NS"
   },
   {
    "code": "MURAL",
-   "name": "Mountain panel and mannequin",
+   "name": "Mountain panel",
    "kind": "show",
+   "shape": "rect",
    "rect": [
     3400,
-    4000,
+    4250,
     5000,
-    4350
+    4400
    ],
    "shopped_sides": ""
   },
@@ -439,10 +599,11 @@
    "code": "SD-01",
    "name": "Running shoe display 1",
    "kind": "shoe",
+   "shape": "rect",
    "rect": [
     7000,
     2600,
-    8300,
+    8250,
     3050
    ],
    "shopped_sides": "NS"
@@ -451,10 +612,11 @@
    "code": "SD-02",
    "name": "Running shoe display 2",
    "kind": "shoe",
+   "shape": "rect",
    "rect": [
-    8300,
+    8250,
     2600,
-    9600,
+    9500,
     3050
    ],
    "shopped_sides": "NS"
@@ -463,10 +625,11 @@
    "code": "SD-03",
    "name": "Running shoe display 3",
    "kind": "shoe",
+   "shape": "rect",
    "rect": [
-    9600,
+    9500,
     2600,
-    10900,
+    10750,
     3050
    ],
    "shopped_sides": "NS"
@@ -475,6 +638,7 @@
    "code": "PODIUM",
    "name": "Mannequin podium",
    "kind": "show",
+   "shape": "rect",
    "rect": [
     11300,
     200,
@@ -487,6 +651,7 @@
    "code": "BENCH",
    "name": "Shoe try-on bench",
    "kind": "seat",
+   "shape": "rect",
    "rect": [
     11300,
     3000,
@@ -499,11 +664,12 @@
    "code": "RAN-01",
    "name": "Running run A front 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
     7000,
     7000,
-    8200,
-    7450
+    8000,
+    7470
    ],
    "shopped_sides": "N"
   },
@@ -511,11 +677,12 @@
    "code": "RAN-02",
    "name": "Running run A front 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    8200,
+    8000,
     7000,
-    9400,
-    7450
+    9000,
+    7470
    ],
    "shopped_sides": "N"
   },
@@ -523,11 +690,12 @@
    "code": "RAN-03",
    "name": "Running run A front 3",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    9400,
+    9000,
     7000,
-    10600,
-    7450
+    10000,
+    7470
    ],
    "shopped_sides": "N"
   },
@@ -535,11 +703,25 @@
    "code": "RAN-04",
    "name": "Running run A front 4",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    10600,
+    10000,
     7000,
-    11800,
-    7450
+    11000,
+    7470
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RAN-05",
+   "name": "Running run A front 5",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    11000,
+    7000,
+    12000,
+    7470
    ],
    "shopped_sides": "N"
   },
@@ -547,11 +729,12 @@
    "code": "RAS-01",
    "name": "Running run A back 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
     7000,
-    7450,
-    8200,
-    7900
+    7470,
+    8000,
+    7940
    ],
    "shopped_sides": "S"
   },
@@ -559,11 +742,12 @@
    "code": "RAS-02",
    "name": "Running run A back 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    8200,
-    7450,
-    9400,
-    7900
+    8000,
+    7470,
+    9000,
+    7940
    ],
    "shopped_sides": "S"
   },
@@ -571,11 +755,12 @@
    "code": "RAS-03",
    "name": "Running run A back 3",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    9400,
-    7450,
-    10600,
-    7900
+    9000,
+    7470,
+    10000,
+    7940
    ],
    "shopped_sides": "S"
   },
@@ -583,11 +768,25 @@
    "code": "RAS-04",
    "name": "Running run A back 4",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    10600,
-    7450,
-    11800,
-    7900
+    10000,
+    7470,
+    11000,
+    7940
+   ],
+   "shopped_sides": "S"
+  },
+  {
+   "code": "RAS-05",
+   "name": "Running run A back 5",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    11000,
+    7470,
+    12000,
+    7940
    ],
    "shopped_sides": "S"
   },
@@ -595,11 +794,12 @@
    "code": "RBN-01",
    "name": "Running run B front 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
     7000,
     9300,
-    8200,
-    9750
+    8000,
+    9770
    ],
    "shopped_sides": "N"
   },
@@ -607,11 +807,25 @@
    "code": "RBN-02",
    "name": "Running run B front 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    8200,
+    8000,
     9300,
-    9400,
-    9750
+    9000,
+    9770
+   ],
+   "shopped_sides": "N"
+  },
+  {
+   "code": "RBN-03",
+   "name": "Running run B front 3",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    9000,
+    9300,
+    10000,
+    9770
    ],
    "shopped_sides": "N"
   },
@@ -619,11 +833,12 @@
    "code": "RBS-01",
    "name": "Running run B back 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
     7000,
-    9750,
-    8200,
-    10200
+    9770,
+    8000,
+    10240
    ],
    "shopped_sides": "S"
   },
@@ -631,11 +846,25 @@
    "code": "RBS-02",
    "name": "Running run B back 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    8200,
-    9750,
-    9400,
-    10200
+    8000,
+    9770,
+    9000,
+    10240
+   ],
+   "shopped_sides": "S"
+  },
+  {
+   "code": "RBS-03",
+   "name": "Running run B back 3",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    9000,
+    9770,
+    10000,
+    10240
    ],
    "shopped_sides": "S"
   },
@@ -643,10 +872,11 @@
    "code": "RW-01",
    "name": "Running wall bay 1",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
     6300,
-    11600,
-    7500,
+    11530,
+    7300,
     12000
    ],
    "shopped_sides": "N"
@@ -655,10 +885,11 @@
    "code": "RW-02",
    "name": "Running wall bay 2",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    7500,
-    11600,
-    8700,
+    7300,
+    11530,
+    8300,
     12000
    ],
    "shopped_sides": "N"
@@ -667,10 +898,11 @@
    "code": "RW-03",
    "name": "Running wall bay 3",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    8700,
-    11600,
-    9900,
+    8300,
+    11530,
+    9300,
     12000
    ],
    "shopped_sides": "N"
@@ -679,11 +911,12 @@
    "code": "AW-01",
    "name": "Accessories wall bay 1",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    18350,
-    2800,
+    18280,
+    2400,
     18750,
-    4000
+    3400
    ],
    "shopped_sides": "W"
   },
@@ -691,11 +924,12 @@
    "code": "AW-02",
    "name": "Accessories wall bay 2",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    18350,
-    4000,
+    18280,
+    3400,
     18750,
-    5200
+    4400
    ],
    "shopped_sides": "W"
   },
@@ -703,11 +937,12 @@
    "code": "AW-03",
    "name": "Accessories wall bay 3",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    18350,
-    5200,
+    18280,
+    4400,
     18750,
-    6400
+    5400
    ],
    "shopped_sides": "W"
   },
@@ -715,11 +950,12 @@
    "code": "AW-04",
    "name": "Accessories wall bay 4",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    18350,
-    6400,
+    18280,
+    5400,
     18750,
-    7600
+    6400
    ],
    "shopped_sides": "W"
   },
@@ -727,11 +963,12 @@
    "code": "AW-05",
    "name": "Accessories wall bay 5",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    18350,
-    7600,
+    18280,
+    6400,
     18750,
-    8800
+    7400
    ],
    "shopped_sides": "W"
   },
@@ -739,11 +976,25 @@
    "code": "AW-06",
    "name": "Accessories wall bay 6",
    "kind": "wall",
+   "shape": "rect",
    "rect": [
-    18350,
-    8800,
+    18280,
+    7400,
     18750,
-    10000
+    8400
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AW-07",
+   "name": "Accessories wall bay 7",
+   "kind": "wall",
+   "shape": "rect",
+   "rect": [
+    18280,
+    8400,
+    18750,
+    9400
    ],
    "shopped_sides": "W"
   },
@@ -751,11 +1002,12 @@
    "code": "AAW-01",
    "name": "Accessories run A west 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
     13900,
-    3200,
-    14350,
-    4400
+    3100,
+    14370,
+    4100
    ],
    "shopped_sides": "W"
   },
@@ -763,11 +1015,25 @@
    "code": "AAW-02",
    "name": "Accessories run A west 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
     13900,
-    4400,
-    14350,
-    5600
+    4100,
+    14370,
+    5100
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "AAW-03",
+   "name": "Accessories run A west 3",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    13900,
+    5100,
+    14370,
+    6100
    ],
    "shopped_sides": "W"
   },
@@ -775,11 +1041,12 @@
    "code": "AAE-01",
    "name": "Accessories run A east 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    14350,
-    3200,
-    14800,
-    4400
+    14370,
+    3100,
+    14840,
+    4100
    ],
    "shopped_sides": "E"
   },
@@ -787,11 +1054,25 @@
    "code": "AAE-02",
    "name": "Accessories run A east 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    14350,
-    4400,
-    14800,
-    5600
+    14370,
+    4100,
+    14840,
+    5100
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "AAE-03",
+   "name": "Accessories run A east 3",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    14370,
+    5100,
+    14840,
+    6100
    ],
    "shopped_sides": "E"
   },
@@ -799,11 +1080,12 @@
    "code": "ABW-01",
    "name": "Accessories run B west 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    16300,
-    3200,
-    16750,
-    4400
+    16070,
+    3100,
+    16540,
+    4100
    ],
    "shopped_sides": "W"
   },
@@ -811,11 +1093,25 @@
    "code": "ABW-02",
    "name": "Accessories run B west 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    16300,
-    4400,
-    16750,
-    5600
+    16070,
+    4100,
+    16540,
+    5100
+   ],
+   "shopped_sides": "W"
+  },
+  {
+   "code": "ABW-03",
+   "name": "Accessories run B west 3",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    16070,
+    5100,
+    16540,
+    6100
    ],
    "shopped_sides": "W"
   },
@@ -823,11 +1119,12 @@
    "code": "ABE-01",
    "name": "Accessories run B east 1",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    16750,
-    3200,
-    17200,
-    4400
+    16540,
+    3100,
+    17010,
+    4100
    ],
    "shopped_sides": "E"
   },
@@ -835,11 +1132,25 @@
    "code": "ABE-02",
    "name": "Accessories run B east 2",
    "kind": "gond",
+   "shape": "rect",
    "rect": [
-    16750,
-    4400,
-    17200,
-    5600
+    16540,
+    4100,
+    17010,
+    5100
+   ],
+   "shopped_sides": "E"
+  },
+  {
+   "code": "ABE-03",
+   "name": "Accessories run B east 3",
+   "kind": "gond",
+   "shape": "rect",
+   "rect": [
+    16540,
+    5100,
+    17010,
+    6100
    ],
    "shopped_sides": "E"
   },
@@ -847,11 +1158,12 @@
    "code": "IM-01",
    "name": "Impulse rack 1",
    "kind": "rack",
+   "shape": "rect",
    "rect": [
     14300,
-    6700,
+    7000,
     15500,
-    7300
+    7600
    ],
    "shopped_sides": "NS"
   },
@@ -859,11 +1171,12 @@
    "code": "IM-02",
    "name": "Impulse rack 2",
    "kind": "rack",
+   "shape": "rect",
    "rect": [
     15500,
-    6700,
+    7000,
     16700,
-    7300
+    7600
    ],
    "shopped_sides": "NS"
   },
@@ -871,6 +1184,7 @@
    "code": "CO-01",
    "name": "Checkout 1",
    "kind": "desk",
+   "shape": "rect",
    "rect": [
     14300,
     8600,
@@ -883,6 +1197,7 @@
    "code": "CO-02",
    "name": "Checkout 2",
    "kind": "desk",
+   "shape": "rect",
    "rect": [
     15900,
     8600,
@@ -895,6 +1210,7 @@
    "code": "FR-01",
    "name": "Fitting room 1",
    "kind": "stall",
+   "shape": "rect",
    "rect": [
     10400,
     10500,
@@ -907,6 +1223,7 @@
    "code": "FR-02",
    "name": "Fitting room 2, accessible",
    "kind": "stall",
+   "shape": "rect",
    "rect": [
     11600,
     10200,
@@ -914,6 +1231,45 @@
     12000
    ],
    "shopped_sides": "N"
+  },
+  {
+   "code": "MN-01",
+   "name": "Mannequin, runner",
+   "kind": "mann",
+   "shape": "oval",
+   "rect": [
+    12300,
+    550,
+    12900,
+    950
+   ],
+   "shopped_sides": ""
+  },
+  {
+   "code": "MN-02",
+   "name": "Mannequin, hiker",
+   "kind": "mann",
+   "shape": "oval",
+   "rect": [
+    3900,
+    3750,
+    4500,
+    4150
+   ],
+   "shopped_sides": ""
+  },
+  {
+   "code": "MN-03",
+   "name": "Mannequin, right front",
+   "kind": "mann",
+   "shape": "oval",
+   "rect": [
+    17500,
+    900,
+    18100,
+    1300
+   ],
+   "shopped_sides": ""
   }
  ]
 }
