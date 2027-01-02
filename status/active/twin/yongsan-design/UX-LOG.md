@@ -19,6 +19,7 @@ One new store, set up through the web app by a tenant admin (Bob's sign-in, Clau
 | Back room | 2027-01-02, evening | Done. Seven steel shelving units (1,219 x 457 mm, BR-01 to BR-07), three on the door wall and four on the back wall, all facing in, and "Door to sales floor" at X 4,000, lined up with the other side. Saved, reloaded, all exact. Our layout, not the real store's. |
 | One new product | 2027-01-02 20:16 | Kiprun Warm+ Running Beanie, by CSV on Append: 1 inserted, 0 deleted, catalog from 2,587 to 2,588. Name, barcode, category, color and photo right. **Base price and currency wrong** (number 59). Won price 11,900 set by hand and read back right. |
 | The other 406 products | | Ready (`catalog-import-rest.csv`), waiting for Bob: number 59 |
+| Price fix, one product | 2027-01-02, 21:51 | **Works, through Connect.** One `product_catalog` delivery for the beanie with `unit_price` and `currency` EUR, on the existing key `twin-po-sim-2`. Dollars became euros, €10.87 shows, still one product (2,588 in all), and the ₩11,900 Korea price, photo, color and Korean name are unchanged. Script: `send_price_one.py` |
 | Staff | 2027-01-02, evening | **Invited, not joined.** All eight in `staff-yongsan.csv`, one at a time through the web app: two Site Managers, six Floor Associates, Yongsan only (checked on the form before each send). All show Pending, expiring 16 January. Next: a platform admin opens the links in the Dev Inbox and sets the passwords |
 
 Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gil, I'Park Mall Fashion Park, 5th floor; Sunday to Thursday 10:30 to 20:30, Friday and Saturday 10:30 to 21:00.
@@ -106,6 +107,7 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 | 63 | Add User | The Profile list has 23 entries, including Developer, Field Installer and nine that cannot be picked here. It offers both "Staff" and "Floor Associate" and does not say how they differ. | Medium | Show only what can be picked for a store, each with one line of explanation. |
 | 64 | Invitations | The list shows only email, status and dates. After sending, nothing shows the person's name, role or site, so a wrong role or store cannot be spotted. | High | Show name, role and site, and allow correcting them. |
 | 65 | People | Yongsan says "21 people at this site" before anyone has joined: these are company-wide people. The eight we invited are not listed or mentioned. | High | Count the store's own team first, company-wide people apart, and show who is invited. |
+| 66 | Product page | A base price that arrives through Connect shows as "Base list", but neither Price history nor the Timeline mentions it. Only the Korea price set by hand is there. | Medium | Record every price change, with where it came from. |
 
 Numbers 17 to 19 come from opening the forms and closing them; nothing was sent.
 
