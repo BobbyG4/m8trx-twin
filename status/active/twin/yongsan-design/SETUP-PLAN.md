@@ -24,7 +24,7 @@ Connect cannot do it alone: it cannot create a site, a space or a fixture (TWIN-
 | 6 | ~~Add the photos~~ | Comes with step 5 | Not needed | The import takes the photo's web address. |
 | 7 | Set won prices | Person makes a Korea price zone in Settings, Pricing; Connect sends the prices | Built | Base prices are in euros. The 407 new products only have won prices, so they need a euro base price too. |
 | 8 | Make the shelf plan | Person: one run in the planogram editor; Connect: the full January plan | Built | 2,047 plan lines. Too many by hand, fine in one Connect delivery. |
-| 9 | Invite a manager and staff | Person: Users, Invite | Built | Bob wants staff here too. See Staff below. |
+| 9 | Invite a manager and staff | Person: Users, Invite | Built | **Eight invited 2027-01-02, all pending** until 16 January. Bob accepts them from the Dev Inbox. See Staff below. |
 | 10 | Make the store's key | Person: Connect, credentials | Built | **Prices need no new key:** Bob's `twin-po-sim-2` (integration `twin-pos`, all sites) already sends catalog and prices, and was in use 2027-01-02. The box holds it. Stock and sales can use a key tied to Yongsan. |
 | 11 | Load the opening stock: 6,937 units | Connect: receive into the back room, then move to the fixtures | Built | The web app cannot scan goods in; that is the phone's job. Connect stands in for the phone. |
 | 12 | Count people | M8TRX installs the edge and cameras | **Not self-service** | The site's Sensors page says cameras and readers are "Not built yet". Realistic: we would install these ourselves. |
