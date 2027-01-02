@@ -142,6 +142,24 @@ Most customers will not have positions in millimetres, only a drawing or a tape 
 
 **What took the time:** naming each copy, and setting kinds one by one.
 
+## Inviting a team
+
+Bob, watching the eight invitations go out: "way too clunky and slow". He is right, and a real store has more people than this.
+
+**What it took, per person:** open the form, type the email, type the name, find the role among 23, find the store among 15, send. Six steps, and the form starts empty every time. For eight people that is 48 steps, although seven of the eight answers to "which store" and "which role" were the same as the one before. Yongsan was already chosen in the top bar and still had to be ticked each time.
+
+**What we recommend, in order**
+1. **Invite a whole team on one screen.** Paste or type a list of emails (with names if you have them), one row per person. Choose the store and role once for all, change a single row where it differs, then one "Send 8 invitations". A bad or already used address is marked on its row and does not stop the others.
+2. **Know the store.** Opened from a store, or with one store chosen in the bar, the form says "Invite to Decathlon Yongsan" and that store is already ticked.
+3. **Show only the roles a store uses,** each with one line on what it can do: Site Manager and Floor Associate first, the rest under "More roles". Roles that cannot be picked here are not listed.
+4. **Keep the form open after sending,** with store and role kept, for adding one more.
+5. **Add someone who already works for the company** by searching their name: no email, no new account, just one more store.
+6. **Load a staff file** (name, email, role, store), with a sample to download. Chains have this list already. It uses the same check screen as number 1.
+7. **A link or QR code for the store,** for floor staff without a work email. They scan it, give their name and wait for the manager's OK. It expires and can be switched off.
+8. **See and fix what was sent.** The list shows name, role, store and who invited them. Role and store can be corrected before the person accepts, and several can be sent again at once.
+
+Numbers 1 to 3 turn 48 steps into about 11: open, paste the list, choose the store and role once, set the two managers' role, send. Number 7 needs a decision from core on security before it is built.
+
 ## The top bar
 
 Bob's rule: the bar drives what you see. Today it only half does.
