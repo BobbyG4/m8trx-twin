@@ -19,7 +19,7 @@ One new store, set up through the web app by a tenant admin (Bob's sign-in, Clau
 | Back room | 2027-01-02, evening | Done. Seven steel shelving units (1,219 x 457 mm, BR-01 to BR-07), three on the door wall and four on the back wall, all facing in, and "Door to sales floor" at X 4,000, lined up with the other side. Saved, reloaded, all exact. Our layout, not the real store's. |
 | One new product | 2027-01-02 20:16 | Kiprun Warm+ Running Beanie, by CSV on Append: 1 inserted, 0 deleted, catalog from 2,587 to 2,588. Name, barcode, category, color and photo right. **Base price and currency wrong** (number 59). Won price 11,900 set by hand and read back right. |
 | The other 406 products | | Ready (`catalog-import-rest.csv`), waiting for Bob: number 59 |
-| Staff | | Not started, needs real mailboxes |
+| Staff | | List of eight ready (`staff-yongsan.csv`), nobody invited yet. Addresses end in `@m8trx.test`: dev catches that mail, and a platform admin opens the link in the Dev Inbox |
 
 Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gil, I'Park Mall Fashion Park, 5th floor; Sunday to Thursday 10:30 to 20:30, Friday and Saturday 10:30 to 21:00.
 
@@ -103,6 +103,7 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 | 60 | Catalog import | No sample file and no list of columns. "Raw, curated, site-list and chain formats are auto-detected" means nothing to a store manager. We only knew a working shape from our own files. | High | A sample file to download, and a column-matching step. |
 | 61 | Catalog import | It goes back to Replace every time the page opens, with a warning that it will delete ALL products. Core's own reference says it no longer deletes, but marks the missing ones discontinued. | High | Start on Append, and make the warning true. |
 | 62 | Won price | Shown as 11900.00 while typing; won has no decimals. | Low | Follow the currency. |
+| 63 | Add User | The Profile list has 23 entries, including Developer, Field Installer and nine that cannot be picked here. It offers both "Staff" and "Floor Associate" and does not say how they differ. | Medium | Show only what can be picked for a store, each with one line of explanation. |
 
 Numbers 17 to 19 come from opening the forms and closing them; nothing was sent.
 

@@ -25,7 +25,7 @@ Connect cannot do it alone: it cannot create a site, a space or a fixture (TWIN-
 | 7 | Set won prices | Person makes a Korea price zone in Settings, Pricing; Connect sends the prices | Built | Base prices are in euros. The 407 new products only have won prices, so they need a euro base price too. |
 | 8 | Make the shelf plan | Person: one run in the planogram editor; Connect: the full January plan | Built | 2,047 plan lines. Too many by hand, fine in one Connect delivery. |
 | 9 | Invite a manager and staff | Person: Users, Invite | Built | Bob wants staff here too. See Staff below. |
-| 10 | Make the store's key | Person: Connect, credentials | Built | Steps 6 and 7 need a key for the whole account; stock and sales can use one tied to Yongsan. |
+| 10 | Make the store's key | Person: Connect, credentials | Built | **Prices need no new key:** Bob's `twin-po-sim-2` (integration `twin-pos`, all sites) already sends catalog and prices, and was in use 2027-01-02. The box holds it. Stock and sales can use a key tied to Yongsan. |
 | 11 | Load the opening stock: 6,937 units | Connect: receive into the back room, then move to the fixtures | Built | The web app cannot scan goods in; that is the phone's job. Connect stands in for the phone. |
 | 12 | Count people | M8TRX installs the edge and cameras | **Not self-service** | The site's Sensors page says cameras and readers are "Not built yet". Realistic: we would install these ourselves. |
 | 13 | Open: sales, deliveries, put-away | Connect, from the Twin | Built | Needs the Twin changes below. |
@@ -72,7 +72,11 @@ The existing stores' files and the box are not touched until Bob says so.
 
 Our proposal for a 225 m² store: 8 people. One store manager, one assistant manager, four sales associates, one cashier, one for stock. (Busan, at 420 m², has 16.)
 
-The app adds people by email invitation, one at a time. The other stores' staff have made-up addresses and were loaded into the database, so none ever accepted an invitation. For a real test, Bob gives one or two mailboxes he can open: one manager, one staff member. Whether the other six are needed, and with what addresses, is his choice.
+The app adds people by email invitation, one at a time. The other stores' staff have made-up addresses and were loaded into the database, so none ever accepted an invitation. Yongsan's eight are in `staff-yongsan.csv` (built by `build_staff.py`): same columns, roles and name pool as the chain's staff list, reporting to the South Korea regional director.
+
+**Their addresses end in `@m8trx.test`, not `@decathlon-demo.com`.** The demo login note in the shared docs says invitations must never go to `@decathlon-demo.com`: dev would try to send a real email, and that domain is not registered to anyone (checked 2027-01-02). Mail to `@m8trx.test` is caught in the Dev Inbox, which only a platform admin can open. The Decathlon tenant admin gets a 403 there.
+
+Manager and assistant get the Site Manager role, the other six Floor Associate, as in the other stores. To accept, each person opens the link and sets a password; Bob does that part.
 
 ## Timing
 

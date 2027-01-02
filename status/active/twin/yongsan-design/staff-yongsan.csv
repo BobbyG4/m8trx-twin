@@ -1,0 +1,9 @@
+staff_id,full_name,name_local,role,role_label,department,region,home_store_id,manager_id,timezone,email,status,status_reason,hire_date,web_app_role
+EMP-00251,Kang Ye-jun,강예준,store_manager,Store Manager,,KR,dec-kr-yongsan,EMP-00017,Asia/Seoul,yejun.kang@m8trx.test,active,,2026-11-04,Site Manager
+EMP-00252,Jang Do-yoon,장도윤,assistant_manager,Assistant Store Manager,,KR,dec-kr-yongsan,EMP-00251,Asia/Seoul,doyoon.jang@m8trx.test,active,,2026-10-03,Site Manager
+EMP-00253,Jung Jun-seo,정준서,sales_associate,Sales Associate,Running & Footwear,KR,dec-kr-yongsan,EMP-00252,Asia/Seoul,junseo.jung@m8trx.test,active,,2026-10-19,Floor Associate
+EMP-00254,Yoon Yeon-woo,윤연우,sales_associate,Sales Associate,Running & Footwear,KR,dec-kr-yongsan,EMP-00252,Asia/Seoul,yeonwoo.yoon@m8trx.test,active,,2026-10-06,Floor Associate
+EMP-00255,Kwon Seo-yeon,권서연,sales_associate,Sales Associate,Apparel,KR,dec-kr-yongsan,EMP-00252,Asia/Seoul,seoyeon.kwon@m8trx.test,active,,2026-12-21,Floor Associate
+EMP-00256,Lim Hyun-woo,임현우,sales_associate,Sales Associate,Outdoor,KR,dec-kr-yongsan,EMP-00252,Asia/Seoul,hyunwoo.lim@m8trx.test,active,,2026-10-09,Floor Associate
+EMP-00257,Park Seo-yeon,박서연,cashier,Cashier,,KR,dec-kr-yongsan,EMP-00252,Asia/Seoul,seoyeon.park@m8trx.test,active,,2026-10-27,Floor Associate
+EMP-00258,Hwang Su-ah,황수아,stock_logistics,Stock & Logistics,,KR,dec-kr-yongsan,EMP-00252,Asia/Seoul,suah.hwang@m8trx.test,active,,2026-11-14,Floor Associate
