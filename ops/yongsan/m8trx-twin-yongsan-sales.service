@@ -1,0 +1,17 @@
+[Unit]
+Description=m8trx-twin Yongsan sales, yesterday and today (Asia/Seoul)
+After=network-online.target
+Wants=network-online.target
+OnFailure=m8trx-twin-alert@%n.service
+
+[Service]
+Type=oneshot
+User=m8trx
+WorkingDirectory=/opt/m8trx/twin
+EnvironmentFile=/opt/m8trx/twin/.env
+Environment=JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+Environment=YONGSAN_LIVE=true
+# the first day the box sells; set it on the day of the install
+Environment=YONGSAN_FIRST_DAY=SET-ME
+ExecStart=/opt/m8trx/twin/ops/yongsan/twin-yongsan-sales.sh
+Nice=10
