@@ -13,6 +13,7 @@ One new store, set up through the web app by a tenant admin (Bob's sign-in, Clau
 | Real shape of both | 2027-01-02 | Done. Sales floor 18,750 x 12,000 mm with the back room's corner cut out; back room 5,500 x 2,000 mm. Saved, reloaded, areas read back 214 and 11 m². |
 | Running shoes section | 2027-01-02, 18:02 to 18:06 | Done: 13 fixtures and the region. Saved, reloaded, every corner compared: all 13 match the design to the mm. The region's right edge is at 15,400, not 15,450, because corners snap to 100 mm. No fixture kinds or heights set yet. |
 | The other 80 and 5 areas | 2027-01-02, 18:08 to 18:20 | Done. The floor now has all 93 (91 fixtures, 2 fitting rooms as Try-On Zones), 5 regions and a checkout area. Reloaded: all 93 names and positions are identical to our design. Two region edges are 50 mm short, like Running shoes (Running clothing 10,200, Accessories 18,700). No kinds, heights, entrance line or back room fixtures yet. |
+| Fixture kinds | 2027-01-02, until 18:52 | Done. 14 kinds added to Decathlon's fixture library and set on 86 fixtures; 40 racks turned to face their shoppers. Reloaded: all kinds as planned, all 93 positions unchanged. Without a kind: the two counters (number 47) and three things that hold no stock (platform, seat, mountain panel). Shelf heights, and the 1,600 / 2,000 / 1,500 mm fixture heights, are our assumptions. |
 | Staff | | Not started |
 
 Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gil, I'Park Mall Fashion Park, 5th floor; Sunday to Thursday 10:30 to 20:30, Friday and Saturday 10:30 to 21:00.
@@ -23,6 +24,8 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 - State, country and postcode filled themselves in.
 - The store got its price zone (KR, won) by itself.
 - The whole form fits on one screen.
+- The 3D view is very good: real shelves, rails and hooks, with the fixtures' names. It is where we caught the racks facing the wrong way.
+- A kind can hold bays, shelves, rails and hook rows, with a live 3D picture while you edit.
 
 ## Snags and improvements
 
@@ -62,13 +65,24 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 | 31 | All floor pages | **No page shows a site's spaces together on one map.** Bob remembers one. Today each space is its own island: nothing says the Back Room is the corner cut out of the Sales Floor. | High | See "One map for the whole floor" below. |
 | 32 | Properties | Changing a drawn rectangle's size moves it: X went from 7,000 to 7,025. It grows from the center while X and Y show the top left corner. Borders and polygons keep their corner. | Medium | Keep the corner that is shown. |
 | 33 | Change counter | It counts every letter of a name: naming one region made 14 changes. It stops at 100, so it says nothing true about 13 fixtures. | Medium | Count fixtures changed, and undo a whole name at once. |
-| 34 | Save | **Very slow** (Bob saw it too). Fixtures go one at a time: 80 took 57 seconds, about 0.7 s each, with only "Saving…" on screen. Not the network. | High | One save for everything, all or nothing, with progress. |
+| 34 | Save | **Very slow** (Bob saw it too). Fixtures go one at a time: 80 took 57 seconds, about 0.7 s each, with only "Saving…" on screen. Not the network. Later the same evening: 86 kinds took 117 s (1.4 s each), 40 turns took 40 s. | High | One save for everything, all or nothing, with progress. |
 | 35 | Map | Fixtures are dark gray on dark gray, and names show only on hover. Hard to see what is where. | Medium | More contrast, and names on the map when there is room. |
-| 36 | New fixture | Nothing asks which side shoppers stand on. Two gondolas back to back look the same as one block. | Medium | A front side per fixture. Core: does the platform work it out? |
+| 36 | New fixture | **The front side is hidden.** A new fixture always faces down or left on the map, and the 2D map does not show it. Ours came out with 40 racks facing the wrong way: wall shelves open to the wall, and both halves of a gondola facing the same side. We only saw it in 3D. Typing 180 in "Shape (°)" turns one around. | High | Draw the front edge on the map, add a "turn around" button, and face wall units away from the wall. |
 | 37 | New region | Drawn as a fixture first, so it covers everything under it until its type is changed. | Low | Pick the type before drawing. |
 | 38 | Several selected | W and D change meaning. One turned gondola shows W 1,000, D 470; five of them show W 470, D 1,000. | Medium | Keep W as the long side. |
 | 39 | Copies | Every copy is named "SRW-01 (copy)" and has to be renamed by hand, 65 times here. | Medium | Number them: SRW-02, SRW-03. Or rename a selection with a pattern. |
 | 40 | Fitting room | One room draws as two booths with a line between them. | Low | One room, one booth. |
+| 41 | New template | After Start, the form opens at the top of a long page, off the screen. It looks as if nothing happened. | High | Scroll to it, or open it in a window. |
+| 42 | New template | It starts with every level written out (40 for a gondola). Changing bays or shelves per bay then does nothing until all 40 are removed one by one. | High | Settings redraw the levels, or one "Clear levels" button. |
+| 43 | Fixture templates | No way to copy a kind and change it. We made 14, most of them nearly alike. | Medium | A Duplicate button. |
+| 44 | Several selected | **Kind cannot be set for a selection.** 86 fixtures, one at a time. | High | Kind in the panel for several. This alone turns 86 steps into 13. |
+| 45 | Kind list | Typing to find a kind is caught by the map's one-letter shortcuts (C, G, M, P) while the list has the focus. We renamed a kind to get around it. | Medium | No map shortcuts while a list or field has the focus. |
+| 46 | Height | A fixture shows "1500, default" though its kind is 1,600 or 2,000 mm. Things without a kind are drawn 1,500 mm high, so the low display platform hides the shoes and mannequin standing on it. | Medium | Take the height from the kind. |
+| 47 | Kind list | Our counter is in the library but missing from the list. By the page's code a counter is only offered for a shape of type Checkout. Nothing says so. | Medium | Show it grayed out with the reason. |
+| 48 | Kind names | "Wall bay" is an electronics demo wall; ordinary wall shelving is "wall unit". | Low | Rename, or show a picture in the list. |
+| 49 | 3D to 2D | Coming back from 3D, the map sits in another place at another scale. A click then hits a different fixture. | Medium | Keep the map where it was. |
+| 50 | 3D, mannequin | One drawn as an oval shows as a barrel, even with the mannequin kind. | Low | Draw the kind, whatever the outline. |
+| 51 | 3D, Door view | With no entrance drawn it looks in from the back wall, without saying so. | Low | "No entrance yet". |
 
 Numbers 17 to 19 come from opening the forms and closing them; nothing was sent.
 
@@ -81,12 +95,29 @@ With Claude at the keyboard, knowing every position beforehand:
 | Running shoes, mostly one at a time | 13 | 2 min 18 s |
 | The rest, whole runs copied | 80 | 5 min 56 s |
 | Saving the 80 | | 57 s |
+| Setting 86 kinds | 86 | about 2 min 30 s |
+| Saving the kinds | 86 | 1 min 57 s |
+| Turning 40 racks and saving | 40 | about 2 min |
 
-A person is slower; we have not timed one. Most customers will not have positions in millimetres, only a drawing or a tape measure, so the blueprint still matters more than faster typing.
+Making the 14 kinds came before that and is not in the table.
+
+**A person, our estimate (not timed),** knowing the shortcuts and with every position on paper:
+
+| | Time |
+|---|---|
+| Draw and name 93 fixtures and 6 areas | 45 to 60 min |
+| Make 14 kinds | about 30 min |
+| Set 86 kinds, turn 40 racks | about 15 min |
+| Waiting for saves | about 4 min |
+| **Total** | **about 1.5 to 2 hours** |
+
+Someone doing it for the first time, without the shortcuts, would more likely need three hours or more. Measuring the store comes on top. With kinds for a selection, a duplicate button and templates placed in rows, we think the same floor could take about half an hour.
+
+Most customers will not have positions in millimetres, only a drawing or a tape measure, so the blueprint still matters more than faster typing.
 
 **What helped, and it is good:** select a run, copy it, paste it, type one X or Y for the whole run, and nudge with the arrow keys (100 mm; with Shift 1,000; with Alt 10). 20 gondolas were placed in under a minute, exact to the mm. **Nobody would find it:** there is no button, menu or hint for any of it. Show the shortcuts.
 
-**What took the time:** naming each copy.
+**What took the time:** naming each copy, and setting kinds one by one.
 
 ## The top bar
 
