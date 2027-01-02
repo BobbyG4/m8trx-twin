@@ -40,6 +40,9 @@ class ChainKeys(val stores: List<Store>) {
     companion object {
         val DEFAULT_PATH: Path = Path.of("reference/data/chain/keys-2026-10-11.csv")
 
+        /** The export in [chainDir] if it holds one, else [DEFAULT_PATH]. For the default chain folder the two are the same file. */
+        fun beside(chainDir: Path): Path = chainDir.resolve(DEFAULT_PATH.fileName).takeIf { Files.exists(it) } ?: DEFAULT_PATH
+
         fun load(path: Path = DEFAULT_PATH): ChainKeys {
             val lines = Files.readAllLines(path).filter { it.isNotBlank() }
             val header = StoreCatalog.splitCsv(lines.first())

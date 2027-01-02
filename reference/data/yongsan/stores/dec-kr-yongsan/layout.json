@@ -1,0 +1,2054 @@
+{
+ "store_id": "dec-kr-yongsan",
+ "tier": "city",
+ "name": "dec-kr-yongsan, I'Park Mall 5F (225 m²)",
+ "source": "scripts/build_yongsan_store.py",
+ "coordinate_units": "millimeters",
+ "departments": [
+  {
+   "code": "D-01",
+   "key": "hike_camp",
+   "label": "Hiking"
+  },
+  {
+   "code": "D-02",
+   "key": "running",
+   "label": "Running shoes"
+  },
+  {
+   "code": "D-03",
+   "key": "running",
+   "label": "Running clothing"
+  },
+  {
+   "code": "D-04",
+   "key": "general",
+   "label": "Accessories"
+  }
+ ],
+ "spaces": [
+  {
+   "code": "SF",
+   "space_type": "sales_floor",
+   "name": "Sales Floor",
+   "footprint_mm": {
+    "width": 18750,
+    "depth": 12000
+   },
+   "crossing_slices": [
+    {
+     "code": "CS-01",
+     "name": "Main entrance",
+     "zone_code": "Z-01",
+     "y": 300,
+     "x_start": 0,
+     "x_end": 18750,
+     "eas_gate": false
+    }
+   ],
+   "zones": [
+    {
+     "code": "Z-01",
+     "name": "Front entrance",
+     "zone_type": "entry_exit",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 0 0, 18750 0 0, 18750 500 0, 0 500 0, 0 0 0))",
+     "properties": {},
+     "area_sqm": 9.4,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 0,
+      "x2": 18750,
+      "y2": 500
+     },
+     "customer_accessible": true
+    },
+    {
+     "code": "D-01",
+     "name": "Hiking",
+     "zone_type": "region",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 0 0, 6300 0 0, 6300 12000 0, 0 12000 0, 0 0 0))",
+     "properties": {},
+     "area_sqm": 75.6,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 0,
+      "x2": 6300,
+      "y2": 12000
+     },
+     "customer_accessible": true,
+     "department": "hike_camp"
+    },
+    {
+     "code": "D-02",
+     "name": "Running shoes",
+     "zone_type": "region",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((6300 0 0, 13300 0 0, 13300 6800 0, 6300 6800 0, 6300 0 0))",
+     "properties": {},
+     "area_sqm": 47.6,
+     "rect_mm": {
+      "x1": 6300,
+      "y1": 0,
+      "x2": 13300,
+      "y2": 6800
+     },
+     "customer_accessible": true,
+     "department": "running"
+    },
+    {
+     "code": "D-03",
+     "name": "Running clothing",
+     "zone_type": "region",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((6300 6800 0, 13300 6800 0, 13300 9000 0, 6300 9000 0, 6300 6800 0))",
+     "properties": {},
+     "area_sqm": 15.4,
+     "rect_mm": {
+      "x1": 6300,
+      "y1": 6800,
+      "x2": 13300,
+      "y2": 9000
+     },
+     "customer_accessible": true,
+     "department": "running"
+    },
+    {
+     "code": "D-04",
+     "name": "Accessories",
+     "zone_type": "region",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((15450 2400 0, 18750 2400 0, 18750 6400 0, 15450 6400 0, 15450 2400 0))",
+     "properties": {},
+     "area_sqm": 13.2,
+     "rect_mm": {
+      "x1": 15450,
+      "y1": 2400,
+      "x2": 18750,
+      "y2": 6400
+     },
+     "customer_accessible": true,
+     "department": "general"
+    },
+    {
+     "code": "Z-02",
+     "name": "Checkout",
+     "zone_type": "checkout",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((13300 6400 0, 17100 6400 0, 17100 10000 0, 13300 10000 0, 13300 6400 0))",
+     "properties": {},
+     "area_sqm": 13.7,
+     "rect_mm": {
+      "x1": 13300,
+      "y1": 6400,
+      "x2": 17100,
+      "y2": 10000
+     },
+     "customer_accessible": true
+    },
+    {
+     "code": "RK-HAT",
+     "name": "Hat rack",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1300 700 0, 1900 700 0, 1900 2200 0, 1300 2200 0, 1300 700 0))",
+     "properties": {},
+     "area_sqm": 0.9,
+     "rect_mm": {
+      "x1": 1300,
+      "y1": 700,
+      "x2": 1900,
+      "y2": 2200
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "round_rack",
+     "department": "hike_camp"
+    },
+    {
+     "code": "RK-PACK",
+     "name": "Backpack rack",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((3300 700 0, 3900 700 0, 3900 2200 0, 3300 2200 0, 3300 700 0))",
+     "properties": {},
+     "area_sqm": 0.9,
+     "rect_mm": {
+      "x1": 3300,
+      "y1": 700,
+      "x2": 3900,
+      "y2": 2200
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "round_rack",
+     "department": "hike_camp"
+    },
+    {
+     "code": "RK-SOCK",
+     "name": "Sock rack",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((5400 700 0, 6000 700 0, 6000 2200 0, 5400 2200 0, 5400 700 0))",
+     "properties": {},
+     "area_sqm": 0.9,
+     "rect_mm": {
+      "x1": 5400,
+      "y1": 700,
+      "x2": 6000,
+      "y2": 2200
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "round_rack",
+     "department": "hike_camp"
+    },
+    {
+     "code": "RK-CAP",
+     "name": "Running cap rack",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((14300 700 0, 14900 700 0, 14900 2200 0, 14300 2200 0, 14300 700 0))",
+     "properties": {},
+     "area_sqm": 0.9,
+     "rect_mm": {
+      "x1": 14300,
+      "y1": 700,
+      "x2": 14900,
+      "y2": 2200
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "round_rack",
+     "department": "general"
+    },
+    {
+     "code": "RK-BAG",
+     "name": "Bag rack",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((16000 700 0, 16600 700 0, 16600 2200 0, 16000 2200 0, 16000 700 0))",
+     "properties": {},
+     "area_sqm": 0.9,
+     "rect_mm": {
+      "x1": 16000,
+      "y1": 700,
+      "x2": 16600,
+      "y2": 2200
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "round_rack",
+     "department": "general"
+    },
+    {
+     "code": "HW-01",
+     "name": "Hiking wall bay 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 2600 0, 470 2600 0, 470 3600 0, 0 3600 0, 0 2600 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 2600,
+      "x2": 470,
+      "y2": 3600
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HW-02",
+     "name": "Hiking wall bay 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 3600 0, 470 3600 0, 470 4600 0, 0 4600 0, 0 3600 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 3600,
+      "x2": 470,
+      "y2": 4600
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HW-03",
+     "name": "Hiking wall bay 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 4600 0, 470 4600 0, 470 5600 0, 0 5600 0, 0 4600 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 4600,
+      "x2": 470,
+      "y2": 5600
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HW-04",
+     "name": "Hiking wall bay 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 5600 0, 470 5600 0, 470 6600 0, 0 6600 0, 0 5600 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 5600,
+      "x2": 470,
+      "y2": 6600
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HW-05",
+     "name": "Hiking wall bay 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 6600 0, 470 6600 0, 470 7600 0, 0 7600 0, 0 6600 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 6600,
+      "x2": 470,
+      "y2": 7600
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HW-06",
+     "name": "Hiking wall bay 6",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 7600 0, 470 7600 0, 470 8600 0, 0 8600 0, 0 7600 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 7600,
+      "x2": 470,
+      "y2": 8600
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HW-07",
+     "name": "Hiking wall bay 7",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 8600 0, 470 8600 0, 470 9600 0, 0 9600 0, 0 8600 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 8600,
+      "x2": 470,
+      "y2": 9600
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HW-08",
+     "name": "Hiking wall bay 8",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 9600 0, 470 9600 0, 470 10600 0, 0 10600 0, 0 9600 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 9600,
+      "x2": 470,
+      "y2": 10600
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAW-01",
+     "name": "Hiking run A west 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1800 5400 0, 2270 5400 0, 2270 6400 0, 1800 6400 0, 1800 5400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 1800,
+      "y1": 5400,
+      "x2": 2270,
+      "y2": 6400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAW-02",
+     "name": "Hiking run A west 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1800 6400 0, 2270 6400 0, 2270 7400 0, 1800 7400 0, 1800 6400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 1800,
+      "y1": 6400,
+      "x2": 2270,
+      "y2": 7400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAW-03",
+     "name": "Hiking run A west 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1800 7400 0, 2270 7400 0, 2270 8400 0, 1800 8400 0, 1800 7400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 1800,
+      "y1": 7400,
+      "x2": 2270,
+      "y2": 8400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAW-04",
+     "name": "Hiking run A west 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1800 8400 0, 2270 8400 0, 2270 9400 0, 1800 9400 0, 1800 8400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 1800,
+      "y1": 8400,
+      "x2": 2270,
+      "y2": 9400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAW-05",
+     "name": "Hiking run A west 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1800 9400 0, 2270 9400 0, 2270 10400 0, 1800 10400 0, 1800 9400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 1800,
+      "y1": 9400,
+      "x2": 2270,
+      "y2": 10400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAE-01",
+     "name": "Hiking run A east 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((2270 5400 0, 2740 5400 0, 2740 6400 0, 2270 6400 0, 2270 5400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 2270,
+      "y1": 5400,
+      "x2": 2740,
+      "y2": 6400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAE-02",
+     "name": "Hiking run A east 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((2270 6400 0, 2740 6400 0, 2740 7400 0, 2270 7400 0, 2270 6400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 2270,
+      "y1": 6400,
+      "x2": 2740,
+      "y2": 7400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAE-03",
+     "name": "Hiking run A east 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((2270 7400 0, 2740 7400 0, 2740 8400 0, 2270 8400 0, 2270 7400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 2270,
+      "y1": 7400,
+      "x2": 2740,
+      "y2": 8400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAE-04",
+     "name": "Hiking run A east 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((2270 8400 0, 2740 8400 0, 2740 9400 0, 2270 9400 0, 2270 8400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 2270,
+      "y1": 8400,
+      "x2": 2740,
+      "y2": 9400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HAE-05",
+     "name": "Hiking run A east 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((2270 9400 0, 2740 9400 0, 2740 10400 0, 2270 10400 0, 2270 9400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 2270,
+      "y1": 9400,
+      "x2": 2740,
+      "y2": 10400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBW-01",
+     "name": "Hiking run B west 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4200 5400 0, 4670 5400 0, 4670 6400 0, 4200 6400 0, 4200 5400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4200,
+      "y1": 5400,
+      "x2": 4670,
+      "y2": 6400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBW-02",
+     "name": "Hiking run B west 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4200 6400 0, 4670 6400 0, 4670 7400 0, 4200 7400 0, 4200 6400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4200,
+      "y1": 6400,
+      "x2": 4670,
+      "y2": 7400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBW-03",
+     "name": "Hiking run B west 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4200 7400 0, 4670 7400 0, 4670 8400 0, 4200 8400 0, 4200 7400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4200,
+      "y1": 7400,
+      "x2": 4670,
+      "y2": 8400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBW-04",
+     "name": "Hiking run B west 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4200 8400 0, 4670 8400 0, 4670 9400 0, 4200 9400 0, 4200 8400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4200,
+      "y1": 8400,
+      "x2": 4670,
+      "y2": 9400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBW-05",
+     "name": "Hiking run B west 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4200 9400 0, 4670 9400 0, 4670 10400 0, 4200 10400 0, 4200 9400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4200,
+      "y1": 9400,
+      "x2": 4670,
+      "y2": 10400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBE-01",
+     "name": "Hiking run B east 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4670 5400 0, 5140 5400 0, 5140 6400 0, 4670 6400 0, 4670 5400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4670,
+      "y1": 5400,
+      "x2": 5140,
+      "y2": 6400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBE-02",
+     "name": "Hiking run B east 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4670 6400 0, 5140 6400 0, 5140 7400 0, 4670 7400 0, 4670 6400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4670,
+      "y1": 6400,
+      "x2": 5140,
+      "y2": 7400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBE-03",
+     "name": "Hiking run B east 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4670 7400 0, 5140 7400 0, 5140 8400 0, 4670 8400 0, 4670 7400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4670,
+      "y1": 7400,
+      "x2": 5140,
+      "y2": 8400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBE-04",
+     "name": "Hiking run B east 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4670 8400 0, 5140 8400 0, 5140 9400 0, 4670 9400 0, 4670 8400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4670,
+      "y1": 8400,
+      "x2": 5140,
+      "y2": 9400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HBE-05",
+     "name": "Hiking run B east 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4670 9400 0, 5140 9400 0, 5140 10400 0, 4670 10400 0, 4670 9400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4670,
+      "y1": 9400,
+      "x2": 5140,
+      "y2": 10400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HS-01",
+     "name": "Hiking boot wall 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1300 11530 0, 2300 11530 0, 2300 12000 0, 1300 12000 0, 1300 11530 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 1300,
+      "y1": 11530,
+      "x2": 2300,
+      "y2": 12000
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HS-02",
+     "name": "Hiking boot wall 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((2300 11530 0, 3300 11530 0, 3300 12000 0, 2300 12000 0, 2300 11530 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 2300,
+      "y1": 11530,
+      "x2": 3300,
+      "y2": 12000
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HS-03",
+     "name": "Hiking boot wall 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((3300 11530 0, 4300 11530 0, 4300 12000 0, 3300 12000 0, 3300 11530 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 3300,
+      "y1": 11530,
+      "x2": 4300,
+      "y2": 12000
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HS-04",
+     "name": "Hiking boot wall 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((4300 11530 0, 5300 11530 0, 5300 12000 0, 4300 12000 0, 4300 11530 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 4300,
+      "y1": 11530,
+      "x2": 5300,
+      "y2": 12000
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HS-05",
+     "name": "Hiking boot wall 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((5300 11530 0, 6300 11530 0, 6300 12000 0, 5300 12000 0, 5300 11530 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 5300,
+      "y1": 11530,
+      "x2": 6300,
+      "y2": 12000
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "perimeter_wall",
+     "department": "hike_camp"
+    },
+    {
+     "code": "HR-01",
+     "name": "Hiking hanging rack",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1500 3700 0, 2700 3700 0, 2700 4200 0, 1500 4200 0, 1500 3700 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 1500,
+      "y1": 3700,
+      "x2": 2700,
+      "y2": 4200
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "gondola_front",
+     "department": "hike_camp"
+    },
+    {
+     "code": "MURAL",
+     "name": "Mountain panel",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((3400 4250 0, 5000 4250 0, 5000 4400 0, 3400 4400 0, 3400 4250 0))",
+     "properties": {},
+     "area_sqm": 0.2,
+     "rect_mm": {
+      "x1": 3400,
+      "y1": 4250,
+      "x2": 5000,
+      "y2": 4400
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "show",
+     "department": "hike_camp"
+    },
+    {
+     "code": "SD-01",
+     "name": "Running shoe display 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((7000 2600 0, 8250 2600 0, 8250 3050 0, 7000 3050 0, 7000 2600 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 7000,
+      "y1": 2600,
+      "x2": 8250,
+      "y2": 3050
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "footwear_display",
+     "department": "running"
+    },
+    {
+     "code": "SD-02",
+     "name": "Running shoe display 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((8250 2600 0, 9500 2600 0, 9500 3050 0, 8250 3050 0, 8250 2600 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 8250,
+      "y1": 2600,
+      "x2": 9500,
+      "y2": 3050
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "footwear_display",
+     "department": "running"
+    },
+    {
+     "code": "SD-03",
+     "name": "Running shoe display 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((9500 2600 0, 10750 2600 0, 10750 3050 0, 9500 3050 0, 9500 2600 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 9500,
+      "y1": 2600,
+      "x2": 10750,
+      "y2": 3050
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "footwear_display",
+     "department": "running"
+    },
+    {
+     "code": "PODIUM",
+     "name": "Display platform",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((11300 500 0, 13100 500 0, 13100 1600 0, 11300 1600 0, 11300 500 0))",
+     "properties": {},
+     "area_sqm": 2.0,
+     "rect_mm": {
+      "x1": 11300,
+      "y1": 500,
+      "x2": 13100,
+      "y2": 1600
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "show",
+     "department": "running"
+    },
+    {
+     "code": "BENCH",
+     "name": "Try-on seat",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((11300 3000 0, 12800 3000 0, 12800 3450 0, 11300 3450 0, 11300 3000 0))",
+     "properties": {},
+     "area_sqm": 0.7,
+     "rect_mm": {
+      "x1": 11300,
+      "y1": 3000,
+      "x2": 12800,
+      "y2": 3450
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "seat",
+     "department": "running"
+    },
+    {
+     "code": "RAN-01",
+     "name": "Running run A front 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((7000 7000 0, 8000 7000 0, 8000 7470 0, 7000 7470 0, 7000 7000 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 7000,
+      "y1": 7000,
+      "x2": 8000,
+      "y2": 7470
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAN-02",
+     "name": "Running run A front 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((8000 7000 0, 9000 7000 0, 9000 7470 0, 8000 7470 0, 8000 7000 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 8000,
+      "y1": 7000,
+      "x2": 9000,
+      "y2": 7470
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAN-03",
+     "name": "Running run A front 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((9000 7000 0, 10000 7000 0, 10000 7470 0, 9000 7470 0, 9000 7000 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 9000,
+      "y1": 7000,
+      "x2": 10000,
+      "y2": 7470
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAN-04",
+     "name": "Running run A front 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((10000 7000 0, 11000 7000 0, 11000 7470 0, 10000 7470 0, 10000 7000 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 10000,
+      "y1": 7000,
+      "x2": 11000,
+      "y2": 7470
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAN-05",
+     "name": "Running run A front 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((11000 7000 0, 12000 7000 0, 12000 7470 0, 11000 7470 0, 11000 7000 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 11000,
+      "y1": 7000,
+      "x2": 12000,
+      "y2": 7470
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAS-01",
+     "name": "Running run A back 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((7000 7470 0, 8000 7470 0, 8000 7940 0, 7000 7940 0, 7000 7470 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 7000,
+      "y1": 7470,
+      "x2": 8000,
+      "y2": 7940
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAS-02",
+     "name": "Running run A back 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((8000 7470 0, 9000 7470 0, 9000 7940 0, 8000 7940 0, 8000 7470 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 8000,
+      "y1": 7470,
+      "x2": 9000,
+      "y2": 7940
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAS-03",
+     "name": "Running run A back 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((9000 7470 0, 10000 7470 0, 10000 7940 0, 9000 7940 0, 9000 7470 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 9000,
+      "y1": 7470,
+      "x2": 10000,
+      "y2": 7940
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAS-04",
+     "name": "Running run A back 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((10000 7470 0, 11000 7470 0, 11000 7940 0, 10000 7940 0, 10000 7470 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 10000,
+      "y1": 7470,
+      "x2": 11000,
+      "y2": 7940
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RAS-05",
+     "name": "Running run A back 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((11000 7470 0, 12000 7470 0, 12000 7940 0, 11000 7940 0, 11000 7470 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 11000,
+      "y1": 7470,
+      "x2": 12000,
+      "y2": 7940
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RBN-01",
+     "name": "Running run B front 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((7000 9300 0, 8000 9300 0, 8000 9770 0, 7000 9770 0, 7000 9300 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 7000,
+      "y1": 9300,
+      "x2": 8000,
+      "y2": 9770
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RBN-02",
+     "name": "Running run B front 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((8000 9300 0, 9000 9300 0, 9000 9770 0, 8000 9770 0, 8000 9300 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 8000,
+      "y1": 9300,
+      "x2": 9000,
+      "y2": 9770
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RBN-03",
+     "name": "Running run B front 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((9000 9300 0, 10000 9300 0, 10000 9770 0, 9000 9770 0, 9000 9300 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 9000,
+      "y1": 9300,
+      "x2": 10000,
+      "y2": 9770
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RBS-01",
+     "name": "Running run B back 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((7000 9770 0, 8000 9770 0, 8000 10240 0, 7000 10240 0, 7000 9770 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 7000,
+      "y1": 9770,
+      "x2": 8000,
+      "y2": 10240
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RBS-02",
+     "name": "Running run B back 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((8000 9770 0, 9000 9770 0, 9000 10240 0, 8000 10240 0, 8000 9770 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 8000,
+      "y1": 9770,
+      "x2": 9000,
+      "y2": 10240
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RBS-03",
+     "name": "Running run B back 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((9000 9770 0, 10000 9770 0, 10000 10240 0, 9000 10240 0, 9000 9770 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 9000,
+      "y1": 9770,
+      "x2": 10000,
+      "y2": 10240
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "RW-01",
+     "name": "Running wall bay 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((6300 11530 0, 7300 11530 0, 7300 12000 0, 6300 12000 0, 6300 11530 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 6300,
+      "y1": 11530,
+      "x2": 7300,
+      "y2": 12000
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "perimeter_wall",
+     "department": "running"
+    },
+    {
+     "code": "RW-02",
+     "name": "Running wall bay 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((7300 11530 0, 8300 11530 0, 8300 12000 0, 7300 12000 0, 7300 11530 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 7300,
+      "y1": 11530,
+      "x2": 8300,
+      "y2": 12000
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "perimeter_wall",
+     "department": "running"
+    },
+    {
+     "code": "RW-03",
+     "name": "Running wall bay 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((8300 11530 0, 9300 11530 0, 9300 12000 0, 8300 12000 0, 8300 11530 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 8300,
+      "y1": 11530,
+      "x2": 9300,
+      "y2": 12000
+     },
+     "in_area_zone": "D-03",
+     "fixture_category": "perimeter_wall",
+     "department": "running"
+    },
+    {
+     "code": "AW-01",
+     "name": "Accessories wall bay 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((18280 2400 0, 18750 2400 0, 18750 3400 0, 18280 3400 0, 18280 2400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 18280,
+      "y1": 2400,
+      "x2": 18750,
+      "y2": 3400
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "perimeter_wall",
+     "department": "general"
+    },
+    {
+     "code": "AW-02",
+     "name": "Accessories wall bay 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((18280 3400 0, 18750 3400 0, 18750 4400 0, 18280 4400 0, 18280 3400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 18280,
+      "y1": 3400,
+      "x2": 18750,
+      "y2": 4400
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "perimeter_wall",
+     "department": "general"
+    },
+    {
+     "code": "AW-03",
+     "name": "Accessories wall bay 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((18280 4400 0, 18750 4400 0, 18750 5400 0, 18280 5400 0, 18280 4400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 18280,
+      "y1": 4400,
+      "x2": 18750,
+      "y2": 5400
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "perimeter_wall",
+     "department": "general"
+    },
+    {
+     "code": "AW-04",
+     "name": "Accessories wall bay 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((18280 5400 0, 18750 5400 0, 18750 6400 0, 18280 6400 0, 18280 5400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 18280,
+      "y1": 5400,
+      "x2": 18750,
+      "y2": 6400
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "perimeter_wall",
+     "department": "general"
+    },
+    {
+     "code": "AW-05",
+     "name": "Accessories wall bay 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((18280 6400 0, 18750 6400 0, 18750 7400 0, 18280 7400 0, 18280 6400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 18280,
+      "y1": 6400,
+      "x2": 18750,
+      "y2": 7400
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "perimeter_wall",
+     "department": "general"
+    },
+    {
+     "code": "AW-06",
+     "name": "Accessories wall bay 6",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((18280 7400 0, 18750 7400 0, 18750 8400 0, 18280 8400 0, 18280 7400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 18280,
+      "y1": 7400,
+      "x2": 18750,
+      "y2": 8400
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "perimeter_wall",
+     "department": "general"
+    },
+    {
+     "code": "AW-07",
+     "name": "Accessories wall bay 7",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((18280 8400 0, 18750 8400 0, 18750 9400 0, 18280 9400 0, 18280 8400 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 18280,
+      "y1": 8400,
+      "x2": 18750,
+      "y2": 9400
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "perimeter_wall",
+     "department": "general"
+    },
+    {
+     "code": "SRW-01",
+     "name": "Running shoe run west 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((13900 2900 0, 14370 2900 0, 14370 3900 0, 13900 3900 0, 13900 2900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 13900,
+      "y1": 2900,
+      "x2": 14370,
+      "y2": 3900
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "SRW-02",
+     "name": "Running shoe run west 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((13900 3900 0, 14370 3900 0, 14370 4900 0, 13900 4900 0, 13900 3900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 13900,
+      "y1": 3900,
+      "x2": 14370,
+      "y2": 4900
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "SRW-03",
+     "name": "Running shoe run west 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((13900 4900 0, 14370 4900 0, 14370 5900 0, 13900 5900 0, 13900 4900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 13900,
+      "y1": 4900,
+      "x2": 14370,
+      "y2": 5900
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "SRE-01",
+     "name": "Running shoe run east 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((14370 2900 0, 14840 2900 0, 14840 3900 0, 14370 3900 0, 14370 2900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 14370,
+      "y1": 2900,
+      "x2": 14840,
+      "y2": 3900
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "SRE-02",
+     "name": "Running shoe run east 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((14370 3900 0, 14840 3900 0, 14840 4900 0, 14370 4900 0, 14370 3900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 14370,
+      "y1": 3900,
+      "x2": 14840,
+      "y2": 4900
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "SRE-03",
+     "name": "Running shoe run east 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((14370 4900 0, 14840 4900 0, 14840 5900 0, 14370 5900 0, 14370 4900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 14370,
+      "y1": 4900,
+      "x2": 14840,
+      "y2": 5900
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "gondola_front",
+     "department": "running"
+    },
+    {
+     "code": "ABW-01",
+     "name": "Accessories run west 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((16070 2900 0, 16540 2900 0, 16540 3900 0, 16070 3900 0, 16070 2900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 16070,
+      "y1": 2900,
+      "x2": 16540,
+      "y2": 3900
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "gondola_front",
+     "department": "general"
+    },
+    {
+     "code": "ABW-02",
+     "name": "Accessories run west 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((16070 3900 0, 16540 3900 0, 16540 4900 0, 16070 4900 0, 16070 3900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 16070,
+      "y1": 3900,
+      "x2": 16540,
+      "y2": 4900
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "gondola_front",
+     "department": "general"
+    },
+    {
+     "code": "ABW-03",
+     "name": "Accessories run west 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((16070 4900 0, 16540 4900 0, 16540 5900 0, 16070 5900 0, 16070 4900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 16070,
+      "y1": 4900,
+      "x2": 16540,
+      "y2": 5900
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "gondola_front",
+     "department": "general"
+    },
+    {
+     "code": "ABE-01",
+     "name": "Accessories run east 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((16540 2900 0, 17010 2900 0, 17010 3900 0, 16540 3900 0, 16540 2900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 16540,
+      "y1": 2900,
+      "x2": 17010,
+      "y2": 3900
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "gondola_front",
+     "department": "general"
+    },
+    {
+     "code": "ABE-02",
+     "name": "Accessories run east 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((16540 3900 0, 17010 3900 0, 17010 4900 0, 16540 4900 0, 16540 3900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 16540,
+      "y1": 3900,
+      "x2": 17010,
+      "y2": 4900
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "gondola_front",
+     "department": "general"
+    },
+    {
+     "code": "ABE-03",
+     "name": "Accessories run east 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((16540 4900 0, 17010 4900 0, 17010 5900 0, 16540 5900 0, 16540 4900 0))",
+     "properties": {},
+     "area_sqm": 0.5,
+     "rect_mm": {
+      "x1": 16540,
+      "y1": 4900,
+      "x2": 17010,
+      "y2": 5900
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "gondola_front",
+     "department": "general"
+    },
+    {
+     "code": "IM-01",
+     "name": "Impulse rack 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((14300 6800 0, 15500 6800 0, 15500 7400 0, 14300 7400 0, 14300 6800 0))",
+     "properties": {},
+     "area_sqm": 0.7,
+     "rect_mm": {
+      "x1": 14300,
+      "y1": 6800,
+      "x2": 15500,
+      "y2": 7400
+     },
+     "in_area_zone": "Z-02",
+     "fixture_category": "round_rack",
+     "department": "general"
+    },
+    {
+     "code": "IM-02",
+     "name": "Impulse rack 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((15500 6800 0, 16700 6800 0, 16700 7400 0, 15500 7400 0, 15500 6800 0))",
+     "properties": {},
+     "area_sqm": 0.7,
+     "rect_mm": {
+      "x1": 15500,
+      "y1": 6800,
+      "x2": 16700,
+      "y2": 7400
+     },
+     "in_area_zone": "Z-02",
+     "fixture_category": "round_rack",
+     "department": "general"
+    },
+    {
+     "code": "CO-01",
+     "name": "Checkout 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((14300 8600 0, 15200 8600 0, 15200 9300 0, 14300 9300 0, 14300 8600 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 14300,
+      "y1": 8600,
+      "x2": 15200,
+      "y2": 9300
+     },
+     "in_area_zone": "Z-02",
+     "fixture_category": "desk"
+    },
+    {
+     "code": "CO-02",
+     "name": "Checkout 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((15900 8600 0, 16800 8600 0, 16800 9300 0, 15900 9300 0, 15900 8600 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 15900,
+      "y1": 8600,
+      "x2": 16800,
+      "y2": 9300
+     },
+     "in_area_zone": "Z-02",
+     "fixture_category": "desk"
+    },
+    {
+     "code": "MN-01",
+     "name": "Mannequin, runner",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((12350 850 0, 12950 850 0, 12950 1250 0, 12350 1250 0, 12350 850 0))",
+     "properties": {},
+     "area_sqm": 0.2,
+     "rect_mm": {
+      "x1": 12350,
+      "y1": 850,
+      "x2": 12950,
+      "y2": 1250
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "mann",
+     "department": "running"
+    },
+    {
+     "code": "MN-02",
+     "name": "Mannequin, hiker",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((3900 3750 0, 4500 3750 0, 4500 4150 0, 3900 4150 0, 3900 3750 0))",
+     "properties": {},
+     "area_sqm": 0.2,
+     "rect_mm": {
+      "x1": 3900,
+      "y1": 3750,
+      "x2": 4500,
+      "y2": 4150
+     },
+     "in_area_zone": "D-01",
+     "fixture_category": "mann",
+     "department": "hike_camp"
+    },
+    {
+     "code": "MN-03",
+     "name": "Mannequin, right front",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((18050 900 0, 18650 900 0, 18650 1300 0, 18050 1300 0, 18050 900 0))",
+     "properties": {},
+     "area_sqm": 0.2,
+     "rect_mm": {
+      "x1": 18050,
+      "y1": 900,
+      "x2": 18650,
+      "y2": 1300
+     },
+     "in_area_zone": "D-04",
+     "fixture_category": "mann",
+     "department": "general"
+    },
+    {
+     "code": "SB-01",
+     "name": "Shoe blocks on the platform",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((11450 750 0, 12150 750 0, 12150 1350 0, 11450 1350 0, 11450 750 0))",
+     "properties": {},
+     "area_sqm": 0.4,
+     "rect_mm": {
+      "x1": 11450,
+      "y1": 750,
+      "x2": 12150,
+      "y2": 1350
+     },
+     "in_area_zone": "D-02",
+     "fixture_category": "footwear_display",
+     "department": "running"
+    }
+   ]
+  },
+  {
+   "code": "BR",
+   "space_type": "stockroom",
+   "name": "Back Room",
+   "footprint_mm": {
+    "width": 5500,
+    "depth": 2000
+   },
+   "zones": [
+    {
+     "code": "BR-01",
+     "name": "Back room shelving 1",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 0 0, 1219 0 0, 1219 457 0, 0 457 0, 0 0 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 0,
+      "x2": 1219,
+      "y2": 457
+     }
+    },
+    {
+     "code": "BR-02",
+     "name": "Back room shelving 2",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1219 0 0, 2438 0 0, 2438 457 0, 1219 457 0, 1219 0 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 1219,
+      "y1": 0,
+      "x2": 2438,
+      "y2": 457
+     }
+    },
+    {
+     "code": "BR-03",
+     "name": "Back room shelving 3",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((2438 0 0, 3657 0 0, 3657 457 0, 2438 457 0, 2438 0 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 2438,
+      "y1": 0,
+      "x2": 3657,
+      "y2": 457
+     }
+    },
+    {
+     "code": "BR-04",
+     "name": "Back room shelving 4",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((0 1543 0, 1219 1543 0, 1219 2000 0, 0 2000 0, 0 1543 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 0,
+      "y1": 1543,
+      "x2": 1219,
+      "y2": 2000
+     }
+    },
+    {
+     "code": "BR-05",
+     "name": "Back room shelving 5",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1219 1543 0, 2438 1543 0, 2438 2000 0, 1219 2000 0, 1219 1543 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 1219,
+      "y1": 1543,
+      "x2": 2438,
+      "y2": 2000
+     }
+    },
+    {
+     "code": "BR-06",
+     "name": "Back room shelving 6",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((2438 1543 0, 3657 1543 0, 3657 2000 0, 2438 2000 0, 2438 1543 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 2438,
+      "y1": 1543,
+      "x2": 3657,
+      "y2": 2000
+     }
+    },
+    {
+     "code": "BR-07",
+     "name": "Back room shelving 7",
+     "zone_type": "fixture",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((3657 1543 0, 4876 1543 0, 4876 2000 0, 3657 2000 0, 3657 1543 0))",
+     "properties": {},
+     "area_sqm": 0.6,
+     "rect_mm": {
+      "x1": 3657,
+      "y1": 1543,
+      "x2": 4876,
+      "y2": 2000
+     }
+    }
+   ]
+  },
+  {
+   "code": "FT",
+   "space_type": "fitting_room",
+   "name": "Fitting rooms",
+   "footprint_mm": {
+    "width": 3000,
+    "depth": 3000
+   },
+   "zones": [
+    {
+     "code": "FR-01",
+     "name": "Fitting room 1",
+     "zone_type": "try_on_zone",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((600 1500 0, 1800 1500 0, 1800 3000 0, 600 3000 0, 600 1500 0))",
+     "properties": {},
+     "area_sqm": 1.8,
+     "rect_mm": {
+      "x1": 600,
+      "y1": 1500,
+      "x2": 1800,
+      "y2": 3000
+     },
+     "try_on_profile": "apparel_room"
+    },
+    {
+     "code": "FR-02",
+     "name": "Fitting room 2",
+     "zone_type": "try_on_zone",
+     "parent": "space",
+     "geometry_type": "polygon",
+     "geometry": "POLYGON Z ((1800 1500 0, 3000 1500 0, 3000 3000 0, 1800 3000 0, 1800 1500 0))",
+     "properties": {},
+     "area_sqm": 1.8,
+     "rect_mm": {
+      "x1": 1800,
+      "y1": 1500,
+      "x2": 3000,
+      "y2": 3000
+     },
+     "try_on_profile": "apparel_room"
+    }
+   ]
+  }
+ ]
+}

@@ -797,6 +797,12 @@ object DatedStream {
         parts.firstOrNull()?.let { log.info("  first sale: {}", ConnectMappersJson.snake(toSaleEvent(it))) }
 
         if (!live) {
+            // `M8TRX_STREAM_EXPORT`: the day's sale events as JSON lines (id, at, event), for a sender that holds the key elsewhere. Dry runs only.
+            System.getenv("M8TRX_STREAM_EXPORT")?.takeIf { it.isNotBlank() }?.let { Path.of(it) }?.let { file ->
+                file.parent?.let { Files.createDirectories(it) }
+                Files.write(file, parts.sortedBy { it.sale.at }.map { """{"id":"${it.id}","at":"${it.sale.at}","event":${ConnectMappersJson.snake(toSaleEvent(it))}}""" })
+                log.info("exported {} sale event(s) to {}", parts.size, file)
+            }
             log.info("DRY-RUN (M8TRX_STREAM_LIVE!=true) — nothing sent, no state written.")
             summaryLine(date, seed, sales.size, ops.size, 0, 0, future, t0)
             return

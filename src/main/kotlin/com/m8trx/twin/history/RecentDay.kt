@@ -19,7 +19,8 @@ class RecentDay(
     val seed: Long = HISTORY_SEED,
     chainDir: Path = Path.of("reference/data/chain"),
     modelPath: Path = Path.of("reference/data/store-operating-model.json"),
-    keysPath: Path = ChainKeys.DEFAULT_PATH,
+    /** The keys export beside the stores in [chainDir] when there is one (a store in a folder of its own, like Yongsan), else the chain's. */
+    keysPath: Path = ChainKeys.beside(chainDir),
     /** Draw demand from the departments the floor carries ([FloorCarried]); `M8TRX_STREAM_FLOOR_DEMAND=false` turns it off. */
     private val floorDemand: Boolean = System.getenv("M8TRX_STREAM_FLOOR_DEMAND")?.trim()?.lowercase() != "false",
 ) {
