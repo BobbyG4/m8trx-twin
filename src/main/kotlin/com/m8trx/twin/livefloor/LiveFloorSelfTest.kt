@@ -32,7 +32,7 @@ private val planner by lazy { LiveFloorPlanner(chain, keys, LiveFloorPlanner.sit
 private const val PILOT = "dec-kr-busan"
 
 /** All ten stores; `M8TRX_LIVE_FLOOR_TEST_STORES=a,b` narrows a development run (the pilot is always included). */
-private val slugs: List<String> = com.m8trx.twin.storeday.StoreState.STORE_SLUGS.let { all ->
+private val slugs: List<String> = com.m8trx.twin.storeday.StoreState.CHAIN_SLUGS.let { all ->
     System.getenv("M8TRX_LIVE_FLOOR_TEST_STORES")?.split(",")?.map { it.trim() }?.filter { it in all }?.let { (it + PILOT).distinct() } ?: all
 }
 private const val TENANT = "selftest-tenant"
@@ -861,7 +861,7 @@ private fun answerKey() {
 private fun additive() {
     val denver = "dec-us-denver"
     val siteIds = LiveFloorPlanner.siteIds(chain)
-    val all = com.m8trx.twin.storeday.StoreState.STORE_SLUGS
+    val all = com.m8trx.twin.storeday.StoreState.CHAIN_SLUGS
     fun settings(sites: List<String>) = LiveDrive.Settings(
         sites = sites,
         speed = 1,

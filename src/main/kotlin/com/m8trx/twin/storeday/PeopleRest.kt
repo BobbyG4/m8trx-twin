@@ -31,7 +31,7 @@ object PeopleRest {
     const val DENVER = "dec-us-denver"
 
     /** The nine stores that get people by REST. Denver stays on its edge. */
-    val STORES: List<String> = StoreState.STORE_SLUGS.filter { it != DENVER }
+    val STORES: List<String> = StoreState.CHAIN_SLUGS.filter { it != DENVER }
 
     const val RANK_BEGIN = 0
     const val RANK_IMPRESSION = 1
@@ -60,7 +60,7 @@ object PeopleRest {
             "$slug keeps its edge (edge-twin-denver :4223): REST people would be a second writer of the same people; " +
                 "M8TRX_PEOPLE_REST_INCLUDE_DENVER=true includes it for offline tests only"
 
-        slug !in StoreState.STORE_SLUGS -> "$slug is not one of the ten sales-floor stores"
+        slug !in StoreState.CHAIN_SLUGS -> "$slug is not one of the ten sales-floor stores"
 
         else -> null
     }

@@ -68,7 +68,7 @@ fun main() {
     // ── 1. the profile is what Bob's table says, and the model reads it ───────────────────────────────────
     log.info("[1] profiles")
     val denverArea = StoreDayModel("dec-us-denver").areaSqm
-    for (site in StoreState.STORE_SLUGS) {
+    for (site in StoreState.CHAIN_SLUGS) {
         val m = StoreDayModel(site)
         ok(
             "$site: weekly open hours equal the profile",
@@ -153,7 +153,7 @@ fun main() {
 
     // ── 4. 28-day runs, all ten stores ──────────────────────────────────────────────────────────────────────
     log.info("[4] 28-day runs")
-    val runs = StoreState.STORE_SLUGS.associateWith { profileRun(it) }
+    val runs = StoreState.CHAIN_SLUGS.associateWith { profileRun(it) }
     for ((site, r) in runs) {
         val m = r.sim.model
         val zone = ZoneId.of(m.timezone)

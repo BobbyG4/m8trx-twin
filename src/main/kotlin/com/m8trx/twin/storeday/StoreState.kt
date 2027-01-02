@@ -19,7 +19,10 @@ enum class UnitState { ON_FLOOR, BACKROOM, SOLD, IN_TRANSIT }
  *  - the SGTIN-96 serial field is 38 bits = 274,877,906,944, so the delivery counter has ~245 billion serials of room.
  *  - **per store (slice 2b):** the same EAN is sold in all ten stores and an EPC is global, so each store gets its own slice.
  *    Store index 0 is Denver (its ranges are exactly the constants above); the other nine take indices 1..9 in slug order.
- *    Initial snapshot: [INITIAL_BASE] + index x 1e9. Deliveries: [DELIVERY_BASE] + index x 2e10 (the last store ends below 2.3e11).
+ *    Initial snapshot: [INITIAL_BASE] + index x 1e9. Deliveries: [DELIVERY_BASE] + index x 2e10 (the last chain store ends below 2.3e11).
+ *  - **Yongsan**, the store outside the chain data, is index 10 (appended last, so no other block moves). Deliveries by the formula:
+ *    2.3e11 .. 2.5e11. Its initial snapshot is NOT the formula's (3e10 is Denver's deliveries) but [YONGSAN_INITIAL_BASE] = 2.5e11,
+ *    where its real opening stock already sits (2.5e11 .. 2.5e11 + 6,936, `reference/data/yongsan`).
  *
  * A unit is either `ON_FLOOR` (location = a sales-floor fixture code, [Unit.level] its shelf level, 1 = top), `BACKROOM`
  * (location = a BR rack), `IN_TRANSIT` (minted on a delivery truck, or carried by staff between back room and fixture), or
@@ -178,15 +181,28 @@ class StoreState(val slug: String) {
         private const val DELIVERY_STRIDE = 20_000_000_000L
         private const val DENVER = "dec-us-denver"
 
-        /** The chain's ten sales-floor stores, Denver first (index 0), then the rest by slug. */
-        val STORE_SLUGS = listOf(
+        const val YONGSAN = "dec-kr-yongsan"
+        const val YONGSAN_INITIAL_BASE = 250_000_000_000L
+
+        /** The chain's ten sales-floor stores (`reference/data/chain`), Denver first (index 0), then the rest by slug. */
+        val CHAIN_SLUGS = listOf(
             DENVER, "dec-fr-bordeaux", "dec-fr-lille", "dec-fr-lyon", "dec-fr-marseille", "dec-fr-paris", "dec-kr-busan", "dec-kr-seoul",
             "dec-us-nyc", "dec-us-sf",
         )
 
+        /**
+         * Every store with a serial block: the chain's ten, then Yongsan LAST. Chain-wide jobs walk [CHAIN_SLUGS]; Yongsan's files are in
+         * a folder of their own and it is run only when named.
+         */
+        val STORE_SLUGS = CHAIN_SLUGS + YONGSAN
+
         fun serialIndex(slug: String): Int = STORE_SLUGS.indexOf(slug).also { require(it >= 0) { "no serial slice for store '$slug'" } }
 
-        fun initialBase(slug: String): Long = INITIAL_BASE + serialIndex(slug) * INITIAL_STRIDE
+        fun initialBase(slug: String): Long = if (slug == YONGSAN) {
+            YONGSAN_INITIAL_BASE
+        } else {
+            INITIAL_BASE + serialIndex(slug) * INITIAL_STRIDE
+        }
 
         fun deliveryBase(slug: String): Long = DELIVERY_BASE + serialIndex(slug) * DELIVERY_STRIDE
 

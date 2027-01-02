@@ -294,7 +294,7 @@ private fun run28Plans(site: String, starts: List<LocalDate>): List<String> {
 /** What the ten stores share: ids are unique chain-wide, and the counts everywhere are the same kind of event. */
 fun checkPeriodsChain() {
     log.info("════ the chain · periods and counts ════")
-    val all = StoreState.STORE_SLUGS.map { runOf(it) }
+    val all = StoreState.CHAIN_SLUGS.map { runOf(it) }
     val ids = all.flatMap { r -> r.results.mapNotNull { it.issued }.map { r.sim.periods.directiveId(it.start) } }
     check("directive ids are unique across the ten stores and four weeks", ids.size == 40 && ids.toSet().size == 40, "${ids.size} ids")
     check(

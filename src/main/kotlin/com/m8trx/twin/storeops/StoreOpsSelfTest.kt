@@ -223,7 +223,7 @@ private fun ownership() {
     val o = StoreOwnership.parse(listOf("# c", "slug,owner", "dec-us-denver,storeday", "dec-fr-paris,hourly  # x"))
     check(o.refusal("dec-us-denver") == null) { "denver storeday" }
     check(o.refusal("dec-fr-paris") != null && o.refusal("dec-kr-seoul") != null) { "hourly and unlisted refused" }
-    check(o.hourlyStores(StoreState.STORE_SLUGS).size == 9 && "dec-us-denver" !in o.hourlyStores(StoreState.STORE_SLUGS)) {
+    check(o.hourlyStores(StoreState.CHAIN_SLUGS).size == 9 && "dec-us-denver" !in o.hourlyStores(StoreState.CHAIN_SLUGS)) {
         "the hourly pass keeps the other nine"
     }
     check(runCatching { StoreOwnership.parse(listOf("dec-us-denver,both")) }.isFailure) { "bad owner refused" }

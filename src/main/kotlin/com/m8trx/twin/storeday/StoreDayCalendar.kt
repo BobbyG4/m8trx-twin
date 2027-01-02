@@ -34,7 +34,7 @@ class DayPlan(
  * profile's `location_factor`. With [enabled] false the day is the behavior model's own (2a), scaled by the store's footfall.
  */
 class DayOverlay(private val model: StoreDayModel, private val behavior: BehaviorModel, val enabled: Boolean = true) {
-    private val keys = ChainKeys.load()
+    private val keys = ChainKeys.load(ChainKeys.beside(model.chainDir))
     private val store = keys.store(model.slug)
     private val story = StoryCalendar(behavior.model, keys.store(StoreState.STORE_SLUGS.first()).areaSqm)
 

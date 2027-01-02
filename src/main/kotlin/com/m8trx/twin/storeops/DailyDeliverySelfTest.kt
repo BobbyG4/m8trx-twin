@@ -56,6 +56,7 @@ fun main() {
     val clientsBefore = LiveClients.constructed
     orderRounding()
     planOnDenver()
+    planOnYongsan()
     quietHours()
     backlog()
     phases()
@@ -220,6 +221,33 @@ private fun planOnDenver() {
             "${plan.putAway.size} put-away + " +
             "${plan.topUp.size} top-up batches, ${"%.1f".format(plan.estimateMinutes())} min; steady ${"%.0f".format(steady.meanUnits)} units a day",
     )
+}
+
+/** The store outside the chain data: its own folder, its designed plan, its opening tags and its serial block. */
+private fun planOnYongsan() {
+    println("[yongsan] the designed plan, the opening stock and a day's delivery of the store outside the chain data")
+    val slug = StoreState.YONGSAN
+    val dir = Path.of("reference/data/yongsan")
+    val sim = buildSim(slug, chainDir = dir)
+    val period = sim.periods.forDate(DATE)
+    check(period.lines === sim.model.lines && period.changes.isEmpty()) { "the designed plan must be the plan of every week" }
+    check(period.required.values.sum() == 6937) { "the floor requirement is the plan's 6,937 units, got ${period.required.values.sum()}" }
+    val stock = StoreStock.load(dir, Files.createTempDirectory("yongsan-state"), slug)
+    val opening = stock.byFixture.values.flatten().toSet()
+    val start = sim.initialState()
+    val minted = start.locations().filterNot(start::isBackroomLoc).flatMap { loc -> start.eansAt(loc).flatMap { start.epcsAt(loc, it) } }
+    check(minted.toSet() == opening) { "the offline initial floor must carry the real opening tags" }
+
+    val keys = com.m8trx.twin.history.ChainKeys.load(com.m8trx.twin.history.ChainKeys.beside(dir)).store(slug)
+    val zoneIds = keys.zones.associate { it.code to it.zoneId }
+    val plan = DailyDelivery.plan(slug, DATE, sim.model, period.required, stock.byFixture, opening, zoneIds)
+    check(plan.received.isNotEmpty() && plan.receivedToFloor == 0) { "a full floor and an empty back room: a delivery, all to the racks" }
+    val serials = plan.received.map(Sgtin96::serial)
+    check(serials.all { it >= StoreState.deliveryBase(slug) && it < StoreState.deliveryEnd(slug) }) { "serials outside Yongsan's block" }
+    check(plan.received.none { it in opening }) { "a delivery reused an opening tag" }
+    check(plan.putAway.sumOf { it.epcs.size } == plan.received.size) { "every received unit has a rack" }
+    val racks = (1..7).map { "BR-0$it" }.toSet()
+    check(plan.putAway.map { it.dest }.toSet() == racks) { "put-away uses ${plan.putAway.map { it.dest }.toSortedSet()}" }
 }
 
 private fun quietHours() {

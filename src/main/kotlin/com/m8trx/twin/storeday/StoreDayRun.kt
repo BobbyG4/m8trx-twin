@@ -54,13 +54,29 @@ fun calibrationPath(slug: String): Path = Path.of("reference/data/chain/stores/$
 
 fun loadCalibration(slug: String): Calibration = calibrationPath(slug).takeIf { Files.exists(it) }?.let(Calibration::load) ?: Calibration.NEUTRAL
 
-fun buildSim(site: String, cal: Calibration = loadCalibration(site), knobs: Knobs = Knobs(), plant: StorePlant? = null): StoreDaySim {
+/** The folder a store's files are read from. The ten chain stores: `reference/data/chain`, always. Any other: [asked], else Yongsan's own. */
+fun storeChainDir(site: String, asked: Path? = null): Path = if (site in StoreState.CHAIN_SLUGS) {
+    Path.of("reference/data/chain")
+} else {
+    asked ?: Path.of(env("M8TRX_CHAIN_DIR", "reference/data/yongsan"))
+}
+
+fun buildSim(
+    site: String,
+    cal: Calibration = loadCalibration(site),
+    knobs: Knobs = Knobs(),
+    plant: StorePlant? = null,
+    chainDir: Path? = null,
+): StoreDaySim {
     require("office" !in site) {
         "office sites are refused: the twin has no office layout and the only edge that sees the office is production hardware ($site)"
     }
-    require(site in StoreState.STORE_SLUGS) { "'$site' is not one of the ten sales-floor stores ${StoreState.STORE_SLUGS}" }
-    val model = StoreDayModel(site)
-    return StoreDaySim(model, BehaviorModel(BehaviorParams.forSite(site)), cal, knobs, plant)
+    require(site in StoreState.STORE_SLUGS) { "'$site' is not one of the sales-floor stores ${StoreState.STORE_SLUGS}" }
+    val dir = storeChainDir(site, chainDir)
+    val model = StoreDayModel(site, dir)
+    // a store with a designed plan keeps it: no generated weekly changes (profile.json `weekly_plan_changes: false`)
+    val k = if (model.weeklyPlanChanges) knobs else knobs.copy(periods = false)
+    return StoreDaySim(model, BehaviorModel(BehaviorParams.forSite(site), dir), cal, k, plant)
 }
 
 /** Running totals over a multi-day run: the numbers the PR body and the self-test quote. */
@@ -323,7 +339,7 @@ fun main() {
     val outRoot = Path.of(env("M8TRX_STORE_DAY_OUT", "out/day"))
     val state = System.getenv("M8TRX_STORE_DAY_STATE")
     if (site == "all") {
-        val tallies = StoreState.STORE_SLUGS.map { runStore(it, knobs, from, days, outRoot, seed, null) }
+        val tallies = StoreState.CHAIN_SLUGS.map { runStore(it, knobs, from, days, outRoot, seed, null) }
         Files.createDirectories(outRoot)
         Files.writeString(outRoot.resolve("CHAIN-RUN.md"), ChainReport.markdown(tallies, from, days, knobs))
         log.info("done: {}", outRoot.resolve("CHAIN-RUN.md").toAbsolutePath())

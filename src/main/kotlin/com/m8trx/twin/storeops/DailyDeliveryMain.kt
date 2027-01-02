@@ -7,6 +7,7 @@ import com.m8trx.twin.connect.model.ConnectMappers
 import com.m8trx.twin.history.ChainKeys
 import com.m8trx.twin.storeday.StoreState
 import com.m8trx.twin.storeday.buildSim
+import com.m8trx.twin.storeday.storeChainDir
 import org.slf4j.LoggerFactory
 import java.nio.file.Files
 import java.nio.file.Path
@@ -24,7 +25,8 @@ private val log = LoggerFactory.getLogger("com.m8trx.twin.storeops.DailyDelivery
  * the top-up batches, the estimated minutes and the first bodies; writes `<out>/<slug>/delivery-<date>/` (schedule.jsonl, order.csv, report.md)
  * and sends nothing (no client is built). LIVE only with `M8TRX_DELIVERY_LIVE=true` AND `M8TRX_DELIVERY_CONFIRM=<sites csv>` (equal to `M8TRX_DELIVERY_SITES`).
  *
- * Env: `M8TRX_DELIVERY_SITES` (csv; dry defaults to all ten stores, live requires it) - `M8TRX_DELIVERY_DATE` (store-local date; default today there) -
+ * Env: `M8TRX_DELIVERY_SITES` (csv; dry defaults to the ten chain stores, live requires it) -
+ * `M8TRX_DELIVERY_DATE` (store-local date; default today there) -
  * `M8TRX_DELIVERY_OUT` (`out/delivery`) - `M8TRX_STREAM_SOLD_LOG` (`.twin-state/sold-epcs.txt`; its parent is the state dir, as the reset reads it) -
  * `M8TRX_CHAIN_DIR` - `M8TRX_DELIVERY_RECEIVE_LANES` (1, max 4) - `M8TRX_DELIVERY_MOVE_EVERY_S` (7.5, never less) - `M8TRX_DELIVERY_ALLOW_OPEN`
  * (true: a live run may start after the store's opening) - `M8TRX_DELIVERY_HOLD_FILE` (`$M8TRX_OPS_DIR/delivery-HOLD`) - `M8TRX_STORE_OPS_OWNER_FILE` -
@@ -48,7 +50,14 @@ object DailyDeliveryMain {
     /** The delivery runs at most 3 receive lanes: the moves share the platform's worker pool with them. */
     const val MAX_RECEIVE_LANES = 3
 
-    class StoreRun(val slug: String, val plan: DailyDelivery.Plan, val steady: SteadyState.Result, val window: String, val minutes: Double)
+    class StoreRun(
+        val slug: String,
+        val plan: DailyDelivery.Plan,
+        val steady: SteadyState.Result,
+        val window: String,
+        val minutes: Double,
+        val zone: ZoneId,
+    )
 
     private fun fmt(d: Double) = "%.1f".format(d)
 
@@ -56,7 +65,7 @@ object DailyDeliveryMain {
 
     /** Builds one store's plan from the ledger files in [stateDir]; never sends. */
     fun build(slug: String, date: LocalDate, chainDir: Path, stateDir: Path, lanes: Int): StoreRun {
-        val sim = buildSim(slug)
+        val sim = buildSim(slug, chainDir = chainDir)
         val model = sim.model
         val period = sim.periods.forDate(date)
         val inputs = StoreDayReset.loadInputs(chainDir, stateDir, slug)
@@ -80,7 +89,7 @@ object DailyDeliveryMain {
             "opens $open ${z.id}; start by ${latest.toLocalTime().withSecond(0).withNano(0)} local " +
                 "(${latest.withZoneSameInstant(ZoneId.of("Asia/Seoul")).toLocalTime().withSecond(0).withNano(0)} KST) to finish 15 min before opening"
         }
-        return StoreRun(slug, plan, steady, window, minutes)
+        return StoreRun(slug, plan, steady, window, minutes, keys.zone)
     }
 
     fun writePlan(out: Path, r: StoreRun, cover: String) {
@@ -117,8 +126,6 @@ object DailyDeliveryMain {
         Files.readAllLines(dueFile(out)).filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t').trim().toLong() }
     }
 
-    private fun keysZone(slug: String): ZoneId = ChainKeys.load().store(slug).zone
-
     fun report(r: StoreRun, cover: String): String {
         val p = r.plan
         val sb = StringBuilder()
@@ -132,7 +139,7 @@ object DailyDeliveryMain {
         sb.appendLine(
             "- top-up before opening: ${p.topUp.size} batch(es), ${p.topUpUnits} units to the floor (${p.receivedToFloor} of them straight from the delivery)",
         )
-        val z = keysZone(r.slug)
+        val z = r.zone
         val hours = if (p.putAwayHours.isEmpty()) {
             "right after the morning run (no quiet hours: closed day)"
         } else {
@@ -171,7 +178,7 @@ object DailyDeliveryMain {
         val outRoot = Path.of(env("M8TRX_DELIVERY_OUT") ?: "out/delivery")
         val sites =
             env("M8TRX_DELIVERY_SITES")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
-                ?: if (live) emptyList() else StoreState.STORE_SLUGS
+                ?: if (live) emptyList() else StoreState.CHAIN_SLUGS
         val lanes = env("M8TRX_DELIVERY_RECEIVE_LANES")?.toIntOrNull() ?: 1
         val moveSpacingMs = ((env("M8TRX_DELIVERY_MOVE_EVERY_S")?.toDouble() ?: (DailyDelivery.MOVE_SPACING_MS / 1000.0)) * 1000).toLong()
         val ops = env("M8TRX_OPS_DIR") ?: "/opt/m8trx/twin-ops"
@@ -201,6 +208,11 @@ object DailyDeliveryMain {
         val unknown = sites.filter { it !in StoreState.STORE_SLUGS }
         if (unknown.isNotEmpty()) {
             log.error("REFUSING: unknown store(s) {}", unknown)
+            return 3
+        }
+        val noModel = sites.filter { !Files.exists(storeChainDir(it, chainDir).resolve("stores/$it/model/profile.json")) }
+        if (noModel.isNotEmpty()) {
+            log.error("REFUSING: no store model for {} under {}; Yongsan needs M8TRX_CHAIN_DIR=reference/data/yongsan", noModel, chainDir)
             return 3
         }
         val cover = env("M8TRX_RESET_BACKROOM_COVER_DAYS")?.let {
@@ -340,7 +352,7 @@ class DeliveryLiveRun(
             return 6
         }
         val keys = ChainKeys.load(chainDir.resolve(ChainKeys.DEFAULT_PATH.fileName)).store(slug)
-        val model = buildSim(slug).model
+        val model = buildSim(slug, chainDir = chainDir).model
         if (phase == DeliveryPhase.MORNING) {
             DeliveryGate.openRefusal(
                 slug,

@@ -204,7 +204,8 @@ class StoreDaySim(
     }
 
     /** The zone names the keys export gives this store's zones: what a directive's `raw_fixture_code` resolves by. */
-    val zoneNames: Map<String, String> = com.m8trx.twin.history.ChainKeys.load().store(model.slug).zones.associate { it.zoneId to it.name }
+    val zoneNames: Map<String, String> = com.m8trx.twin.history.ChainKeys.beside(model.chainDir)
+        .let { com.m8trx.twin.history.ChainKeys.load(it) }.store(model.slug).zones.associate { it.zoneId to it.name }
 
     /** The store's weekly planogram periods (slice 2c). */
     val periods = PeriodPlans(

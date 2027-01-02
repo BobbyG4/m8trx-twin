@@ -604,15 +604,27 @@ private fun checkCalendar() {
 private fun checkChain() {
     log.info("════ the chain ════")
     val slices = StoreState.STORE_SLUGS.map { StoreState.initialBase(it) to StoreState.deliveryBase(it) }
+    // every block of every store, initial (1e9) and deliveries, sorted: none may reach into the next (Yongsan included)
+    val blocks = StoreState.STORE_SLUGS.flatMap {
+        listOf(
+            StoreState.initialBase(it) until StoreState.initialBase(it) + 1_000_000_000L,
+            StoreState.deliveryBase(it) until StoreState.deliveryEnd(it),
+        )
+    }.sortedBy { it.first }
     check(
         "per-store serial slices are disjoint and inside the SGTIN-96 field",
-        slices.map { it.first }.toSet().size == 10 && slices.map { it.second }.toSet().size == 10 &&
-            StoreState.STORE_SLUGS.all { StoreState.initialBase(it) + 1_000_000_000L <= StoreState.DELIVERY_BASE } &&
+        slices.map { it.first }.toSet().size == 11 && slices.map { it.second }.toSet().size == 11 &&
+            blocks.zipWithNext().all { (a, b) -> a.last < b.first } && blocks.last().last < StoreState.SERIAL_CEILING &&
+            StoreState.STORE_SLUGS.last() == StoreState.YONGSAN &&
+            StoreState.deliveryBase(StoreState.YONGSAN) == 230_000_000_000L &&
+            StoreState.deliveryEnd(StoreState.YONGSAN) == 250_000_000_000L &&
+            StoreState.initialBase(StoreState.YONGSAN) == 250_000_000_000L &&
+            StoreState.CHAIN_SLUGS.all { StoreState.initialBase(it) + 1_000_000_000L <= StoreState.DELIVERY_BASE } &&
             StoreState.STORE_SLUGS.all { StoreState.deliveryEnd(it) <= StoreState.SERIAL_CEILING } &&
             StoreState.STORE_SLUGS.zipWithNext().all { (a, b) -> StoreState.deliveryEnd(a) <= StoreState.deliveryBase(b) },
         "initial ${slices.first().first}.. , deliveries ${slices.first().second} .. ${StoreState.deliveryEnd(
             StoreState.STORE_SLUGS.last(),
-        )}; Denver keeps the 2a ranges",
+        )}; Yongsan's opening stock from ${StoreState.initialBase(StoreState.YONGSAN)}; Denver keeps the 2a ranges",
     )
     val denver = ConnectMappers.snake.readTree(Files.readAllBytes(Path.of("reference/data/behavior/dec-us-denver.json"))).path("truths")
     check(
@@ -621,7 +633,7 @@ private fun checkChain() {
             denver.path("adjacency_complement").asDouble() == 1.2,
         "entrance x1.8, eye level x1.3, complement x1.2",
     )
-    val neutral = StoreState.STORE_SLUGS.drop(1).all { site ->
+    val neutral = StoreState.CHAIN_SLUGS.drop(1).all { site ->
         val t = buildSim(site, loadCalibration(site)).behavior.params.truths
         listOf(
             t.entranceTableImpressions, t.entranceTablePickup, t.backCornerImpressions, t.eyeLevelPickup, t.floorLevelPickup,
@@ -633,14 +645,14 @@ private fun checkChain() {
     check("office sites are refused", refused, "dec-us-office, itx-office, m8trx-office")
     check(
         "every store has its own committed calibration",
-        StoreState.STORE_SLUGS.all { Files.exists(calibrationPath(it)) && loadCalibration(it).fixtureScale.isNotEmpty() },
+        StoreState.CHAIN_SLUGS.all { Files.exists(calibrationPath(it)) && loadCalibration(it).fixtureScale.isNotEmpty() },
         "10 calibration.json files",
     )
 }
 
 fun main() {
     val only = System.getenv("M8TRX_STORE_DAY_SELFTEST_SITE")?.takeIf { it.isNotBlank() }
-    val sites = if (only != null) listOf(only) else StoreState.STORE_SLUGS
+    val sites = if (only != null) listOf(only) else StoreState.CHAIN_SLUGS
     sites.forEach { checkStore(it) }
     sites.forEach { checkPeriods(it) }
     sites.forEach { checkDwell(it) }

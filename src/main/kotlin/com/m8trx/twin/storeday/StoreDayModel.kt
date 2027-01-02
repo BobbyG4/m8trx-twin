@@ -56,6 +56,12 @@ class StoreDayModel(
     val timezone: String = profile.path("timezone").asText()
     val deliveryLeadMin: Int = profile.path("delivery_lead_min").asInt(60)
     val areaSqm: Double = profile.path("area_sqm").asDouble()
+
+    /** False where the plan was designed by hand: every week shows that plan, none is generated. True unless the profile says otherwise. */
+    val weeklyPlanChanges: Boolean = profile.path("weekly_plan_changes").asBoolean(true)
+
+    /** Units in a case: 6 in the chain; 1 where the back room is too small to hold a case of each line. */
+    private val casePack: Int = profile.path("case_pack").asInt(6)
     val locationFactor: Double = profile.path("location_factor").asDouble(1.0)
 
     /** Saturday's visitor lift where the store is closed on Sunday (`closed_sunday_saturday_lift`, resolved per store); 1.0 otherwise. */
@@ -156,8 +162,8 @@ class StoreDayModel(
     }.toMap()
     val homeRack: Map<String, String> = stockPlan.filter { it.kind == "backroom" }.groupBy { it.ean }.mapValues { (_, r) -> r.minBy { it.zone }.zone }
 
-    /** Case size per EAN: 6, or 1 for a bike-priced line (the stock plan rounds those to singles). */
-    fun caseSize(ean: String): Int = if ((demand[ean]?.priceUsd ?: 0.0) >= 500.0) 1 else 6
+    /** Case size per EAN: the store's case pack (6), or 1 for a bike-priced line (the stock plan rounds those to singles). */
+    fun caseSize(ean: String): Int = if ((demand[ean]?.priceUsd ?: 0.0) >= 500.0) 1 else casePack
 
     /** Slice 2e: each fixture's category and its goods mix (facings per level goods class), from `fixtures.json`. Read only. */
     class FixtureSpec(val category: String, val goodsFacings: Map<String, Int>)

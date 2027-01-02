@@ -117,7 +117,7 @@ fun main() {
     val sites = sitesArg.split(",").map { it.trim() }.filter { it.isNotEmpty() }
     val week = env("M8TRX_WEEKPLAN_WEEK")?.let(LocalDate::parse) ?: refuse("M8TRX_WEEKPLAN_WEEK is required")
     val live = env("M8TRX_WEEKPLAN_LIVE") == "true"
-    (sites - StoreState.STORE_SLUGS.toSet()).takeIf { it.isNotEmpty() }?.let { refuse("not a sales-floor site: $it") }
+    (sites - StoreState.CHAIN_SLUGS.toSet()).takeIf { it.isNotEmpty() }?.let { refuse("not a sales-floor site: $it") }
     if (live && env("M8TRX_WEEKPLAN_CONFIRM") != sitesArg) refuse("M8TRX_WEEKPLAN_CONFIRM must equal M8TRX_WEEKPLAN_SITES")
     sites.forEach { s -> weekRefusal(week, LocalDate.now(StoreDayReset.zoneOf(s)))?.let { refuse("$s: $it") } }
     val siteIds = DatedStream.readSiteIds(Path.of("reference/data/chain/site_ids.csv"))

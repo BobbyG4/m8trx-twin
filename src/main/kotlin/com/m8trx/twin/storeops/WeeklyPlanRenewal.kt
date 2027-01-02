@@ -79,7 +79,7 @@ fun main() {
         from = LocalDate.parse(System.getenv("M8TRX_RENEWAL_FROM")?.takeIf { it.isNotBlank() } ?: "2027-01-04"),
         held = Files.exists(ops.resolve("HOLD")),
         pause = { Thread.sleep(if (live) 10_000 else 0) },
-    ) { slug, week -> sitePlan(slug, week, ids[slug] ?: error("$slug has no site id")) }.pass(StoreState.STORE_SLUGS)
+    ) { slug, week -> sitePlan(slug, week, ids[slug] ?: error("$slug has no site id")) }.pass(StoreState.CHAIN_SLUGS)
     if (problems.isEmpty()) {
         log.info("weekly plans: nothing missing")
         return

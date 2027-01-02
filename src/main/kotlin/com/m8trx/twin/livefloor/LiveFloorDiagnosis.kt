@@ -15,7 +15,7 @@ import java.time.LocalDate
  */
 fun main() {
     val chain = Path.of("reference/data/chain")
-    val all = com.m8trx.twin.storeday.StoreState.STORE_SLUGS
+    val all = com.m8trx.twin.storeday.StoreState.CHAIN_SLUGS
     val slugs = System.getenv("M8TRX_LIVE_FLOOR_TEST_STORES")?.split(",")?.map { it.trim() }?.filter { it in all } ?: all
     System.getenv("M8TRX_LIVE_FLOOR_STANDS")?.takeIf { it.isNotBlank() }?.let { slug ->
         standTable(StoreFloor.load(slug, chain))

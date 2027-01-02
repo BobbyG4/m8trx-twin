@@ -1,0 +1,21 @@
+{
+  "store_id": "dec-kr-yongsan",
+  "timezone": "Asia/Seoul",
+  "area_sqm": 214.0,
+  "hours": {
+    "mon": "10:30-20:30",
+    "tue": "10:30-20:30",
+    "wed": "10:30-20:30",
+    "thu": "10:30-20:30",
+    "fri": "10:30-20:30",
+    "sat": "10:30-20:30",
+    "sun": "10:30-20:30"
+  },
+  "location_factor": 1.0,
+  "delivery_lead_min": 30,
+  "saturday_lift": 1.0,
+  "provisional": true,
+  "source": "Yongsan: area and hours of the real store (later on Fri/Sat, taken as 20:30); location_factor is an assumption",
+  "weekly_plan_changes": false,
+  "case_pack": 1
+}

@@ -115,7 +115,7 @@ fun main() {
 
     // ── the changes from 2027-01-04 ──
     val changesFrom = LocalDate.of(2027, 1, 4)
-    for (slug in StoreState.STORE_SLUGS) {
+    for (slug in StoreState.CHAIN_SLUGS) {
         val periods = buildSim(slug).periods
         val before = periods.periodOf(week)
         val after = periods.periodOf(changesFrom)

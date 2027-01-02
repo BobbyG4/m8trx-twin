@@ -1,0 +1,3427 @@
+{
+  "store_id": "dec-kr-yongsan",
+  "fixtures": {
+    "ABE-01": {
+      "zone_id": "ab0544cc-f845-4010-9f21-9af82ac79629",
+      "zone_name": "ABE-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "ABE-02": {
+      "zone_id": "bb2829ce-53dc-404d-9051-3c86df469631",
+      "zone_name": "ABE-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "ABE-03": {
+      "zone_id": "632c5f9c-b141-4b21-bf74-63ac45de5979",
+      "zone_name": "ABE-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "ABW-01": {
+      "zone_id": "ede84df5-9bbe-4d0a-bf59-a7e118442bec",
+      "zone_name": "ABW-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "ABW-02": {
+      "zone_id": "3c264397-fd84-427d-8493-28f9750ff70a",
+      "zone_name": "ABW-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "ABW-03": {
+      "zone_id": "19a0d5f7-b112-409b-b6f4-19fe5407d5c2",
+      "zone_name": "ABW-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 8,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "AW-01": {
+      "zone_id": "b3b39395-f2a0-429f-9196-6831824dc8dc",
+      "zone_name": "AW-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "AW-02": {
+      "zone_id": "716aa825-deb8-4ab3-a6ca-109f4bbee5f1",
+      "zone_name": "AW-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "AW-03": {
+      "zone_id": "dc302ce0-561c-4387-9a0a-983b22abf1d2",
+      "zone_name": "AW-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "AW-04": {
+      "zone_id": "2e85f934-1787-4a92-b6b1-65df72765433",
+      "zone_name": "AW-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "AW-05": {
+      "zone_id": "a9b0bac5-5729-4ce8-91fe-f3b341bde3b1",
+      "zone_name": "AW-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "AW-06": {
+      "zone_id": "0baa7f25-3ac6-48f7-bc9a-7b4b120f5adf",
+      "zone_name": "AW-06",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "AW-07": {
+      "zone_id": "47a1bad5-4c2f-4f44-a789-45e7bc18f7dc",
+      "zone_name": "AW-07",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 2,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAE-01": {
+      "zone_id": "af8c530a-a0d0-4cd3-b1ee-375a9f7db583",
+      "zone_name": "HAE-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAE-02": {
+      "zone_id": "aecb8803-4e75-4a0f-92d7-b00d649a7041",
+      "zone_name": "HAE-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAE-03": {
+      "zone_id": "8a345460-d6d2-46af-90ef-af5a00f61cf7",
+      "zone_name": "HAE-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAE-04": {
+      "zone_id": "f6720eb9-22cb-4057-baf7-f9c549e8ad68",
+      "zone_name": "HAE-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAE-05": {
+      "zone_id": "5a269aaf-fe5d-4e6d-afb9-5e67dcba7459",
+      "zone_name": "HAE-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAW-01": {
+      "zone_id": "d8291bbd-8c45-4317-bc4e-e82d6d3796df",
+      "zone_name": "HAW-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAW-02": {
+      "zone_id": "39461fcc-943f-41eb-9412-71d001605e8f",
+      "zone_name": "HAW-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAW-03": {
+      "zone_id": "06bbf05b-d4fb-446a-b483-3747fe6e37e2",
+      "zone_name": "HAW-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAW-04": {
+      "zone_id": "73055d06-2535-4ccc-a492-f1245349619f",
+      "zone_name": "HAW-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HAW-05": {
+      "zone_id": "6787c839-c89c-43cc-92a8-a29c01024445",
+      "zone_name": "HAW-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBE-01": {
+      "zone_id": "4a2f895c-0f6a-46af-8478-ff73668e20be",
+      "zone_name": "HBE-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBE-02": {
+      "zone_id": "c27c9c5d-5331-4b5c-8df4-92296efbe3ca",
+      "zone_name": "HBE-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBE-03": {
+      "zone_id": "e879bc32-5a97-4732-bf95-e6eedffff9d2",
+      "zone_name": "HBE-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBE-04": {
+      "zone_id": "bfb16a4c-19f1-44bd-bef4-f0c30f2633f3",
+      "zone_name": "HBE-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBE-05": {
+      "zone_id": "307f1aec-2413-4e36-af1c-c5bb7a43b28b",
+      "zone_name": "HBE-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBW-01": {
+      "zone_id": "93447696-f7a0-40db-81bc-218c3c45fcaa",
+      "zone_name": "HBW-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBW-02": {
+      "zone_id": "e805ab54-7bf4-4044-a31d-3150ceda7d03",
+      "zone_name": "HBW-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBW-03": {
+      "zone_id": "b649fff7-dcc9-43e1-8caa-d835456e8d00",
+      "zone_name": "HBW-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBW-04": {
+      "zone_id": "198dbe26-9005-4a9c-b43d-6eca4022da00",
+      "zone_name": "HBW-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HBW-05": {
+      "zone_id": "aca27893-2b87-4746-9ec7-42e25907d2fa",
+      "zone_name": "HBW-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HR-01": {
+      "zone_id": "94b26893-2f32-42e3-b5a5-6d1408cb8fec",
+      "zone_name": "HR-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 60,
+          "display_level": "eye"
+        }
+      ]
+    },
+    "HS-01": {
+      "zone_id": "e2f65c0e-9a26-4613-a796-b42de20ae2c9",
+      "zone_name": "HS-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HS-02": {
+      "zone_id": "d9ab600f-3e93-48fa-ba34-7f660cbdb163",
+      "zone_name": "HS-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HS-03": {
+      "zone_id": "c284fbdd-d106-4007-ab39-3f214765d879",
+      "zone_name": "HS-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HS-04": {
+      "zone_id": "57e4c4ef-f609-4eb0-94de-304af7689c68",
+      "zone_name": "HS-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HS-05": {
+      "zone_id": "e8776df3-d410-4ef8-9cb9-7a5db4d620f8",
+      "zone_name": "HS-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HW-01": {
+      "zone_id": "1b576c73-ce73-468e-96fe-510abfc4a659",
+      "zone_name": "HW-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HW-02": {
+      "zone_id": "5d3bc916-ee74-4174-9f0f-9c0a28957ed9",
+      "zone_name": "HW-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HW-03": {
+      "zone_id": "3d1d714a-0112-446a-92ac-0d3cde3c2639",
+      "zone_name": "HW-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HW-04": {
+      "zone_id": "0b89048f-507e-4f05-a8ba-1f138d43337e",
+      "zone_name": "HW-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HW-05": {
+      "zone_id": "a9f260dc-c5f1-4e2a-adba-0e9dfa181d9d",
+      "zone_name": "HW-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HW-06": {
+      "zone_id": "a062e404-5a2e-4521-865b-b0fccdbeb39b",
+      "zone_name": "HW-06",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HW-07": {
+      "zone_id": "62155817-3b8d-43e0-89e3-48dbd8b360c7",
+      "zone_name": "HW-07",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "HW-08": {
+      "zone_id": "2cf456bc-b65e-4940-8c5d-2dc24c9d5e3e",
+      "zone_name": "HW-08",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "IM-01": {
+      "zone_id": "52409c32-5bb4-49ed-ad49-d17b663ba2ac",
+      "zone_name": "IM-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "round_rack",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 19,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 19,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 19,
+          "display_level": "reach"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 19,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "IM-02": {
+      "zone_id": "a50a29aa-af91-4e10-9de0-cb74a247e5ac",
+      "zone_name": "IM-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "round_rack",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 19,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 19,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 19,
+          "display_level": "reach"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 19,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "MN-01": {
+      "zone_id": "31977f75-6d3a-4014-a68b-acb680ae01e1",
+      "zone_name": "MN-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "mann",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 6,
+          "display_level": "eye"
+        }
+      ]
+    },
+    "MN-02": {
+      "zone_id": "6a60f9f2-7729-4f05-9dba-9920e4d09518",
+      "zone_name": "MN-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "mann",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 6,
+          "display_level": "eye"
+        }
+      ]
+    },
+    "MN-03": {
+      "zone_id": "2f4c8be7-5361-4c7e-9096-045035d45999",
+      "zone_name": "MN-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "mann",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 5,
+          "display_level": "eye"
+        }
+      ]
+    },
+    "RAN-01": {
+      "zone_id": "6d257689-cff7-49b1-851f-981df5108ef5",
+      "zone_name": "RAN-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAN-02": {
+      "zone_id": "b4866d5a-a805-4712-8608-5125f9293154",
+      "zone_name": "RAN-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAN-03": {
+      "zone_id": "af9c1b51-fac8-4ad1-8398-2b2438017afc",
+      "zone_name": "RAN-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAN-04": {
+      "zone_id": "ab880e3f-967b-4c91-a0d9-dd138225b234",
+      "zone_name": "RAN-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAN-05": {
+      "zone_id": "7347a4eb-ca37-44d7-82a7-9fc1ad05313a",
+      "zone_name": "RAN-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAS-01": {
+      "zone_id": "8015c579-76ce-4dd9-8897-ce5e61c6f89b",
+      "zone_name": "RAS-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAS-02": {
+      "zone_id": "25f4fff2-5bbc-4811-a81e-9bc073b3087b",
+      "zone_name": "RAS-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAS-03": {
+      "zone_id": "4dc88f32-be87-481b-9544-da1fcacf6c3c",
+      "zone_name": "RAS-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAS-04": {
+      "zone_id": "b97984fd-58c7-4cd1-9279-272d4d6004b3",
+      "zone_name": "RAS-04",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RAS-05": {
+      "zone_id": "fb2dd302-097f-4119-9f18-461798d29b7f",
+      "zone_name": "RAS-05",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RBN-01": {
+      "zone_id": "d4f61044-b6ae-4bf5-81af-5a6710311a2e",
+      "zone_name": "RBN-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RBN-02": {
+      "zone_id": "bfce3bd8-0681-43df-99e0-3c1d63e884a9",
+      "zone_name": "RBN-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RBN-03": {
+      "zone_id": "aa07f6b6-c560-42b9-a9f4-ddf467bcad4c",
+      "zone_name": "RBN-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RBS-01": {
+      "zone_id": "149d7e3e-2788-45be-8309-4e33a1557538",
+      "zone_name": "RBS-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RBS-02": {
+      "zone_id": "076793c8-9b58-475e-9573-27fc1b9e44cd",
+      "zone_name": "RBS-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RBS-03": {
+      "zone_id": "657fe4af-3d1d-4925-8776-37f509bbd5d6",
+      "zone_name": "RBS-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 25,
+          "display_level": "eye"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RK-BAG": {
+      "zone_id": "4da52a28-cad7-4241-81c9-f5685579e3c3",
+      "zone_name": "RK-BAG",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "round_rack",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RK-CAP": {
+      "zone_id": "861e2ad4-8ada-4e49-ba72-ccf6fc389b01",
+      "zone_name": "RK-CAP",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "round_rack",
+      "department": "general",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RK-HAT": {
+      "zone_id": "5ca0638a-24cc-4012-b389-18a16899c2fb",
+      "zone_name": "RK-HAT",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "round_rack",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RK-PACK": {
+      "zone_id": "3e17da26-752c-442b-a6c6-c63e300a1539",
+      "zone_name": "RK-PACK",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "round_rack",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "bulk",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RK-SOCK": {
+      "zone_id": "217ed146-ec8f-494e-9cda-2ebb141ecfc5",
+      "zone_name": "RK-SOCK",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "round_rack",
+      "department": "hike_camp",
+      "levels": [
+        {
+          "level": 1,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "pegboard",
+          "goods": "peg",
+          "facings": 24,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RW-01": {
+      "zone_id": "dd9ee33c-7e47-4e1f-8ef8-ffc83d47e9d7",
+      "zone_name": "RW-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RW-02": {
+      "zone_id": "7621bc6f-d0ac-46c2-816e-e7f6db9fc53b",
+      "zone_name": "RW-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "fold",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "RW-03": {
+      "zone_id": "60bc5c30-8d76-4c2e-b414-4eac99e173c6",
+      "zone_name": "RW-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "perimeter_wall",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "rail",
+          "goods": "hang",
+          "facings": 5,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SB-01": {
+      "zone_id": "ea773a9b-f144-41d3-868a-94751dbd219c",
+      "zone_name": "SB-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "footwear_display",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 4,
+          "display_level": "eye"
+        }
+      ]
+    },
+    "SD-01": {
+      "zone_id": "d27928aa-cb0b-4078-b736-2039d64fc14a",
+      "zone_name": "SD-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "footwear_display",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "reach"
+        },
+        {
+          "level": 7,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "stoop"
+        },
+        {
+          "level": 8,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SD-02": {
+      "zone_id": "81041f5c-34bc-4fa2-970e-3cbcffabd5e2",
+      "zone_name": "SD-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "footwear_display",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "reach"
+        },
+        {
+          "level": 7,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "stoop"
+        },
+        {
+          "level": 8,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SD-03": {
+      "zone_id": "14088069-5d57-43e9-99ee-b8ac110e4a57",
+      "zone_name": "SD-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "footwear_display",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 3,
+          "display_level": "eye"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "reach"
+        },
+        {
+          "level": 7,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "stoop"
+        },
+        {
+          "level": 8,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 7,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SRE-01": {
+      "zone_id": "37ab4e95-4a8c-4ad5-a84b-9b8c2be504f0",
+      "zone_name": "SRE-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SRE-02": {
+      "zone_id": "532db1d5-cfbf-44f6-99aa-8bd8dabbaaa0",
+      "zone_name": "SRE-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SRE-03": {
+      "zone_id": "4f64c77f-b72c-41df-bb95-6f6a8c86d576",
+      "zone_name": "SRE-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SRW-01": {
+      "zone_id": "a8ae2e8d-97cc-40c3-bdeb-06bc34fc74bf",
+      "zone_name": "SRW-01",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SRW-02": {
+      "zone_id": "895ccc52-6745-4743-8396-440328f82712",
+      "zone_name": "SRW-02",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    },
+    "SRW-03": {
+      "zone_id": "16753d0a-2902-4df5-a229-a8430817a816",
+      "zone_name": "SRW-03",
+      "space": "sales_floor",
+      "zone_type": "fixture",
+      "fixture_category": "gondola_front",
+      "department": "running",
+      "levels": [
+        {
+          "level": 1,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "top"
+        },
+        {
+          "level": 2,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 3,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "eye"
+        },
+        {
+          "level": 4,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 5,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "reach"
+        },
+        {
+          "level": 6,
+          "form": "shelf",
+          "goods": "shoe",
+          "facings": 6,
+          "display_level": "stoop"
+        }
+      ]
+    }
+  }
+}

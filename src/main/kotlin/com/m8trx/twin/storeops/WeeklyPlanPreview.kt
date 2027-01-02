@@ -50,7 +50,7 @@ fun main() {
     val state = env("M8TRX_PLANPREVIEW_STATE")?.let(Path::of)
     require(state == null || !state.toRealPath().startsWith("/opt/m8trx")) { "refusing the live box ledger: copy it first" }
     require(state == null || Files.exists(state.resolve("sold-epcs.txt"))) { "$state has no sold-epcs.txt: not a ledger copy" }
-    val sites = env("M8TRX_PLANPREVIEW_SITES")?.split(",")?.map { it.trim() } ?: StoreState.STORE_SLUGS
+    val sites = env("M8TRX_PLANPREVIEW_SITES")?.split(",")?.map { it.trim() } ?: StoreState.CHAIN_SLUGS
     val ahead = env("M8TRX_PLANPREVIEW_AHEAD")?.toInt() ?: 8
     val out = Path.of(env("M8TRX_PLANPREVIEW_OUT") ?: "out/weekly-plan").resolve(week.toString())
     val chainDir = Path.of("reference/data/chain")
