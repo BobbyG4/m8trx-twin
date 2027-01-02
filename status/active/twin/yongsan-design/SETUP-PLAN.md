@@ -1,6 +1,6 @@
 # Yongsan: bringing the store online like a real customer
 
-Written 2027-01-02. **Site created the same day, 17:12 KST** (Decathlon demo account, id `4283d78d-b32a-43de-892b-710268da1446`). Its two spaces followed the same evening, with their real borders. The sales floor is fully drawn: 93 fixtures and 6 areas, identical to the design. 86 fixtures have their kind (shelves, rails, hooks) and face their shoppers. No entrance line, back room door or fixtures, staff, products or stock yet. Snags and recommendations: [UX-LOG.md](UX-LOG.md).
+Written 2027-01-02. **Site created the same day, 17:12 KST** (Decathlon demo account, id `4283d78d-b32a-43de-892b-710268da1446`). Its two spaces followed the same evening, with their real borders. The sales floor is fully drawn: 93 fixtures and 6 areas, identical to the design. 86 fixtures have their kind (shelves, rails, hooks) and face their shoppers. The entrance line runs across the whole open front. No Entry Exit area, back room door or fixtures, staff, products or stock yet. Snags and recommendations: [UX-LOG.md](UX-LOG.md).
 
 **The rule (Bob, 2027-01-02):** no direct push into the database. The store comes online through the web app, and through Connect where a customer's own system would do the job. The setup is also the test: is the web app right, and is everything a small site needs built?
 
