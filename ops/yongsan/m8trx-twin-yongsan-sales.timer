@@ -1,0 +1,9 @@
+[Unit]
+Description=m8trx-twin Yongsan sales, hourly at 20 past (the ten stores' pass is on the hour)
+
+[Timer]
+OnCalendar=*-*-* *:20:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
