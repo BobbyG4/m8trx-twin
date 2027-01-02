@@ -16,7 +16,7 @@
    - The `early` list is 5,714 units; the plan's table has 2,281 burst units. Filter it, or get Bob's word on the larger set, before any `early` run. `main` matches the plan (7,310).
    - Tests are missing for these cases, and the return order has never been tried live.
 4. **Busan's border:** stays at y 5,500 (see CORE-REQ-011 below).
-6. **New store, Yongsan (Bob, 2027-01-02):** the ten existing stores stay as they are; a realistic one is designed from the real store's photos in `status/active/twin/yongsan-design/` (225 m²). A design only: nothing is created on the platform. Next: Bob's view of the drawing, then how to create the site (TWIN-REQ-006 and TWIN-REQ-008). The Busan redesign in `status/active/twin/busan-layout-draft/` is for reference only.
+6. **New store, Yongsan (Bob, 2027-01-02):** the ten existing stores stay as they are; a realistic one is designed from the real store's photos in `status/active/twin/yongsan-design/` (225 m²). Two seasons are planned on paper, January and 1 March, with the changeover on 15 and 22 February (`plan.py`, checked by `check_plan.py`; page `yongsan-plan.html`). It uses our own catalog plus 70 styles (432 products, 407 of them new to us) from decathlon.co.kr with barcode, won price and photo link (`yongsan-new-products.csv`). **Nothing is created or loaded on the platform.** Still to do: summer and autumn, seasons in the Twin's sales per product. Next: Bob's view, then how to create the site (TWIN-REQ-006 and TWIN-REQ-008). The Busan redesign in `status/active/twin/busan-layout-draft/` is for reference only.
 5. **Denver to the walking feed** (item 3): on core's date only.
 
 ## ▶ CORE-REQ-011 — walking people as test data for people movement (2027-01-01) — items 1, 2 and 4 BUILT, on `main`
