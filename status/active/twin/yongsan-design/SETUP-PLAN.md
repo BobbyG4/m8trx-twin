@@ -1,6 +1,6 @@
 # Yongsan: bringing the store online like a real customer
 
-Written 2027-01-02. **Site created the same day, 17:12 KST** (Decathlon demo account, id `4283d78d-b32a-43de-892b-710268da1446`). Its two spaces followed the same evening, with their real borders. The sales floor is fully drawn: 93 fixtures and 6 areas, identical to the design. 86 fixtures have their kind (shelves, rails, hooks) and face their shoppers. The entrance line runs across the whole open front. No Entry Exit area, back room door or fixtures, staff, products or stock yet. Snags and recommendations: [UX-LOG.md](UX-LOG.md).
+Written 2027-01-02. **Site created the same day, 17:12 KST** (Decathlon demo account, id `4283d78d-b32a-43de-892b-710268da1446`). Its two spaces followed the same evening, with their real borders. The sales floor is fully drawn: 93 fixtures and 6 areas, identical to the design. 86 fixtures have their kind (shelves, rails, hooks) and face their shoppers. The entrance, the back room door (our assumption where) and seven back room shelving units are in. One of the 407 new products is loaded as a test. No staff or stock yet. Snags and recommendations: [UX-LOG.md](UX-LOG.md).
 
 **The rule (Bob, 2027-01-02):** no direct push into the database. The store comes online through the web app, and through Connect where a customer's own system would do the job. The setup is also the test: is the web app right, and is everything a small site needs built?
 
@@ -20,8 +20,8 @@ Connect cannot do it alone: it cannot create a site, a space or a fixture (TWIN-
 | 2 | Create two spaces: sales floor 225 m², back room 11 m² | Person: the site's Spaces, New Space | Built | The form asks for name, floor and size only. **Nothing marks a space as the back room.** |
 | 3 | Make the fixture kinds: gondola, wall bay, rack, shoe display, table | Person: Fixture templates | Built | **Done 2027-01-02:** 14 kinds, set on 86 fixtures. Our heights are assumptions. |
 | 4 | Draw the floor: 93 fixtures and 6 regions, the border, the entrance line | Person: Space Management | Built, slow | Shapes can be copied with Ctrl/Cmd+C and V, several at once, but no button or hint says so; each copy is then named and placed by hand. **No layout import was found.** A floor plan picture can be shown behind the drawing, but the page has no way to upload one. |
-| 5 | Add the 407 new products | Person: Catalog, Import from CSV | Built | **Danger, see below.** Also unknown: does the file carry photos? |
-| 6 | Add the photos | Connect: `product_catalog` with `front_image_url` | Built | The web app has no photo upload on a product. |
+| 5 | Add the 407 new products | Person: Catalog, Import from CSV | Built | **Danger, see below.** Tested with one product: the photo comes along, the euro price and currency do not. Files: `build_catalog_import.py`. |
+| 6 | ~~Add the photos~~ | Comes with step 5 | Not needed | The import takes the photo's web address. |
 | 7 | Set won prices | Person makes a Korea price zone in Settings, Pricing; Connect sends the prices | Built | Base prices are in euros. The 407 new products only have won prices, so they need a euro base price too. |
 | 8 | Make the shelf plan | Person: one run in the planogram editor; Connect: the full January plan | Built | 2,047 plan lines. Too many by hand, fine in one Connect delivery. |
 | 9 | Invite a manager and staff | Person: Users, Invite | Built | Bob wants staff here too. See Staff below. |
@@ -81,5 +81,5 @@ The January floor is planned to run until 15 February. If rounds 1 to 3 are done
 ## Open choices
 
 1. **Which account?** Decided by Bob, 2027-01-02: the Decathlon demo account, as one more site.
-2. **Where is the back room's door?** Our design has none. The back room (X 13,250 to 18,750, Y 10,000 to 12,000) sits behind the checkout. Needed for TWIN-REQ-009 and for staff walking in and out.
+2. **Where is the back room's door?** Drawn at X 17,250 to 18,150, between the checkout and the accessories wall; our assumption, Bob to confirm. The back room (X 13,250 to 18,750, Y 10,000 to 12,000) sits behind the checkout. Needed for TWIN-REQ-009 and for staff walking in and out.
 3. **The edge:** which box hears Yongsan's people. Waits on core's answer about Busan showing each person twice.

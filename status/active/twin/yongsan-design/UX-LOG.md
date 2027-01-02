@@ -14,8 +14,12 @@ One new store, set up through the web app by a tenant admin (Bob's sign-in, Clau
 | Running shoes section | 2027-01-02, 18:02 to 18:06 | Done: 13 fixtures and the region. Saved, reloaded, every corner compared: all 13 match the design to the mm. The region's right edge is at 15,400, not 15,450, because corners snap to 100 mm. No fixture kinds or heights set yet. |
 | The other 80 and 5 areas | 2027-01-02, 18:08 to 18:20 | Done. The floor now has all 93 (91 fixtures, 2 fitting rooms as Try-On Zones), 5 regions and a checkout area. Reloaded: all 93 names and positions are identical to our design. Two region edges are 50 mm short, like Running shoes (Running clothing 10,200, Accessories 18,700). No kinds, heights, entrance line or back room fixtures yet. |
 | Fixture kinds | 2027-01-02, until 18:52 | Done. 14 kinds added to Decathlon's fixture library and set on 86 fixtures; 40 racks turned to face their shoppers. Reloaded: all kinds as planned, all 93 positions unchanged. Without a kind: the two counters (number 47) and three things that hold no stock (platform, seat, mountain panel). Shelf heights, and the 1,600 / 2,000 / 1,500 mm fixture heights, are our assumptions. |
-| Entrance line | 2027-01-02, about 19:38 | Done. "Main entrance", an event line across the whole open front: X 0 to 18,750, 300 mm inside, trigger Cross, both directions. Reloaded: exact, and all 93 positions and 86 kinds unchanged. No Entry Exit area yet (number 52). Not tested with people. |
-| Staff | | Not started |
+| Entrance line | 2027-01-02, about 19:38 | Done. "Main entrance", an event line across the whole open front: X 0 to 18,750, 300 mm inside, trigger Cross, both directions. Reloaded: exact, and all 93 positions and 86 kinds unchanged. Not tested with people. |
+| Door areas | 2027-01-02, evening | Done. "Front entrance" across the whole front, 500 mm deep; "Staff door to back room", 900 mm wide at X 17,250, Y 9,700. In 3D the front is now open. **The back room door's place is our assumption.** |
+| Back room | 2027-01-02, evening | Done. Seven steel shelving units (1,219 x 457 mm, BR-01 to BR-07), three on the door wall and four on the back wall, all facing in, and "Door to sales floor" at X 4,000, lined up with the other side. Saved, reloaded, all exact. Our layout, not the real store's. |
+| One new product | 2027-01-02 20:16 | Kiprun Warm+ Running Beanie, by CSV on Append: 1 inserted, 0 deleted, catalog from 2,587 to 2,588. Name, barcode, category, color and photo right. **Base price and currency wrong** (number 59). Won price 11,900 set by hand and read back right. |
+| The other 406 products | | Ready (`catalog-import-rest.csv`), waiting for Bob: number 59 |
+| Staff | | Not started, needs real mailboxes |
 
 Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gil, I'Park Mall Fashion Park, 5th floor; Sunday to Thursday 10:30 to 20:30, Friday and Saturday 10:30 to 21:00.
 
@@ -25,6 +29,10 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 - State, country and postcode filled themselves in.
 - The store got its price zone (KR, won) by itself.
 - The whole form fits on one screen.
+- A copied fixture keeps its kind and direction. So: set the kind first, then copy. That would have saved most of our 86 steps.
+- The doors look right on the map: sliding at the front, a swing door for the back room.
+- The product photo came in with the CSV, from its web address.
+- A store price in won works next to another base currency, with a price history.
 - The 3D view is very good: real shelves, rails and hooks, with the fixtures' names. It is where we caught the racks facing the wrong way.
 - A kind can hold bays, shelves, rails and hook rows, with a live 3D picture while you edit.
 
@@ -87,6 +95,14 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 | 52 | Entrance | **It takes two shapes and nothing says so.** An event line has a crossing trigger; by the page's code, a doorway in the walls comes from a separate "Entry Exit" area. With only the line, 3D Walls closes the whole open front. | Medium | One "Entrance" tool that makes both. |
 | 53 | Event line | The trigger offers Cross, Entry, Exit and Bidirectional with no explanation. Cross and Bidirectional sound the same. | Medium | One line of help for each, and an arrow on the map showing which way is in. |
 | 54 | Sign-in | We were signed out within about 40 minutes of the last save. The floor opened, then jumped to the sign-in page with no reason given. We had no unsaved edits; someone who had might lose them (not tested). | Medium | Warn first, say "You were signed out", and come back to the same page. |
+| 55 | Doors | **The app cannot tell the main entrance from a staff door.** Since we drew the back room door, 3D Overview looks in from the side instead of the front. Renaming the door did not help. | Medium | A "main entrance" mark. |
+| 56 | Doors | One doorway has to be drawn twice, once in each space, and nothing links or lines up the two. | Medium | Draw it once. Part of the joined map (TWIN-REQ-009). |
+| 57 | Fixture library | "Add" on a ready-made kind adds nothing. It opens a second form far down the page, out of sight. We left thinking it was added. | Medium | Add at once, or open the form in view. |
+| 58 | Sign-in | Each browser tab needs its own sign-in. | Medium | One sign-in for all tabs. |
+| 59 | Catalog import | **It ignores our price and currency.** The file said 10.99 EUR (columns `price_local`, `currency`); the product was saved as USD with no price, and nothing was reported. The product's Edit form cannot change the currency either. | High | Read the currency from the file, or say which columns were ignored. |
+| 60 | Catalog import | No sample file and no list of columns. "Raw, curated, site-list and chain formats are auto-detected" means nothing to a store manager. We only knew a working shape from our own files. | High | A sample file to download, and a column-matching step. |
+| 61 | Catalog import | It goes back to Replace every time the page opens, with a warning that it will delete ALL products. Core's own reference says it no longer deletes, but marks the missing ones discontinued. | High | Start on Append, and make the warning true. |
+| 62 | Won price | Shown as 11900.00 while typing; won has no decimals. | Low | Follow the currency. |
 
 Numbers 17 to 19 come from opening the forms and closing them; nothing was sent.
 
