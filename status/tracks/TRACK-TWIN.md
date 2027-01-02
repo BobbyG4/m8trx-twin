@@ -103,7 +103,7 @@ export M8TRX_DAY_LIVE=true                                # omit for dry-run
 
 ## Current State
 
-**S23 (2027-01-01) — current:** `main` = code `7f2cd07` plus the session 23 documents. The box clone and the live program are at `6290467` (live since 2026-12-31 23:11 KST, healthy at 18:11 on 1 January); `7f2cd07` is not on the box. Running there: live program (Denver, Busan floor), hourly pass, people ×4 groups, deliveries ×10, put-aways ×10, weekly plans, live check, digest. Not merged: `feat/sale-void-return-senders`.
+**S23 (2027-01-01) — current:** `main` = code `7f2cd07` plus the session 23 documents. The box clone and the live program are at `6290467` (live since 2026-12-31 23:11 KST, healthy at 18:11 on 1 January); `7f2cd07` is not on the box. Running there: live program (Denver, Busan floor), hourly pass, people ×4 groups, deliveries ×10, put-aways ×10, weekly plans, live check, digest. Merged 2027-01-02: `feat/sale-void-return-senders` (`334c83a`; off by default, not on the box; fixes needed before a live run are in STATUS, priority 3).
 
 **S22 (2026-12-16) — historical:** `main` = `959c55d` (+ this docs branch); the box clone pulled to `959c55d`. New on the box: `m8trx-twin-putaway@.service` + ten `m8trx-twin-putaway-<slug>.timer` (Mon..Sat for France and NYC, 09..21:30:30 site-local), enabled 12-16 ~03:23 UTC.
 

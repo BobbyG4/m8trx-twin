@@ -10,7 +10,11 @@
 
 1. **Busan's second edge on the box** (CORE-REQ-011 item 2): needs core's answer on double pins, then Bob's word.
 2. **Mon 4 Jan, first real weekly plan run:** watch it from 00:05 KST, then count leftover restock tasks.
-3. **Sales history repair:** paused until the tenant has a DC site (TWIN-REQ-008). First void limit 20 January (Lille).
+3. **Sales history repair:** paused until the tenant has a DC site (TWIN-REQ-008). First void limit 20 January (Lille). The void and return senders are on `main` since 2027-01-02 (`334c83a`), off by default, not on the box. **Before their first live run** (code review, 2027-01-02):
+   - `SaleVoidSend.kt`: a unit answered `already_voided` is booked as done even if it still reads `sold`. It must halt instead.
+   - `SaleVoidSend.kt`: a receipt whose result came back failed can never be sent again (`RESEND` does not act on it), and the units restored by a partial result are not passed on to the return.
+   - The `early` list is 5,714 units; the plan's table has 2,281 burst units. Filter it, or get Bob's word on the larger set, before any `early` run. `main` matches the plan (7,310).
+   - Tests are missing for these cases, and the return order has never been tried live.
 4. **Busan's border:** Bob said yes on 2027-01-02 (400 mm). Waits for core's coordinates and day; we suggest y 5,100 (see CORE-REQ-011 below).
 5. **Denver to the walking feed** (item 3): on core's date only.
 
