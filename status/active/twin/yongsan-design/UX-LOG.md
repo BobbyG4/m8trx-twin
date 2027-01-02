@@ -11,7 +11,8 @@ One new store, set up through the web app by a tenant admin (Bob's sign-in, Clau
 | Create the site | 2027-01-02 17:12 | Done. Decathlon Yongsan, id `4283d78d-b32a-43de-892b-710268da1446`. Name, address, city, postcode, pin and time zone read back right. |
 | Two spaces | 2027-01-02 | Done, both on floor 5. Sales Floor 214 m² (`6bf34027-dd46-43b0-b50c-11d5d63ffddd`), Back Room 11 m² (`f685a78d-56d4-4084-9398-e154cdcea890`). |
 | Real shape of both | 2027-01-02 | Done. Sales floor 18,750 x 12,000 mm with the back room's corner cut out; back room 5,500 x 2,000 mm. Saved, reloaded, areas read back 214 and 11 m². |
-| Fixtures and regions | | Not started |
+| Running shoes section | 2027-01-02, 18:02 to 18:06 | Done: 13 fixtures and the region. Saved, reloaded, every corner compared: all 13 match the design to the mm. The region's right edge is at 15,400, not 15,450, because corners snap to 100 mm. No fixture kinds or heights set yet. |
+| Other 80 fixtures, 5 regions | | Not started |
 | Staff | | Not started |
 
 Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gil, I'Park Mall Fashion Park, 5th floor; Sunday to Thursday 10:30 to 20:30, Friday and Saturday 10:30 to 21:00.
@@ -29,7 +30,7 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 |---|---|---|---|---|
 | 1 | New Site | Opening hours are asked for and then lost. We typed 10:30 to 20:30; the form does not send them (read in the page's code), and the site's page shows no hours anywhere. | High | Save them, and show them on the site's page. |
 | 2 | New Site | One opening and one closing time for the whole week. Yongsan closes later on Friday and Saturday. No holidays either. | Medium | Hours per day, plus closed days. |
-| 3 | New Site | No choice of store, office or warehouse. "Site type" offers only Managed and External / Ghost, which a store manager would not understand. | High | Core has built this (services 759, web 415, not merged). Explain or hide Managed / External. |
+| 3 | New Site | **Fixed the same day:** the app was updated while we worked; the form now has the choice and Yongsan shows Store. Before: no choice of store, office or warehouse. "Site type" offers only Managed and External / Ghost, which a store manager would not understand. | High | Core has built this (services 759, web 415, not merged). Explain or hide Managed / External. |
 | 4 | New Site | City stayed blank for a Seoul address; Seoul went into State / Province only. | Medium | Copy it to City where the city is the province (Seoul, Busan). |
 | 5 | New Site | Typing the store's name in Address gives no suggestions and no message. Only a street address works. | Medium | Search by place name too, or say "no match, type the street address". |
 | 6 | New Site | The address was typed in Korean and saved in English. | Low | Keep both, or follow the site's language. |
@@ -59,8 +60,27 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 | 29 | Side panel | Going from Zones to Properties took a second click three times. | Low | Check; it may be the click that also selects the row. |
 | 30 | Border | Its name follows the tool ("Polygon") until it is saved. | Low | Name it Boundary at once. |
 | 31 | All floor pages | **No page shows a site's spaces together on one map.** Bob remembers one. Today each space is its own island: nothing says the Back Room is the corner cut out of the Sales Floor. | High | See "One map for the whole floor" below. |
+| 32 | Properties | Changing a drawn rectangle's size moves it: X went from 7,000 to 7,025. It grows from the center while X and Y show the top left corner. Borders and polygons keep their corner. | Medium | Keep the corner that is shown. |
+| 33 | Change counter | It counts every letter of a name: naming one region made 14 changes. It stops at 100, so it says nothing true about 13 fixtures. | Medium | Count fixtures changed, and undo a whole name at once. |
+| 34 | Save | Fixtures go one at a time. 13 took between 8 and 14 seconds with only "Saving…". | Medium | Save them together, or show progress. |
+| 35 | Map | Fixtures are dark gray on dark gray, and names show only on hover. Hard to see what is where. | Medium | More contrast, and names on the map when there is room. |
+| 36 | New fixture | Nothing asks which side shoppers stand on. Two gondolas back to back look the same as one block. | Medium | A front side per fixture. Core: does the platform work it out? |
+| 37 | New region | Drawn as a fixture first, so it covers everything under it until its type is changed. | Low | Pick the type before drawing. |
 
 Numbers 17 to 19 come from opening the forms and closing them; nothing was sent.
+
+## How much work is a floor by hand?
+
+| | |
+|---|---|
+| Fixtures drawn | 13 |
+| Values typed | 39, about 3 per fixture (name and position; size only when new) |
+| Time, with Claude at the keyboard | 2 min 18 s for the fixtures, before saving |
+| Whole of Yongsan at that rate | about 280 values for 93 fixtures |
+
+A person is slower than that; we have not timed one. It also assumes the customer already has every position in millimetres, as we do from our design. Most will have a drawing or a tape measure, which is why the blueprint matters more than faster typing.
+
+**What helped:** drawing lands exactly on the grid, copy and paste works (keyboard only), and W stays the long side when a gondola is turned.
 
 ## The top bar
 
