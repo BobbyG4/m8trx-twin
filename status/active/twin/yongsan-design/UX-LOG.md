@@ -56,6 +56,7 @@ Address and hours come from Decathlon Korea's store page: 55 Hangang-daero 23-gi
 | 28 | New shape | A shape not yet saved shows a red "Could not load. No fixture matches that id in your tenant." | Medium | Show nothing until it is saved. |
 | 29 | Side panel | Going from Zones to Properties took a second click three times. | Low | Check; it may be the click that also selects the row. |
 | 30 | Border | Its name follows the tool ("Polygon") until it is saved. | Low | Name it Boundary at once. |
+| 31 | All floor pages | **No page shows a site's spaces together on one map.** Bob remembers one. Today each space is its own island: nothing says the Back Room is the corner cut out of the Sales Floor. | High | See "One map for the whole floor" below. |
 
 Numbers 17 to 19 come from opening the forms and closing them; nothing was sent.
 
@@ -96,3 +97,26 @@ Yongsan is a small store and still needs 93 fixtures and 6 regions. A large stor
 6. **Later: read the plan.** M8 proposes the walls and fixtures from the picture, and a person confirms them.
 
 Numbers 1 to 3 make it usable. Number 4 or 5 is what makes a large store possible.
+
+## One map for the whole floor
+
+Checked 2027-01-02 in the app's files and on five pages, with both Yongsan spaces ticked.
+
+| Page | What it shows |
+|---|---|
+| Stock | Both spaces, as two separate maps one above the other, each at its own scale |
+| Live floor | Sales Floor only, while the bar says "All 2 spaces" |
+| Analytics, Floor | Sales Floor only, same |
+| Planogram | One space ("No fixtures in this space") |
+| Space Management | One space |
+
+**Is the old view still in the code?** No trace of it in the files the app serves today: nothing places one space beside another. Whether an older version had it, only core can tell from the web project's history. Our own notes say the data was designed for it (each space holds its position on the site's floor, and one space is the origin) but call that part "pending" and left empty.
+
+**One useful leftover:** the blueprint is stored per site and floor, not per space. So one picture of floor 5 was meant to sit under every space on it. That is the natural base for a joined map.
+
+**What we recommend**
+1. **A floor view:** every space of one floor on one map, in its real place. Open Space Management there, then click a space to edit it, with the others faded behind.
+2. **Place a space** by dragging it against its neighbor or typing its X and Y. For Yongsan, the Back Room goes at X 13,250, Y 10,000.
+3. **Use the blueprint to place them,** since it covers the whole floor.
+4. **Use the same view on Live floor, Stock and Analytics** whenever more than one space is ticked. Until then, a page that shows one space must not say "All 2 spaces".
+5. **Later: doors between spaces,** so a person or an item moving from the back room to the floor is one path.
