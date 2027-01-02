@@ -20,7 +20,7 @@ class RecentDay(
     val seed: Long = HISTORY_SEED,
     chainDir: Path = Path.of("reference/data/chain"),
     /** A model beside the stores in [chainDir] (Yongsan's own opening hours) when there is one, else the chain's. */
-    modelPath: Path = chainDir.resolve("store-operating-model.json").takeIf { Files.exists(it) } ?: Path.of("reference/data/store-operating-model.json"),
+    modelPath: Path = modelBeside(chainDir),
     /** The keys export beside the stores in [chainDir] when there is one (a store in a folder of its own, like Yongsan), else the chain's. */
     keysPath: Path = ChainKeys.beside(chainDir),
     /** Draw demand from the departments the floor carries ([FloorCarried]); `M8TRX_STREAM_FLOOR_DEMAND=false` turns it off. */
@@ -104,6 +104,11 @@ class RecentDay(
     )
 
     companion object {
+        private val CHAIN_MODEL: Path = Path.of("reference/data/store-operating-model.json")
+
+        /** `store-operating-model.json` in [chainDir] when it holds one, else the chain's. */
+        internal fun modelBeside(chainDir: Path): Path = chainDir.resolve(CHAIN_MODEL.fileName).takeIf { Files.exists(it) } ?: CHAIN_MODEL
+
         /** The history files' seed — the recent window continues the same year. */
         const val HISTORY_SEED = 20261016L
     }
