@@ -41,5 +41,5 @@ The short list, worst first, for core. Every detail and the smaller ones are in 
 | D1 | "Accepted" comes before the work, and nothing in the web app says when a batch is finished (67) | Not yet |
 | D2 | The plan read-back leaves out shelf and facings (69) | Not yet |
 | D3 | The unit lookup (`items/details`) gives state and product but not the place, so "is every unit where I put it" cannot be asked directly | Not yet |
-| D4 | **Everything drawn in the web app has no code, only a name.** `/spatial/identity` returns `code` null for all 109 shapes at Yongsan, though the reference says a code is "present on every live zone" and to key on it. Deliveries still land because names are matched too, so renaming a fixture in the web app would break every feed that points at it | Not yet |
+| D4 | **Everything drawn in the web app has no code, only a name.** `/spatial/identity` returns `code` null for all 110 shapes at Yongsan, though the reference says a code is "present on every live zone" and to key on it. Deliveries still land because names are matched too, so renaming a fixture in the web app would break every feed that points at it | Not yet |
 | D5 | The same call returns `space_type` null for both spaces: an outside system cannot tell the back room from the sales floor except by its name (see B4) | Not yet |
