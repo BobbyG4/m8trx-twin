@@ -1,6 +1,6 @@
 # Yongsan: bringing the store online like a real customer
 
-Written 2027-01-02. Nothing has been created, loaded or changed on the platform.
+Written 2027-01-02. **Site created the same day, 17:12 KST** (Decathlon demo account, id `4283d78d-b32a-43de-892b-710268da1446`). Nothing else exists yet. Snags: [UX-LOG.md](UX-LOG.md).
 
 **The rule (Bob, 2027-01-02):** no direct push into the database. The store comes online through the web app, and through Connect where a customer's own system would do the job. The setup is also the test: is the web app right, and is everything a small site needs built?
 
@@ -24,7 +24,7 @@ Connect cannot do it alone: it cannot create a site, a space or a fixture (TWIN-
 | 6 | Add the photos | Connect: `product_catalog` with `front_image_url` | Built | The web app has no photo upload on a product. |
 | 7 | Set won prices | Person makes a Korea price zone in Settings, Pricing; Connect sends the prices | Built | Base prices are in euros. The 407 new products only have won prices, so they need a euro base price too. |
 | 8 | Make the shelf plan | Person: one run in the planogram editor; Connect: the full January plan | Built | 2,047 plan lines. Too many by hand, fine in one Connect delivery. |
-| 9 | Invite a manager and staff | Person: Users, Invite | Built | Needs real mailboxes, or we skip it. |
+| 9 | Invite a manager and staff | Person: Users, Invite | Built | Bob wants staff here too. See Staff below. |
 | 10 | Make the store's key | Person: Connect, credentials | Built | Steps 6 and 7 need a key for the whole account; stock and sales can use one tied to Yongsan. |
 | 11 | Load the opening stock: 6,937 units | Connect: receive into the back room, then move to the fixtures | Built | The web app cannot scan goods in; that is the phone's job. Connect stands in for the phone. |
 | 12 | Count people | M8TRX installs the edge and cameras | **Not self-service** | The site's Sensors page says cameras and readers are "Not built yet". Realistic: we would install these ourselves. |
@@ -68,11 +68,17 @@ None of this is started.
 
 The existing stores' files and the box are not touched until Bob says so.
 
+## Staff
+
+Our proposal for a 225 m² store: 8 people. One store manager, one assistant manager, four sales associates, one cashier, one for stock. (Busan, at 420 m², has 15.)
+
+The app adds people by email invitation, one at a time. The other stores' staff have made-up addresses and were loaded into the database, so none ever accepted an invitation. For a real test, Bob gives one or two mailboxes he can open: one manager, one staff member. Whether the other six are needed, and with what addresses, is his choice.
+
 ## Timing
 
 The January floor is planned to run until 15 February. If rounds 1 to 3 are done by the end of January, Yongsan opens in winter and we see one real changeover. If not, open straight on the 1 March plan.
 
 ## Open choices
 
-1. **Which account?** Recommended: the Decathlon demo account, as its next Korean store. It tests adding a store to a running chain and keeps Yongsan beside Seoul and Busan. The other way is a new, empty account: it also tests sign-up and the first-site page, and the import cannot hurt the live stores, but Yongsan would sit apart from the chain.
+1. **Which account?** Decided by Bob, 2027-01-02: the Decathlon demo account, as one more site.
 2. **The edge:** which box hears Yongsan's people. Waits on core's answer about Busan showing each person twice.
