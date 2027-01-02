@@ -192,6 +192,12 @@ object DailyDeliveryMain {
             log.error("REFUSING: M8TRX_DELIVERY_RECEIVE_LANES must be 1..{}, got {}", MAX_RECEIVE_LANES, lanes)
             return 3
         }
+        // A store outside the chain has never delivered live: it takes its own word, so the chain's live flags cannot start it by accident.
+        val outside = sites.filter { it !in StoreState.CHAIN_SLUGS }
+        if (live && outside.isNotEmpty() && env("M8TRX_DELIVERY_OUTSIDE_CHAIN") != "yes") {
+            log.error("REFUSING live delivery for {}: not one of the chain's stores. M8TRX_DELIVERY_OUTSIDE_CHAIN=yes allows it", outside)
+            return 3
+        }
         val refusals = DeliveryGate.check(
             live,
             sites.toSet(),
@@ -213,12 +219,6 @@ object DailyDeliveryMain {
         val noModel = sites.filter { !Files.exists(storeChainDir(it, chainDir).resolve("stores/$it/model/profile.json")) }
         if (noModel.isNotEmpty()) {
             log.error("REFUSING: no store model for {} under {}; Yongsan needs M8TRX_CHAIN_DIR=reference/data/yongsan", noModel, chainDir)
-            return 3
-        }
-        // A store outside the chain has never delivered live: it takes its own word, so the chain's live flags cannot start it by accident.
-        val outside = sites.filter { it !in StoreState.CHAIN_SLUGS }
-        if (live && outside.isNotEmpty() && env("M8TRX_DELIVERY_OUTSIDE_CHAIN") != "yes") {
-            log.error("REFUSING live delivery for {}: not one of the chain's stores. M8TRX_DELIVERY_OUTSIDE_CHAIN=yes allows it", outside)
             return 3
         }
         val cover = env("M8TRX_RESET_BACKROOM_COVER_DAYS")?.let {
