@@ -20,6 +20,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SHARED = ["-o", "ControlPath=" + os.environ.get("M8_BOX_SOCKET", "/private/tmp/claude-501/s/312236523153/scratchpad/cm")]  # an open box connection, if there is one
 ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
 
 REMOTE = r'''
@@ -90,7 +91,7 @@ def main():
     if which == "one":
         out = out[1:2]  # a product without a hand-set Korea price, unlike the beanie
     head = f"TYPE = {data_type!r}\nSEND = {'--send' in sys.argv}\nimport json\nROWS = json.loads({json.dumps(out)!r})\n"
-    sys.exit(subprocess.run(["ssh", "-o", "ConnectTimeout=10", "m8trx-gpu", "python3 -"], input=(head + REMOTE).encode()).returncode)
+    sys.exit(subprocess.run(["ssh", "-o", "ConnectTimeout=10", *SHARED, "m8trx-gpu", "python3 -"], input=(head + REMOTE).encode()).returncode)
 
 
 main()

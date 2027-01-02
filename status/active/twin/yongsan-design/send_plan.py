@@ -16,6 +16,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SHARED = ["-o", "ControlPath=" + os.environ.get("M8_BOX_SOCKET", "/private/tmp/claude-501/s/312236523153/scratchpad/cm")]  # an open box connection, if there is one
 SITE = "4283d78d-b32a-43de-892b-710268da1446"
 REF, NAME = "PLN-dec-kr-yongsan-january-2027", "Yongsan January plan"
 START, STOP = "2027-01-11", "2027-02-15"
@@ -81,7 +82,7 @@ def main():
                 "position_sequence": int(r["position"]), "facing_count": int(r["facings"]), "display_level": int(r["level"])} for r in rows]
     plan = {"name": NAME, "external_directive_id": REF, "effective_date": START, "expiry_date": STOP, "targets": targets}
     head = f"MODE = {mode!r}\nimport json\nPLAN = json.loads({json.dumps(plan)!r})\n"
-    sys.exit(subprocess.run(["ssh", "-o", "ConnectTimeout=10", "m8trx-gpu", "python3 -"], input=(head + REMOTE).encode()).returncode)
+    sys.exit(subprocess.run(["ssh", "-o", "ConnectTimeout=10", *SHARED, "m8trx-gpu", "python3 -"], input=(head + REMOTE).encode()).returncode)
 
 
 main()
