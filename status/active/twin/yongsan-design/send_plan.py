@@ -82,6 +82,17 @@ def main():
         assert {r["fixture"] for r in rows} == want
     targets = [{"site_id": SITE, "raw_fixture_code": r["fixture"], "raw_item_identifier": r["ean"], "required_quantity": int(r["quantity"]),
                 "position_sequence": int(r["position"]), "facing_count": int(r["facings"]), "display_level": int(r["level"])} for r in rows]
+    # M8TRX keeps one line per product per fixture: of a product on two shelves the web app drops the second, and each of the two
+    # is judged against everything on the fixture, so a shortage passes. So send one line, on the first shelf, with both quantities.
+    one = {}
+    for t in targets:
+        k = (t["raw_fixture_code"], t["raw_item_identifier"])
+        if k in one:
+            one[k]["required_quantity"] += t["required_quantity"]
+            one[k]["facing_count"] += t["facing_count"]
+        else:
+            one[k] = t
+    targets = list(one.values())
     plan = {"name": NAME, "external_directive_id": REF, "effective_date": START, "expiry_date": STOP, "targets": targets}
     head = f"MODE = {mode!r}\nimport json\nPLAN = json.loads({json.dumps(plan)!r})\n"
     sys.exit(subprocess.run(["ssh", "-o", "ConnectTimeout=10", *SHARED, "m8trx-gpu", "python3 -"], input=(head + REMOTE).encode()).returncode)

@@ -14,6 +14,7 @@ The short list, worst first, for core. Every detail and the smaller ones are in 
 | A4 | **A drawn polygon is lost when you finish with Enter** (24) | Drew the border again | Double click | TWIN-REQ-011 |
 | A5 | **New Site asks for opening hours and then loses them** (1) | Yongsan has no hours anywhere | None | Not yet |
 | A6 | **A new fixture faces the wrong way and the map does not show it** (36) | 40 racks faced the wall; seen only in 3D | Turned each by hand | Not yet |
+| A7 | **A plan line is dropped without a word** when a product is on two shelves of one fixture, and the compliance score then hides shortages there (73) | 63 lines and 357 units gone from the plan; still scored 100% | Joined the two lines before sending | Not yet |
 
 ## B. Something a store needs is missing
 
