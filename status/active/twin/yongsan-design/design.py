@@ -36,7 +36,7 @@ row('IM',2,14300,1200,7000,7600,'NS','rack','Impulse rack')
 add('CO-01',14300,8600,15200,9300,'N','desk','Checkout 1'); add('CO-02',15900,8600,16800,9300,'N','desk','Checkout 2')
 add('FR-01',10400,10500,11600,12000,'N','stall','Fitting room 1'); add('FR-02',11600,10200,13250,12000,'N','stall','Fitting room 2, accessible')
 # one oval each, 600 x 400, holding what it wears. Seen in the photos: the runner on the podium, the hiker at the panel, one at the right front.
-for c,x,y,n in(('MN-01',12300,550,'Mannequin, runner'),('MN-02',3900,3750,'Mannequin, hiker'),('MN-03',17500,900,'Mannequin, right front')): add(c,x,y,x+600,y+400,'','mann',n)
+for c,x,y,n in(('MN-01',12300,550,'Mannequin, runner'),('MN-02',3900,3750,'Mannequin, hiker'),('MN-03',18050,900,'Mannequin, right front')): add(c,x,y,x+600,y+400,'','mann',n)
 BACK=(13250,10000,18750,12000)
 R={'Hiking':([(0,0,6300,12000)],'#dcebdc'),'Running shoes':([(6300,0,13300,6800)],'#dde7f5'),
    'Running clothing':([(6300,6800,13300,9000),(6300,9000,10250,12000)],'#e6e2f4'),'Accessories':([(13300,0,18750,6400),(17100,6400,18750,10000)],'#f6ead2'),
