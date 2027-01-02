@@ -55,18 +55,21 @@ I act as the store's manager in the browser. Bob signs in himself. Each step is 
 
 **Go needed from Bob** before each round. Rounds 1 and 2 show on the live demo account at once. From its first stock, the site's type is locked.
 
-## What the Twin needs before round 3
+## What the Twin needs to run Yongsan
 
-None of this is started.
+Yongsan lives in a store folder of its own, `reference/data/yongsan`, so the ten stores' files stay as they are. Nothing below is merged to main or installed on the box.
 
-1. **A place for Yongsan in the tag numbers.** Each store has its own block of serial numbers, and there is room for ten. An eleventh store's opening stock would start at 30,000,000,000, which is where Denver's delivery numbers start, so two items could get the same tag. Yongsan needs its own block. It must also go at the end of the store list: put in by name, New York would take over San Francisco's numbers.
-2. **Yongsan's store files:** layout, products, plan and platform fixture ids, in the same form as the other ten.
-3. **Two currencies:** euro base prices for the new products. Zone prices in won are not sent by the Twin yet.
-4. **Seasonal sales:** sales follow a department's season, not a product's. In January it would sell shorts like fleece.
-5. **Walking people:** the walkers use one door line. Yongsan is open along its whole 18.75 m front; this needs a test.
-6. **Daily jobs** on the box: deliveries, put-away, weekly plan, opening hours.
+| | State, 3 January | Where |
+|---|---|---|
+| Tag numbers | Done. Opening stock from 250,000,000,000; deliveries from 230,000,000,000. No overlap with any store | `build_opening_stock.py` |
+| Sales | **Running from the iMac**, hourly, first day Sunday 3 January: 102 receipts, 224 units, ₩8.1M planned, 10:30 to 20:30 | branch `feat/yongsan-store` |
+| Sales on the box | Written, never run there | `ops/yongsan/INSTALL.md`, same branch |
+| Deliveries and put-away | Dry run works; live is refused unless told otherwise | branch `feat/yongsan-delivery` |
+| Weekly plan | Keeps the designed January plan. The 15 and 22 February changeover still has to be sent | `send_plan.py` |
+| Walking people | Not started. No edge for Yongsan, and its whole 18.75 m front is open | |
+| Seasonal sales | Not solved: sales follow a department's season, not a product's | |
 
-The existing stores' files and the box are not touched until Bob says so.
+**To look at before deliveries go live:** the first one fills an empty back room: 2,360 units into 11 m², over 300 a rack. A normal day is about 160. The put-away sends one batch per product, 1,906 that first day, which takes nearly all of the store's quiet hours.
 
 ## Staff
 
