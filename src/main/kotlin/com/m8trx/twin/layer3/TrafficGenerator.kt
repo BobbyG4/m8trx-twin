@@ -52,7 +52,7 @@ class TrafficGenerator(private val model: OperatingModel, private val journeys: 
             DayType.WEEKEND -> model.traffic.visitorsPerDay.weekend
         } * params.seasonalityFactor * params.populationScale
 
-        val openHour = LocalTime.parse(model.store.operatingHours.open).hour
+        val open = LocalTime.parse(model.store.operatingHours.open)
         val weights = model.personaMix.journeyWeights()
 
         curve.forEachIndexed { h, share ->
@@ -61,7 +61,7 @@ class TrafficGenerator(private val model: OperatingModel, private val journeys: 
                 val minuteOffset = ctx.rng.nextDouble() * 60.0
                 val t = ZonedDateTime.of(
                     params.date,
-                    LocalTime.of(openHour + h, minuteOffset.toInt(), (((minuteOffset % 1) * 60).toInt()).coerceIn(0, 59)),
+                    open.plusHours(h.toLong()).plusMinutes(minuteOffset.toLong()).plusSeconds((((minuteOffset % 1) * 60).toLong()).coerceIn(0, 59)),
                     params.zone,
                 ).toInstant()
                 val customerId = "cust-${params.date}-${scheduled++}"

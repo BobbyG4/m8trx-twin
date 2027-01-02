@@ -9,6 +9,8 @@ Reads   status/active/twin/yongsan-design/{yongsan.json, yongsan-plan-january.cs
         catalog-import-*.csv, platform-zones.json}   (platform-zones.json = Connect's answer to /spatial/identity for the site)
 Writes  keys-2026-10-11.csv      Yongsan's zones, plus Denver's rows copied: the sales volume is measured against Denver's area
         site_ids.csv             Yongsan only
+        store-operating-model.json   the chain's model with Yongsan's hours: 10:30 to 20:30, ten hours, the last hour of the curve dropped.
+                                 Friday and Saturday close later in reality; the model has one time for the whole week
         stores/dec-kr-yongsan/{layout.json, assortment.csv, epcs.csv}
 
 Choices
@@ -162,6 +164,13 @@ def main():
           [{**r, "item_cd": item[r["ean"]]["item_cd"], "category": item[r["ean"]]["category"], "store_id": SLUG} for r in stock])
     write(os.path.join(OUT, KEYS), list(chain_keys[0]), denver + keys)
     write(os.path.join(OUT, "site_ids.csv"), ["store_code", "site_id"], [{"store_code": SLUG, "site_id": SITE}])
+    model = json.load(open(os.path.join(ROOT, "reference/data/store-operating-model.json"), encoding="utf-8"))
+    model["store"]["operating_hours"].update(open="10:30", close="20:30", open_hours=10)
+    for day in ("weekday", "weekend"):
+        curve = model["traffic"]["hourly_curve"][day][:10]
+        model["traffic"]["hourly_curve"][day] = [round(x / sum(curve), 6) for x in curve]
+    with open(os.path.join(OUT, "store-operating-model.json"), "w", encoding="utf-8") as f:
+        json.dump(model, f, ensure_ascii=False, indent=2)
     print(f"{len(products)} products, {len(stock)} units, {len(keys)} zones, {sales['area_sqm']} m²")
     print("departments", dict(Counter(r["department"] for r in products)), "| units", dict(Counter(item[r["ean"]]["department"] for r in stock)))
     print("prices", dict(source), "| stock at retail ₩{:,}".format(sum(int(float(item[r['ean']]['price_local'])) for r in stock)))
