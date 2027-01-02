@@ -31,10 +31,10 @@ row('RBN',3,7000,1000,9300,9770,'N','gond','Running run B front'); row('RBS',3,7
 row('RW',3,6300,1000,11530,12000,'N','wall','Running wall bay')
 # accessories and checkout, right
 col('AW',7,18280,18750,2400,1000,'W','wall','Accessories wall bay')
-for r,x in(('AA',13900),('AB',16070)): col(r+'W',3,x,x+470,3100,1000,'W','gond',f'Accessories run {r[1]} west'); col(r+'E',3,x+470,x+940,3100,1000,'E','gond',f'Accessories run {r[1]} east')
-row('IM',2,14300,1200,7000,7600,'NS','rack','Impulse rack')
+for r,x in(('AA',13900),('AB',16070)): col(r+'W',3,x,x+470,2900,1000,'W','gond',f'Accessories run {r[1]} west'); col(r+'E',3,x+470,x+940,2900,1000,'E','gond',f'Accessories run {r[1]} east')
+row('IM',2,14300,1200,6800,7400,'NS','rack','Impulse rack')
 add('CO-01',14300,8600,15200,9300,'N','desk','Checkout 1'); add('CO-02',15900,8600,16800,9300,'N','desk','Checkout 2')
-add('FR-01',10400,10500,11600,12000,'N','stall','Fitting room 1'); add('FR-02',11600,10200,13250,12000,'N','stall','Fitting room 2, accessible')
+add('FR-01',10850,10500,12050,12000,'N','stall','Fitting room 1'); add('FR-02',12050,10500,13250,12000,'N','stall','Fitting room 2')   # same size: Bob, from mall stores like this
 # one oval each, 600 x 400, holding what it wears. Seen in the photos: the runner on the podium, the hiker at the panel, one at the right front.
 for c,x,y,n in(('MN-01',12300,550,'Mannequin, runner'),('MN-02',3900,3750,'Mannequin, hiker'),('MN-03',18050,900,'Mannequin, right front')): add(c,x,y,x+600,y+400,'','mann',n)
 BACK=(13250,10000,18750,12000)
@@ -84,7 +84,7 @@ for c,(r,sd,k,n) in F.items():
     if k=='mann': o.append(f'<ellipse cx="{(r[0]+r[2])/2}" cy="{(r[1]+r[3])/2}" rx="300" ry="200" fill="{COL[k]}" stroke="#fff" stroke-width="28"><title>{n}</title></ellipse>'); continue
     o.append(f'<rect x="{r[0]}" y="{r[1]}" width="{r[2]-r[0]}" height="{r[3]-r[1]}" fill="{COL[k]}" stroke="#fff" stroke-width="28"><title>{n}</title></rect>')
 def t(x,y,w,sz=290,b=600,an='middle',f='#222'): o.append(f'<text x="{x}" y="{y}" font-size="{sz}" font-weight="{b}" text-anchor="{an}" fill="{f}">{w}</text>')
-t(2900,3200,'HIKING',360); t(9650,2150,'RUNNING SHOES',360); t(9300,8650,'RUNNING CLOTHING',360); t(16000,2850,'ACCESSORIES',360); t(15600,8150,'CHECKOUT',360); t(11750,9800,'FITTING ROOMS',300)
+t(2900,3200,'HIKING',360); t(9650,2150,'RUNNING SHOES',360); t(9300,8650,'RUNNING CLOTHING',360); t(16000,2790,'ACCESSORIES',300); t(15600,8150,'CHECKOUT',360); t(11750,9800,'FITTING ROOMS',300)
 for x,w in((1600,'hats'),(3600,'packs'),(5700,'socks'),(14600,'caps'),(16300,'bags')): t(x,2480,w,250,400)
 t(12200,1230,'podium',240,400); t(12050,3750,'bench',250,400); t(4200,4680,'mountain panel',250,400); t(3800,11420,'boots',250,400); t(7800,11420,'running wall',250,400); t(8950,2910,'three-bay shoe display',250,600,'middle','#fff')
 for x1,y1,x2,y2,w in((470,10200,1800,10200,'1.3'),(2740,8100,4200,8100,'1.5'),(5140,8100,7000,8100,'1.9'),(14840,4400,16070,4400,'1.2'),(17010,4400,18280,4400,'1.3')):
