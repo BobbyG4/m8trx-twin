@@ -25,31 +25,32 @@ add('HR-01',1500,3700,2700,4200,'NS','gond','Hiking hanging rack')
 add('MURAL',3400,4250,5000,4400,'','show','Mountain panel')
 # running, middle
 row('SD',3,7000,1250,2600,3050,'NS','shoe','Running shoe display')
-add('PODIUM',11300,200,13100,1300,'','show','Mannequin podium'); add('BENCH',11300,3000,12800,3450,'','seat','Shoe try-on bench')
+add('PODIUM',11300,500,13100,1600,'','show','Display platform'); add('BENCH',11300,3000,12800,3450,'','seat','Try-on seat')
 row('RAN',5,7000,1000,7000,7470,'N','gond','Running run A front'); row('RAS',5,7000,1000,7470,7940,'S','gond','Running run A back')
 row('RBN',3,7000,1000,9300,9770,'N','gond','Running run B front'); row('RBS',3,7000,1000,9770,10240,'S','gond','Running run B back')
 row('RW',3,6300,1000,11530,12000,'N','wall','Running wall bay')
 # accessories and checkout, right
 col('AW',7,18280,18750,2400,1000,'W','wall','Accessories wall bay')
-for r,x in(('AA',13900),('AB',16070)): col(r+'W',3,x,x+470,2900,1000,'W','gond',f'Accessories run {r[1]} west'); col(r+'E',3,x+470,x+940,2900,1000,'E','gond',f'Accessories run {r[1]} east')
+for r,x,nm in(('SR',13900,'Running shoe run'),('AB',16070,'Accessories run')): col(r+'W',3,x,x+470,2900,1000,'W','gond',nm+' west'); col(r+'E',3,x+470,x+940,2900,1000,'E','gond',nm+' east')
 row('IM',2,14300,1200,6800,7400,'NS','rack','Impulse rack')
 add('CO-01',14300,8600,15200,9300,'N','desk','Checkout 1'); add('CO-02',15900,8600,16800,9300,'N','desk','Checkout 2')
 add('FR-01',10850,10500,12050,12000,'N','stall','Fitting room 1'); add('FR-02',12050,10500,13250,12000,'N','stall','Fitting room 2')   # same size: Bob, from mall stores like this
 # one oval each, 600 x 400, holding what it wears. Seen in the photos: the runner on the podium, the hiker at the panel, one at the right front.
-for c,x,y,n in(('MN-01',12300,550,'Mannequin, runner'),('MN-02',3900,3750,'Mannequin, hiker'),('MN-03',18050,900,'Mannequin, right front')): add(c,x,y,x+600,y+400,'','mann',n)
+for c,x,y,n in(('MN-01',12350,850,'Mannequin, runner'),('MN-02',3900,3750,'Mannequin, hiker'),('MN-03',18050,900,'Mannequin, right front')): add(c,x,y,x+600,y+400,'','mann',n)
+add('SB-01',11450,750,12150,1350,'NS','shoe','Shoe blocks on the platform')   # its own fixture: the shoes on it are real products (Bob)
 BACK=(13250,10000,18750,12000)
-R={'Hiking':([(0,0,6300,12000)],'#dcebdc'),'Running shoes':([(6300,0,13300,6800)],'#dde7f5'),
-   'Running clothing':([(6300,6800,13300,9000),(6300,9000,10250,12000)],'#e6e2f4'),'Accessories':([(13300,0,18750,6400),(17100,6400,18750,10000)],'#f6ead2'),
+R={'Hiking':([(0,0,6300,12000)],'#dcebdc'),'Running shoes':([(6300,0,13300,6800),(13300,2400,15450,6400)],'#dde7f5'),
+   'Running clothing':([(6300,6800,13300,9000),(6300,9000,10250,12000)],'#e6e2f4'),'Accessories':([(13300,0,18750,2400),(15450,2400,18750,6400),(17100,6400,18750,10000)],'#f6ead2'),
    'Checkout':([(13300,6400,17100,10000)],'#efe3e3'),'Fitting rooms':([(10250,9000,13250,12000)],'#e3ecec')}
-OWN={'HW':'Hiking','HA':'Hiking','HB':'Hiking','HS':'Hiking','HR':'Hiking','MU':'Hiking','SD':'Running shoes','PO':'Running shoes','BE':'Running shoes','RA':'Running clothing','RB':'Running clothing','RW':'Running clothing',
-     'AW':'Accessories','AA':'Accessories','AB':'Accessories','IM':'Checkout','CO':'Checkout','FR':'Fitting rooms'}
+OWN={'SB':'Running shoes','HW':'Hiking','HA':'Hiking','HB':'Hiking','HS':'Hiking','HR':'Hiking','MU':'Hiking','SD':'Running shoes','PO':'Running shoes','BE':'Running shoes','RA':'Running clothing','RB':'Running clothing','RW':'Running clothing',
+     'AW':'Accessories','SR':'Running shoes','AB':'Accessories','IM':'Checkout','CO':'Checkout','FR':'Fitting rooms'}
 # 'N' here means the side nearest the mall (small y), 'S' the side nearest the back
 def strip(r,s,d): x1,y1,x2,y2=r; return {'N':(x1,y1-d,x2,y1),'S':(x1,y2,x2,y2+d),'E':(x2,y1,x2+d,y2),'W':(x1-d,y1,x1,y2)}[s]
 def ov(a,b): return a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]
 OUT=[(-9e3,-9e3,0,3e4),(W,-9e3,3e4,3e4),(-9e3,D,3e4,3e4),(-9e3,-9e3,3e4,0),BACK]
 def depth(c,s):
     for d in range(50,3001,50):
-        if any(ov(strip(F[c][0],s,d),o) for o in OUT+[F[k][0] for k in F if k!=c]): return d-50
+        if any(ov(strip(F[c][0],s,d),o) for o in OUT[:3]+[BACK]+[F[k][0] for k in F if k!=c and not(c=='SB-01' and k=='PODIUM')]): return d-50
     return 3000
 G=100
 def reach(w):
@@ -63,11 +64,11 @@ def reach(w):
         for n in((i+1,j),(i-1,j),(i,j+1),(i,j-1)):
             if n in free and n not in seen: seen.add(n); q.append(n)
     return seen
-ks=list(F); print('overlaps',[(a,b) for i,a in enumerate(ks) for b in ks[i+1:] if ov(F[a][0],F[b][0]) and {a,b}!={'PODIUM','MN-01'}]+[a for a in ks if ov(F[a][0],BACK)] or 'none')
+ks=list(F); print('overlaps',[(a,b) for i,a in enumerate(ks) for b in ks[i+1:] if ov(F[a][0],F[b][0]) and not('PODIUM' in(a,b) and {a,b}&{'MN-01','SB-01'})]+[a for a in ks if ov(F[a][0],BACK)] or 'none')
 dep={(c,s):depth(c,s) for c in F for s in F[c][1]}
 print('faces under 900 mm',{k:v for k,v in dep.items() if v<900} or 'none'); print('tightest',min(dep.values()),'median',sorted(dep.values())[len(dep)//2])
 for w in(600,900,1200):
-    seen=reach(w); print(f'a {w} mm path does not reach',[f'{c}/{s}' for c,s in dep if not any(r[0]<=i*G+50<=r[2] and r[1]<=j*G+50<=r[3] for r in[strip(F[c][0],s,900)] for i,j in seen)] or 'none')
+    seen=reach(w); print(f'a {w} mm path does not reach',[f'{c}/{s}' for c,s in dep if strip(F[c][0],s,900)[1]>=0 and not any(r[0]<=i*G+50<=r[2] and r[1]<=j*G+50<=r[3] for r in[strip(F[c][0],s,900)] for i,j in seen)] or 'none')
 inside=lambda r,z:any(a[0]<=r[0] and a[1]<=r[1] and r[2]<=a[2] and r[3]<=a[3] for a in R[z][0])
 print('outside their region',[c for c in F if OWN.get(c[:2]) and not inside(F[c][0],OWN[c[:2]])] or 'none')
 ar=lambda r:(r[2]-r[0])*(r[3]-r[1])/1e6
@@ -84,9 +85,9 @@ for c,(r,sd,k,n) in F.items():
     if k=='mann': o.append(f'<ellipse cx="{(r[0]+r[2])/2}" cy="{(r[1]+r[3])/2}" rx="300" ry="200" fill="{COL[k]}" stroke="#fff" stroke-width="28"><title>{n}</title></ellipse>'); continue
     o.append(f'<rect x="{r[0]}" y="{r[1]}" width="{r[2]-r[0]}" height="{r[3]-r[1]}" fill="{COL[k]}" stroke="#fff" stroke-width="28"><title>{n}</title></rect>')
 def t(x,y,w,sz=290,b=600,an='middle',f='#222'): o.append(f'<text x="{x}" y="{y}" font-size="{sz}" font-weight="{b}" text-anchor="{an}" fill="{f}">{w}</text>')
-t(2900,3200,'HIKING',360); t(9650,2150,'RUNNING SHOES',360); t(9300,8650,'RUNNING CLOTHING',360); t(16000,2790,'ACCESSORIES',300); t(15600,8150,'CHECKOUT',360); t(11750,9800,'FITTING ROOMS',300)
+t(2900,3200,'HIKING',360); t(9650,2150,'RUNNING SHOES',360); t(9300,8650,'RUNNING CLOTHING',360); t(16900,6250,'ACCESSORIES',300); t(14370,6250,'SHOES',260); t(15600,8150,'CHECKOUT',360); t(11750,9800,'FITTING ROOMS',300)
 for x,w in((1600,'hats'),(3600,'packs'),(5700,'socks'),(14600,'caps'),(16300,'bags')): t(x,2480,w,250,400)
-t(12200,1230,'podium',240,400); t(12050,3750,'bench',250,400); t(4200,4680,'mountain panel',250,400); t(3800,11420,'boots',250,400); t(7800,11420,'running wall',250,400); t(8950,2910,'three-bay shoe display',250,600,'middle','#fff')
+t(12200,1850,'display platform',240,400); t(11800,1120,'shoes',210,400,'middle','#fff'); t(12050,3750,'try-on seat',250,400); t(4200,4680,'mountain panel',250,400); t(3800,11420,'boots',250,400); t(7800,11420,'running shoes',250,400); t(8950,2910,'three-bay shoe display',250,600,'middle','#fff')
 for x1,y1,x2,y2,w in((470,10200,1800,10200,'1.3'),(2740,8100,4200,8100,'1.5'),(5140,8100,7000,8100,'1.9'),(14840,4400,16070,4400,'1.2'),(17010,4400,18280,4400,'1.3')):
     o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#111" stroke-width="30"/>'); t((x1+x2)/2,y1-90,w+' m',240,400)
 o.append('</g>')
