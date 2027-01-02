@@ -215,6 +215,12 @@ object DailyDeliveryMain {
             log.error("REFUSING: no store model for {} under {}; Yongsan needs M8TRX_CHAIN_DIR=reference/data/yongsan", noModel, chainDir)
             return 3
         }
+        // A store outside the chain has never delivered live: it takes its own word, so the chain's live flags cannot start it by accident.
+        val outside = sites.filter { it !in StoreState.CHAIN_SLUGS }
+        if (live && outside.isNotEmpty() && env("M8TRX_DELIVERY_OUTSIDE_CHAIN") != "yes") {
+            log.error("REFUSING live delivery for {}: not one of the chain's stores. M8TRX_DELIVERY_OUTSIDE_CHAIN=yes allows it", outside)
+            return 3
+        }
         val cover = env("M8TRX_RESET_BACKROOM_COVER_DAYS")?.let {
             "$it days, case pack ${env("M8TRX_RESET_BACKROOM_CASE_PACK") ?: "model (6)"}"
         } ?: "NOT SET (M8TRX_RESET_BACKROOM_COVER_DAYS): the stock plan's own back-room rows"
